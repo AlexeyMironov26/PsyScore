@@ -1,0 +1,20 @@
+# Фрагмент для встраивания в docker-compose.yml MindCheck (рядом с ollama и main).
+services:
+  psyscore:
+    build: ./psyscore_service
+    container_name: psyscore
+    ports: ["8000:8000"]
+    environment:
+      PS_BACKEND: openai                       # mock — только для тестов
+      PS_API_BASE: http://ollama:11434/v1
+      PS_MODEL: qwen3:14b                      # имя модели в Ollama
+      PS_THINK: "0"                            # 1 — режим размышлений (дольше, лимит токенов 11000)
+    volumes:
+      - ps_out:/data/ps_out
+      - ps_registry:/data/ps_registry
+    depends_on: [ollama]
+    restart: unless-stopped
+volumes:
+  ps_out: {}
+  ps_registry: {}
+# В сервисе main: PSYSCORE_URL=http://psyscore:8000  (добавьте psyscore в depends_on при желании)
