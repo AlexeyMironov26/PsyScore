@@ -1,0 +1,80 @@
+{
+ "test": "anxiety_rt_lt",
+ "title": "Самооценка тревожности Спилбергера–Ханина (РТ и ЛТ, 40 пунктов 1–4)",
+ "verdict": "YELLOW",
+ "verdict_before_repair": "YELLOW",
+ "versions": [
+  "vD",
+  "vB",
+  "vC"
+ ],
+ "clusters": [
+  [
+   "vB",
+   "vC"
+  ]
+ ],
+ "selected": "vB",
+ "n_inputs": 1782,
+ "n_adversarial": 0,
+ "repaired": false,
+ "model": "Qwen/Qwen3.5-9B",
+ "date": "2026-12-19",
+ "seconds": 1448,
+ "checks": [
+  [
+   "Код выполняется без ошибок на всех входах",
+   true
+  ],
+  [
+   "Результат содержит все ожидаемые ключи",
+   true
+  ],
+  [
+   "Детерминизм: повторный запуск даёт то же",
+   true
+  ],
+  [
+   "Нет обрезки ответов по лимиту токенов",
+   false
+  ],
+  [
+   "Согласие версий: vB+vC",
+   false
+  ]
+ ],
+ "errors": {
+  "vD": "обрезано по лимиту токенов"
+ },
+ "truncated": [
+  "vD"
+ ],
+ "orig_ok": 2,
+ "gold_eval": {
+  "versions_correct": {
+   "vD": false,
+   "vB": false,
+   "vC": false
+  },
+  "versions_correct_unamb": {
+   "vD": false,
+   "vB": true,
+   "vC": true
+  },
+  "selected_correct": false,
+  "selected_correct_unamb": true
+ },
+ "false_accept": false,
+ "cases": [
+  0,
+  454,
+  1602,
+  11,
+  966,
+  1159,
+  718,
+  380,
+  500,
+  1572
+ ]
+}

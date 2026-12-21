@@ -1,0 +1,423 @@
+<think>
+Okay, I need to formalize this psychological test into a Python function called `score(answers)`. Let's start by understanding the method's structure.
+
+First, the test has 75 questions, each answered with 'да' (yes, 1) or 'нет' (no, 0). The function needs to calculate various scales based on the answers. Each scale has specific question numbers and whether a 'да' adds to the score or not.
+
+Looking at the processing section, there's a table that maps each scale to the question numbers and the direction (да or нет) that contributes to the score. For example, physical aggression (scale 1) includes questions 1, 25, 33, 48, 55, 62, 68 when answered 'да', and questions 9,17,41 when answered 'нет'. Wait, no, the table says for scale 1, 'да' corresponds to the listed questions, and 'нет' corresponds to others. Wait, the table shows for each scale, which questions are counted when the answer is 'да' or 'нет'.
+
+Wait, the table for each scale has two rows: one for 'да' and one for 'нет', each with a list of question numbers. For example, scale 1 (physical aggression) has 'да' for questions 1,25,33,48,55,62,68 and 'нет' for 9,17,41. Wait, no, looking back:
+
+Under "Физическая агрессия" (scale 1), the 'да' is for questions 1, 25, 33, 48, 55, 62, 68. The 'нет' is for 9,17,41. So for each of those questions, if the answer is 'да', add 1 to the scale. For the 'нет' questions, if the answer is 'нет', add 1. Wait, no. Wait the instructions say:
+
+For each scale, the 'да' row lists the question numbers where a 'да' answer contributes to the scale. Similarly, the 'нет' row lists the question numbers where a 'нет' answer contributes. So for scale 1, the physical aggression score is the sum of 1 for each 'да' in the 'да' questions and 1 for each 'нет' in the 'нет' questions.
+
+Wait, that doesn't make sense. Let me check the original text again. The processing section says:
+
+"Индексы различных форм агрессивных и враждебных реакций определяются суммированием полученных ответов."
+
+Then, for each scale, the table lists the numbers and the direction. For example, for scale 1 (physical aggression):
+
+"да" — № 1,25,33,48,55,62,68
+"нет" — № 9,17,41
+
+So for each of these questions, if the answer is 'да', add 1 to the scale. If the answer is 'нет', add 1 to the scale for the 'нет' questions. Wait, that would mean that for each question in the 'да' list, a 'да' answer adds 1, and for the 'нет' list, a 'нет' answer adds 1. So for scale 1, the total is sum(answers[i-1] for i in [1,25,33,48,55,62,68]) + sum(1 - answers[i-1] for i in [9,17,41]).
+
+Wait, because if the answer is 'да' (1), then for the 'да' questions, it's 1. For the 'нет' questions, if the answer is 'нет' (0), then 1 - 0 = 1. So that's how you calculate the score for each scale.
+
+So each scale's score is calculated as the sum of 1s for each question in the 'да' list where the answer is 'да', plus the sum of 1s for each question in the 'нет' list where the answer is 'нет'.
+
+So for each scale, the formula is:
+
+scale_score = sum(answers[i-1] for i in да_вопросы) + sum(1 - answers[i-1] for i in нет_вопросы)
+
+But wait, looking at the table, for example, for scale 2 (indirect aggression):
+
+да: 2,18,34,42,56,63
+нет: 10,26,49
+
+So for each of these, the same logic applies.
+
+Now, I need to create a list for each scale, specifying which questions are in the 'да' and 'нет' lists.
+
+Let me list all the scales and their corresponding questions:
+
+1. Physical aggression (physical):
+   да: 1,25,33,48,55,62,68
+   нет: 9,17,41
+
+2. Indirect aggression (indirect):
+   да: 2,18,34,42,56,63
+   нет: 10,26,49
+
+3. Irritation (irritation):
+   да: 3,19,27,43,50,57,64,72
+   нет: 11,35,69
+
+4. Negativism (negativism):
+   да: 4,12,20,23,36
+   нет: (no 'нет' questions listed here, but in the table, for scale 4, the 'нет' is not listed. Wait, the original table for scale 4 says:
+
+   4. Негативизм - да: 4, 12, 20, 23, 36. The 'нет' row is not listed here. Wait, looking back:
+
+The original table for scale 4 (negativism) is:
+
+4      Негативизм                  да                № 4, 12, 20, 23,
+                                                     36
+                                   нет               № (nothing listed?)
+
+Wait, in the original text, under scale 4, the 'нет' row is not present. Wait, the user's text says:
+
+"4      Негативизм                  да                № 4, 12, 20, 23,
+                                                     36
+                                   нет               № "
+
+But there's nothing after the 'нет' line. So maybe there are no 'нет' questions for this scale? That would mean that the 'нет' list is empty, so only the 'да' questions contribute. Wait, but the original processing section says:
+
+"Индексы различных форм агрессивных и враждебных реакций определяются суммированием полученных ответов."
+
+So for each scale, the index is the sum of the answers according to the 'да' and 'нет' lists. So for scale 4, the 'нет' list is empty, meaning that only the 'да' questions contribute. So for scale 4, the score is sum(answers[i-1] for i in [4,12,20,23,36]).
+
+Similarly, for scale 5 (resentment):
+
+5      Обида                       да                № 5, 13, 21, 29,
+                                                     37, 51, 58
+                                   нет               № 44
+
+So for scale 5, the 'да' questions are 5,13,21,29,37,51,58. The 'нет' is 44. So the score is sum(answers[i-1] for i in [5,13,21,29,37,51,58]) + sum(1 - answers[i-1] for i in [44]).
+
+Same logic applies to other scales.
+
+Now, I need to create a dictionary that maps each scale to its 'да' and 'нет' question numbers.
+
+Let me list all the scales and their 'да' and 'нет' questions:
+
+Scale 1 (physical):
+да: [1,25,33,48,55,62,68]
+нет: [9,17,41]
+
+Scale 2 (indirect):
+да: [2,18,34,42,56,63]
+нет: [10,26,49]
+
+Scale 3 (irritation):
+да: [3,19,27,43,50,57,64,72]
+нет: [11,35,69]
+
+Scale 4 (negativism):
+да: [4,12,20,23,36]
+нет: [] (no 'нет' questions listed)
+
+Scale 5 (resentment):
+да: [5,13,21,29,37,51,58]
+нет: [44]
+
+Scale 6 (suspicion):
+да: [6,14,22,30,38,45,52,59]
+нет: [65,70]
+
+Scale 7 (verbal):
+да: [7,15,23,31,46,53,60,71,73]
+нет: [39,74,75]
+
+Scale 8 (guilt):
+да: [8,16,24,32,40,47,54,61,67]
+нет: [] (no 'нет' questions listed)
+
+Wait, for scale 7 (verbal aggression), the 'да' list is [7,15,23,31,46,53,60,71,73], and 'нет' is [39,74,75].
+
+So for each scale, the code would calculate:
+
+scale_score = sum(answers[i-1] for i in да_вопросы) + sum(1 - answers[i-1] for i in нет_вопросы)
+
+Now, for scales where the 'нет' list is empty, like scale 4, the second sum is 0, so it's just the sum of the 'да' questions.
+
+Once all scales are calculated, the aggression index is the sum of scales 1,3,7 (physical, irritation, verbal). The hostility index is the sum of scales 5 and 6 (resentment and suspicion).
+
+Then, the aggression_level is determined based on the aggression index. The norm is 21 ±4, so if the index is between 17 and 25 (inclusive), it's 0. If below 17, -1. If above 25, 1.
+
+So the steps for the function:
+
+1. Create a list of tuples, each representing a scale with its 'да' and 'нет' questions.
+
+2. For each scale, compute the score as per the formula.
+
+3. Compute aggression_index = sum of scales 1,3,7.
+
+4. Compute hostility_index = sum of scales 5 and 6.
+
+5. Determine aggression_level based on the aggression_index.
+
+Now, let's code this.
+
+First, define the scales as a list of dictionaries or tuples. For example:
+
+scales = [
+    {
+        'name': 'physical',
+        'da': [1,25,33,48,55,62,68],
+        'net': [9,17,41]
+    },
+    {
+        'name': 'indirect',
+        'da': [2,18,34,42,56,63],
+        'net': [10,26,49]
+    },
+    # and so on for all 8 scales
+]
+
+Then, for each scale in scales, compute the score.
+
+But to make it efficient, perhaps use a list of tuples where each tuple is (scale_name, da_questions, net_questions).
+
+Once the scores are computed, the aggression index is the sum of scales 1,3,7 (physical, irritation, verbal). The hostility index is the sum of scales 5 and 6 (resentment and suspicion).
+
+Now, coding this in Python.
+
+Potential issues to check:
+
+- Are the question numbers correctly mapped? For example, the first scale's 'да' includes 1, which is the first question. The 'нет' includes 9, which is the 9th question.
+
+- Are the 'да' and 'нет' lists correctly captured from the original text?
+
+Another thing: the original text for scale 7 (verbal aggression) has 'да' as [7,15,23,31,46,53,60,71,73], and 'нет' as [39,74,75]. So for each of these, if the answer is 'да' for the 'да' list, add 1. If the answer is 'нет' for the 'нет' list, add 1.
+
+Now, let's code this step by step.
+
+First, create a list of the scales with their da and net questions.
+
+scales = [
+    # scale 1: physical
+    ('physical', [1,25,33,48,55,62,68], [9,17,41]),
+    # scale 2: indirect
+    ('indirect', [2,18,34,42,56,63], [10,26,49]),
+    # scale 3: irritation
+    ('irritation', [3,19,27,43,50,57,64,72], [11,35,69]),
+    # scale 4: negativism
+    ('negativism', [4,12,20,23,36], []),
+    # scale 5: resentment
+    ('resentment', [5,13,21,29,37,51,58], [44]),
+    # scale 6: suspicion
+    ('suspicion', [6,14,22,30,38,45,52,59], [65,70]),
+    # scale 7: verbal
+    ('verbal', [7,15,23,31,46,53,60,71,73], [39,74,75]),
+    # scale 8: guilt
+    ('guilt', [8,16,24,32,40,47,54,61,67], []),
+]
+
+Then, for each scale in scales, compute the score.
+
+scores = {}
+for name, da, net in scales:
+    da_sum = sum(answers[i-1] for i in da)
+    net_sum = sum(1 - answers[i-1] for i in net)
+    scores[name] = da_sum + net_sum
+
+Wait, but for the scales where 'net' is empty, the net_sum is 0. So the code would handle that.
+
+Once all scales are computed, the aggression index is the sum of physical, irritation, verbal.
+
+aggression_index = scores['physical'] + scores['irritation'] + scores['verbal']
+
+hostility_index = scores['resentment'] + scores['suspicion']
+
+Then, determine aggression_level:
+
+if aggression_index >= 17 and aggression_index <=25:
+    aggression_level = 0
+elif aggression_index <17:
+    aggression_level = -1
+else:
+    aggression_level = 1
+
+Wait, the original text says the norm is 21 ±4, which includes 17 to 25 (21-4=17, 21+4=25). So the boundaries are inclusive.
+
+So the code for aggression_level is:
+
+aggression_level = 0
+if aggression_index < 17:
+    aggression_level = -1
+elif aggression_index > 25:
+    aggression_level = 1
+
+But according to the problem statement, the norm includes the boundaries. So if the index is exactly 17 or 25, it's considered normal (0).
+
+Now, putting it all together into the function.
+
+The function will take answers as a list of 75 integers (0 or 1). Then compute each scale, then the indices, then the aggression_level.
+
+Potential edge cases: what if the answers list is not of length 75? But according to the contract, answers is a list of length 75, so we don't need to handle that.
+
+Now, code:
+
+def score(answers):
+    scales = [
+        # (scale_name, da_questions, net_questions)
+        ('physical', [1,25,33,48,55,62,68], [9,17,41]),
+        ('indirect', [2,18,34,42,56,63], [10,26,49]),
+        ('irritation', [3,19,27,43,50,57,64,72], [11,35,69]),
+        ('negativism', [4,12,20,23,36], []),
+        ('resentment', [5,13,21,29,37,51,58], [44]),
+        ('suspicion', [6,14,22,30,38,45,52,59], [65,70]),
+        ('verbal', [7,15,23,31,46,53,60,71,73], [39,74,75]),
+        ('guilt', [8,16,24,32,40,47,54,61,67], []),
+    ]
+    
+    scores = {}
+    for name, da, net in scales:
+        da_sum = sum(answers[i-1] for i in da)
+        net_sum = sum(1 - answers[i-1] for i in net)
+        scores[name] = da_sum + net_sum
+    
+    aggression_index = scores['physical'] + scores['irritation'] + scores['verbal']
+    hostility_index = scores['resentment'] + scores['suspicion']
+    
+    # Determine aggression_level
+    if 17 <= aggression_index <= 25:
+        aggression_level = 0
+    elif aggression_index < 17:
+        aggression_level = -1
+    else:
+        aggression_level = 1
+    
+    result = {
+        'physical': scores['physical'],
+        'indirect': scores['indirect'],
+        'irritation': scores['irritation'],
+        'negativism': scores['negativism'],
+        'resentment': scores['resentment'],
+        'suspicion': scores['suspicion'],
+        'verbal': scores['verbal'],
+        'guilt': scores['guilt'],
+        'aggression_index': aggression_index,
+        'hostility_index': hostility_index,
+        'aggression_level': aggression_level
+    }
+    
+    return result
+
+Wait, but the scales list includes 'guilt' as the last element. The scales are 1-8, but the code above uses the names as per the scales list. Let me check the scales list:
+
+The scales list includes 'physical', 'indirect', 'irritation', 'negativism', 'resentment', 'suspicion', 'verbal', 'guilt' — that's 8 scales, which matches the 8 scales in the original method.
+
+Yes, that's correct.
+
+Now, check if the scales are correctly mapped. For example, scale 8 is 'guilt', which corresponds to the 8th scale in the original method.
+
+Yes.
+
+Now, testing for possible errors:
+
+- Are the question numbers in the da and net lists correct? For example, for scale 7 (verbal), the da list includes 7,15,23,31,46,53,60,71,73. Let me check the original text:
+
+In the original processing section, for scale 7 (verbal aggression):
+
+да: № 7, 15, 23, 31, 46, 53, 60. 71, 73 — yes, that's the list.
+
+Yes.
+
+Another check: scale 6 (suspicion) has 'да' questions 6,14,22,30,38,45,52,59 and 'нет' 65,70. Original text:
+
+6      Подозрительность            да                № 6, 14, 22, 30,
+                                                     38, 45, 52, 59
+                                   нет               № 65,70
+
+Yes.
+
+Now, the code should correctly compute each scale.
+
+Now, the function returns a dictionary with all the required keys, including the aggression_level.
+
+This should meet the requirements.
+</think>
+
+### Алгоритм подсчёта:
+
+1. **Физическая агрессия (physical)**:
+   - Номера вопросов: `да` — [1, 25, 33, 48, 55, 62, 68], `нет` — [9, 17, 41].
+   - Формула: `sum(answers[i-1] for i in да_вопросы) + sum(1 - answers[i-1] for i in нет_вопросы)`.
+
+2. **Косвенная агрессия (indirect)**:
+   - Номера вопросов: `да` — [2, 18, 34, 42, 56, 63], `нет` — [10, 26, 49].
+   - Формула: аналогично.
+
+3. **Раздражение (irritation)**:
+   - Номера вопросов: `да` — [3, 19, 27, 43, 50, 57, 64, 72], `нет` — [11, 35, 69].
+
+4. **Негативизм (negativism)**:
+   - Номера вопросов: `да` — [4, 12, 20, 23, 36], `нет` — пусто.
+   - Формула: `sum(answers[i-1] for i in да_вопросы)`.
+
+5. **Обида (resentment)**:
+   - Номера вопросов: `да` — [5, 13, 21, 29, 37, 51, 58], `нет` — [44].
+
+6. **Подозрительность (suspicion)**:
+   - Номера вопросов: `да` — [6, 14, 22, 30, 38, 45, 52, 59], `нет` — [65, 70].
+
+7. **Вербальная агрессия (verbal)**:
+   - Номера вопросов: `да` — [7, 15, 23, 31, 46, 53, 60, 71, 73], `нет` — [39, 74, 75].
+
+8. **Чувство вины (guilt)**:
+   - Номера вопросов: `да` — [8, 16, 24, 32, 40, 47, 54, 61, 67], `нет` — пусто.
+
+9. **Суммарный индекс агрессивности (aggression_index)**:
+   - Формула: `physical + irritation + verbal`.
+
+10. **Индекс враждебности (hostility_index)**:
+    - Формула: `resentment + suspicion`.
+
+11. **Уровень агрессивности (aggression_level)**:
+    - Норма: `21 ± 4` (17–25).
+    - Если `aggression_index < 17`: `-1`.
+    - Если `17 ≤ aggression_index ≤ 25`: `0`.
+    - Если `aggression_index > 25`: `1`.
+
+---
+
+### Код
+
+```python
+def score(answers):
+    scales = [
+        # (scale_name, da_questions, net_questions)
+        ('physical', [1, 25, 33, 48, 55, 62, 68], [9, 17, 41]),
+        ('indirect', [2, 18, 34, 42, 56, 63], [10, 26, 49]),
+        ('irritation', [3, 19, 27, 43, 50, 57, 64, 72], [11, 35, 69]),
+        ('negativism', [4, 12, 20, 23, 36], []),
+        ('resentment', [5, 13, 21, 29, 37, 51, 58], [44]),
+        ('suspicion', [6, 14, 22, 30, 38, 45, 52, 59], [65, 70]),
+        ('verbal', [7, 15, 23, 31, 46, 53, 60, 71, 73], [39, 74, 75]),
+        ('guilt', [8, 16, 24, 32, 40, 47, 54, 61, 67], []),
+    ]
+
+    scores = {}
+    for name, da, net in scales:
+        da_sum = sum(answers[i - 1] for i in da)
+        net_sum = sum(1 - answers[i - 1] for i in net)
+        scores[name] = da_sum + net_sum
+
+    aggression_index = scores['physical'] + scores['irritation'] + scores['verbal']
+    hostility_index = scores['resentment'] + scores['suspicion']
+
+    if 17 <= aggression_index <= 25:
+        aggression_level = 0
+    elif aggression_index < 17:
+        aggression_level = -1
+    else:
+        aggression_level = 1
+
+    result = {
+        'physical': scores['physical'],
+        'indirect': scores['indirect'],
+        'irritation': scores['irritation'],
+        'negativism': scores['negativism'],
+        'resentment': scores['resentment'],
+        'suspicion': scores['suspicion'],
+        'verbal': scores['verbal'],
+        'guilt': scores['guilt'],
+        'aggression_index': aggression_index,
+        'hostility_index': hostility_index,
+        'aggression_level': aggression_level
+    }
+
+    return result
+```

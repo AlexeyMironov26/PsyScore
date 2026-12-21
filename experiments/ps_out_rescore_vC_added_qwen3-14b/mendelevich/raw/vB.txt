@@ -1,0 +1,326 @@
+<think>
+Okay, I need to create a Python function called `score(answers)` that processes the responses to this psychological test and returns the scores for different scales. Let me go through the problem step by step.
+
+First, the user provided a detailed method for the test. The main task is to implement the scoring for four scales: narcotic, alcohol, fanatic (sports/music), and computer game addiction. Each scale has direct and reverse-coded questions. The function needs to calculate the sum for each scale based on the answers, then determine the level based on the thresholds provided.
+
+Let me start by understanding the structure of the input. The `answers` list is of length 116, with each element being a number from 1 to 5. For each question, depending on whether it's a direct or reverse-coded question, the score is calculated differently. For direct questions, the answer is taken as is. For reverse questions, the score is 6 minus the answer (since 5 becomes 1, 4 becomes 2, etc.).
+
+Now, I need to list out the question numbers for each scale and their type (direct or reverse). Let me check the tables provided in the method.
+
+For the **Narcotic Dependency Scale**:
+- Direct questions: [1, 3, 4, 16, 19, 24, 26, 48, 50, 52, 54, 59, 76, 79, 80, 89, 91, 96, 97, 100, 107, 110, 116]
+- Reverse questions: [2, 12, 29, 30, 41, 45, 53, 61, 65, 67, 69, 72, 77, 78, 81, 86, 112, 114]
+
+For the **Alcohol Dependency Scale**:
+- Direct questions: [3, 5, 14, 15, 16, 17, 19, 20, 24, 26, 30, 43, 48, 76, 79, 84, 91, 95, 97, 100, 107, 112, 113, 116]
+- Reverse questions: [21, 29, 38, 41, 44, 64, 65, 67, 75, 77, 81]
+
+For the **Fanaticism Scale (sports/music)**:
+- Direct questions: [4, 14, 33, 41, 47, 48, 58, 60, 62, 70, 71, 85, 86, 93, 94, 95, 100, 103, 112, 116]
+- Reverse questions: [64]
+
+For the **Computer Game Dependency Scale**:
+- Direct questions: [1, 21, 22, 23, 37, 47, 48, 56, 60, 75, 78, 80, 81, 93, 94, 99, 101, 105, 109, 110, 116]
+- Reverse questions: [14]
+
+Now, for each of these scales, I need to loop through the question numbers, apply the correct scoring (direct or reverse), sum up the scores, and then determine the level based on the thresholds.
+
+Let me outline the steps for each scale:
+
+**Narcotic Scale**:
+- Sum the scores from direct questions (using answers[i-1] as is).
+- Sum the scores from reverse questions (using 6 - answers[i-1]).
+- Total sum is `narco`.
+- Level: based on the sum:
+  - 0 if <98
+  - 1 if >=98 and <107
+  - 2 if >=107 and <116
+  - 3 if >=116
+
+**Alcohol Scale**:
+- Sum direct and reverse questions as above.
+- Level thresholds:
+  - 0 if <99
+  - 1 if >=99 and <105
+  - 2 if >=105 and <111
+  - 3 if >=111
+
+**Fanatic Scale**:
+- Sum direct and reverse.
+- Level thresholds:
+  - 0 if <50
+  - 1 if >=50 and <63
+  - 2 if >=63 and <76
+  - 3 if >=76
+
+**Computer Game Scale**:
+- Sum direct and reverse.
+- Level thresholds:
+  - 0 if <48
+  - 1 if >=48 and <60
+  - 2 if >=60 and <77
+  - 3 if >=77
+
+Wait, the thresholds for the computer scale are listed as "≥48", "≥60", "≥77" for the levels. So the level is determined by the sum:
+
+- 0 if sum <48
+- 1 if sum >=48 and <60
+- 2 if sum >=60 and <77
+- 3 if sum >=77
+
+Now, I need to code this into Python.
+
+The function will take the answers list. For each scale, I'll create a list of question numbers (direct and reverse) and loop through them, adding the appropriate score.
+
+Let me think about the code structure.
+
+First, define the scales with their direct and reverse questions.
+
+Then, for each scale, compute the sum:
+
+sum_narco = sum(answers[i-1] for i in direct_narco) + sum(6 - answers[i-1] for i in reverse_narco)
+
+Same for other scales.
+
+Then, determine the levels based on the thresholds.
+
+Now, I need to make sure that the indices are correct. Since the answers are 0-based (answers[0] is answer 1), for each question number i (from 1 to 116), the index is i-1.
+
+Let me check the code for each scale:
+
+For example, for the narcotic scale:
+
+direct_narco = [1, 3, 4, 16, 19, 24, 26, 48, 50, 52, 54, 59, 76, 79, 80, 89, 91, 96, 97, 100, 107, 110, 116]
+reverse_narco = [2, 12, 29, 30, 41, 45, 53, 61, 65, 67, 69, 72, 77, 78, 81, 86, 112, 114]
+
+So for each i in direct_narco, add answers[i-1], for each i in reverse_narco, add 6 - answers[i-1].
+
+Same for other scales.
+
+Now, code:
+
+def score(answers):
+    # Process each scale
+    # Narcotic
+    direct_narco = [1, 3, 4, 16, 19, 24, 26, 48, 50, 52, 54, 59, 76, 79, 80, 89, 91, 96, 97, 100, 107, 110, 116]
+    reverse_narco = [2, 12, 29, 30, 41, 45, 53, 61, 65, 67, 69, 72, 77, 78, 81, 86, 112, 114]
+    narco = sum(answers[i-1] for i in direct_narco) + sum(6 - answers[i-1] for i in reverse_narco)
+    
+    # Alcohol
+    direct_alcohol = [3, 5, 14, 15, 16, 17, 19, 20, 24, 26, 30, 43, 48, 76, 79, 84, 91, 95, 97, 100, 107, 112, 113, 116]
+    reverse_alcohol = [21, 29, 38, 41, 44, 64, 65, 67, 75, 77, 81]
+    alcohol = sum(answers[i-1] for i in direct_alcohol) + sum(6 - answers[i-1] for i in reverse_alcohol)
+    
+    # Fanatic
+    direct_fanatic = [4, 14, 33, 41, 47, 48, 58, 60, 62, 70, 71, 85, 86, 93, 94, 95, 100, 103, 112, 116]
+    reverse_fanatic = [64]
+    fanatic = sum(answers[i-1] for i in direct_fanatic) + sum(6 - answers[i-1] for i in reverse_fanatic)
+    
+    # Computer
+    direct_computer = [1, 21, 22, 23, 37, 47, 48, 56, 60, 75, 78, 80, 81, 93, 94, 99, 101, 105, 109, 110, 116]
+    reverse_computer = [14]
+    computer = sum(answers[i-1] for i in direct_computer) + sum(6 - answers[i-1] for i in reverse_computer)
+    
+    # Determine levels
+    narco_level = 0
+    if narco >= 116:
+        narco_level = 3
+    elif narco >= 107:
+        narco_level = 2
+    elif narco >= 98:
+        narco_level = 1
+    
+    alcohol_level = 0
+    if alcohol >= 111:
+        alcohol_level = 3
+    elif alcohol >= 105:
+        alcohol_level = 2
+    elif alcohol >= 99:
+        alcohol_level = 1
+    
+    fanatic_level = 0
+    if fanatic >= 76:
+        fanatic_level = 3
+    elif fanatic >= 63:
+        fanatic_level = 2
+    elif fanatic >= 50:
+        fanatic_level = 1
+    
+    computer_level = 0
+    if computer >= 77:
+        computer_level = 3
+    elif computer >= 60:
+        computer_level = 2
+    elif computer >= 48:
+        computer_level = 1
+    
+    return {
+        'narco': narco,
+        'alcohol': alcohol,
+        'fanatic': fanatic,
+        'computer': computer,
+        'narco_level': narco_level,
+        'alcohol_level': alcohol_level,
+        'fanatic_level': fanatic_level,
+        'computer_level': computer_level
+    }
+
+Wait, but the thresholds for the levels are:
+
+For narcotic: thresholds are 98, 107, 116.
+
+So, if the sum is >=116, level is 3. If between 107 and 115, level 2. Between 98 and 106, level 1. Else 0.
+
+Same for others.
+
+I need to make sure that the code correctly assigns these levels. The code above checks for the highest thresholds first. For example, for narcotic_level, it checks if >=116 first, then >=107, then >=98.
+
+Yes, that's correct.
+
+Now, I need to test if all the question numbers are correctly included in each scale.
+
+For example, in the narcotic scale, the direct questions include 1,3,4, etc. The reverse questions are 2,12, etc. Let me check the original method again to confirm.
+
+Yes, the user provided the exact numbers for each scale. So the code should correctly map them.
+
+Now, the code uses list comprehensions to sum the direct and reverse questions. Each question is handled correctly.
+
+I think this should work. Let me check for possible off-by-one errors. For example, the answers list is 0-based, and the question numbers are 1-based, so using i-1 is correct.
+
+Now, the code returns a dictionary with the required keys and values. The levels are determined based on the thresholds.
+
+I think that's all. Now, code this into Python.
+</think>
+
+# Алгоритм подсчёта
+
+## Шкала наркотической зависимости
+**Номера вопросов**:
+- Прямые: 1, 3, 4, 16, 19, 24, 26, 48, 50, 52, 54, 59, 76, 79, 80, 89, 91, 96, 97, 100, 107, 110, 116
+- Обратные: 2, 12, 29, 30, 41, 45, 53, 61, 65, 67, 69, 72, 77, 78, 81, 86, 112, 114
+
+**Формула**:
+- Прямые: `answers[i-1]`
+- Обратные: `6 - answers[i-1]`
+- Сумма: `narco`
+
+**Пороги интерпретации**:
+- `0` — <98
+- `1` — ≥98
+- `2` — ≥107
+- `3` — ≥116
+
+## Шкала алкогольной зависимости
+**Номера вопросов**:
+- Прямые: 3, 5, 14, 15, 16, 17, 19, 20, 24, 26, 30, 43, 48, 76, 79, 84, 91, 95, 97, 100, 107, 112, 113, 116
+- Обратные: 21, 29, 38, 41, 44, 64, 65, 67, 75, 77, 81
+
+**Формула**:
+- Прямые: `answers[i-1]`
+- Обратные: `6 - answers[i-1]`
+- Сумма: `alcohol`
+
+**Пороги интерпретации**:
+- `0` — <99
+- `1` — ≥99
+- `2` — ≥105
+- `3` — ≥111
+
+## Шкала спортивного и музыкального фанатизма
+**Номера вопросов**:
+- Прямые: 4, 14, 33, 41, 47, 48, 58, 60, 62, 70, 71, 85, 86, 93, 94, 95, 100, 103, 112, 116
+- Обратные: 64
+
+**Формула**:
+- Прямые: `answers[i-1]`
+- Обратные: `6 - answers[i-1]`
+- Сумма: `fanatic`
+
+**Пороги интерпретации**:
+- `0` — <50
+- `1` — ≥50
+- `2` — ≥63
+- `3` — ≥76
+
+## Шкала зависимости от компьютерных игр
+**Номера вопросов**:
+- Прямые: 1, 21, 22, 23, 37, 47, 48, 56, 60, 75, 78, 80, 81, 93, 94, 99, 101, 105, 109, 110, 116
+- Обратные: 14
+
+**Формула**:
+- Прямые: `answers[i-1]`
+- Обратные: `6 - answers[i-1]`
+- Сумма: `computer`
+
+**Пороги интерпретации**:
+- `0` — <48
+- `1` — ≥48
+- `2` — ≥60
+- `3` — ≥77
+
+```python
+def score(answers):
+    # Шкала наркотической зависимости
+    direct_narco = [1, 3, 4, 16, 19, 24, 26, 48, 50, 52, 54, 59, 76, 79, 80, 89, 91, 96, 97, 100, 107, 110, 116]
+    reverse_narco = [2, 12, 29, 30, 41, 45, 53, 61, 65, 67, 69, 72, 77, 78, 81, 86, 112, 114]
+    narco = sum(answers[i-1] for i in direct_narco) + sum(6 - answers[i-1] for i in reverse_narco)
+    
+    # Шкала алкогольной зависимости
+    direct_alcohol = [3, 5, 14, 15, 16, 17, 19, 20, 24, 26, 30, 43, 48, 76, 79, 84, 91, 95, 97, 100, 107, 112, 113, 116]
+    reverse_alcohol = [21, 29, 38, 41, 44, 64, 65, 67, 75, 77, 81]
+    alcohol = sum(answers[i-1] for i in direct_alcohol) + sum(6 - answers[i-1] for i in reverse_alcohol)
+    
+    # Шкала спортивного/музыкального фанатизма
+    direct_fanatic = [4, 14, 33, 41, 47, 48, 58, 60, 62, 70, 71, 85, 86, 93, 94, 95, 100, 103, 112, 116]
+    reverse_fanatic = [64]
+    fanatic = sum(answers[i-1] for i in direct_fanatic) + sum(6 - answers[i-1] for i in reverse_fanatic)
+    
+    # Шкала зависимости от компьютерных игр
+    direct_computer = [1, 21, 22, 23, 37, 47, 48, 56, 60, 75, 78, 80, 81, 93, 94, 99, 101, 105, 109, 110, 116]
+    reverse_computer = [14]
+    computer = sum(answers[i-1] for i in direct_computer) + sum(6 - answers[i-1] for i in reverse_computer)
+    
+    # Определение уровней
+    narco_level = 0
+    if narco >= 116:
+        narco_level = 3
+    elif narco >= 107:
+        narco_level = 2
+    elif narco >= 98:
+        narco_level = 1
+    
+    alcohol_level = 0
+    if alcohol >= 111:
+        alcohol_level = 3
+    elif alcohol >= 105:
+        alcohol_level = 2
+    elif alcohol >= 99:
+        alcohol_level = 1
+    
+    fanatic_level = 0
+    if fanatic >= 76:
+        fanatic_level = 3
+    elif fanatic >= 63:
+        fanatic_level = 2
+    elif fanatic >= 50:
+        fanatic_level = 1
+    
+    computer_level = 0
+    if computer >= 77:
+        computer_level = 3
+    elif computer >= 60:
+        computer_level = 2
+    elif computer >= 48:
+        computer_level = 1
+    
+    return {
+        'narco': narco,
+        'alcohol': alcohol,
+        'fanatic': fanatic,
+        'computer': computer,
+        'narco_level': narco_level,
+        'alcohol_level': alcohol_level,
+        'fanatic_level': fanatic_level,
+        'computer_level': computer_level
+    }
+```

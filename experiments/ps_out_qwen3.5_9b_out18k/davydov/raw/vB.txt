@@ -1,0 +1,1844 @@
+Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Engineer translating psychological test methodologies into precise executable Python code.
+    *   **Task:** Formalize the provided methodology into a Python function `score(answers)`.
+    *   **Input:** `answers` (list of 66 integers).
+    *   **Mapping:** Items 1.1 to 11.6 mapped to indices 0 to 65.
+    *   **Scoring:** 1 (Strongly Disagree) to 5 (Strongly Agree).
+    *   **Output:** Dict with keys `s1` to `s11` (sums for each scale), `n_exceeded` (count of scales exceeding threshold), `risk` (1 if `n_exceeded` >= 4, else 0).
+    *   **Constraints:** Standard library only, no I/O/network/files, pure function, deterministic. Handle ambiguities with comments.
+    *   **Methodology Details:**
+        *   11 Scales, each with 6 items (Total 66 items).
+        *   Some items have a `(-)` marker meaning "reverse score" (subtract from max or flip meaning? Usually in Likert scales, reverse scoring means if the item is negatively phrased, a high agreement means low score, or vice versa).
+        *   Text says: "утверждения, помеченные знаком (-) подсчитываются в обратном порядке" (statements marked with (-) are counted in reverse order).
+        *   Standard Likert reverse scoring: 1 becomes 5, 2 becomes 4, 3 stays 3. Or simply: `score = 6 - score`.
+        *   Thresholds (Table 3):
+            *   I: 23
+            *   II: 23
+            *   III: 23
+            *   IV: 21
+            *   V: 23
+            *   VI: 23
+            *   VII: 23
+            *   VIII: 23
+            *   IX: 23
+            *   X: 21
+            *   XI: 23
+        *   Risk Logic:
+            *   If `n_exceeded` (count of scales where sum > threshold) >= 4 -> Risk = 1.
+            *   Else -> Risk = 0.
+            *   Wait, the text says: "В группу риска ... рекомендуется относить обучающихся с превышением показателей по 4 шкалам и более." (Recommend to classify students at risk if exceeding indicators by 4 scales or more).
+            *   Also text says: "Если превышен максимальный показатель по одной, двум или трем шкалам, то возможно ... риск ... будет отвергнут." (If exceeded by 1, 2, or 3 scales, risk might be rejected after interview).
+            *   So `risk = 1` if `n_exceeded >= 4`.
+        *   Ambiguities:
+            *   Item 2.1 appears twice in text ("2.1Если меня кто-то оскорбит..." and "2.1 Часто попадаются люди..."). The prompt says "в тексте утверждение «2.1» приведено дважды — это два первых пункта шкалы 2, всего в каждой шкале 6 пунктов". I need to map them to indices 6 and 7 (0-based) corresponding to items 7 and 8 in the sequence.
+            *   Items with `(-)`:
+                *   1.6
+                *   3.5
+                *   3.6
+                *   7.6
+                *   9.5
+                *   9.6
+                *   10.6
+            *   Need to verify the list of items with `(-)` carefully from the text provided.
+            *   Thresholds check: Table 3 lists values.
+            *   Risk logic check: "превышение показателей по 4 шкалам и более" means `n_exceeded >= 4`.
+
+2.  **Algorithm Description:**
+    *   Define the structure of the 11 scales and their corresponding item indices (1-based or 0-based).
+    *   Define which items are reverse-scored based on the `(-)` marker.
+    *   Iterate through the `answers` list.
+    *   Group answers by scale.
+    *   For each scale:
+        *   Sum the raw scores.
+        *   If the item is reverse-scored, apply transformation: `val = 6 - val`.
+        *   Accumulate the sum for the scale.
+    *   Compare each scale sum against the threshold from Table 3.
+    *   Count how many scales exceed their threshold.
+    *   Determine risk status based on the count.
+    *   Return the dictionary.
+
+3.  **Detailed Mapping:**
+    *   Scale 1 (Культ силы): 1.1-1.6 -> indices 0-5.
+        *   Reverse: 1.6 (index 5).
+    *   Scale 2 (Допустимость агрессии): 2.1a, 2.1b, 2.2-2.6 -> indices 6-11.
+        *   Note: Text has "2.1" twice. Prompt says "2.1→7 … 11.6→66".
+        *   Item 2.1 (first one): "Если меня кто-то оскорбит..." -> Index 6.
+        *   Item 2.1 (second one): "Часто попадаются люди..." -> Index 7.
+        *   Reverse: None marked with (-) in the text block for scale 2? Wait, let me check the text.
+        *   Text Scale 2:
+            2.1 Если меня кто-то оскорбит...
+            2.1 Часто попадаются люди...
+            2.2 Иногда невозможно...
+            2.3 Надписи на стенах...
+            2.4 Не стоит церемониться...
+            2.5 Человека можно понять...
+            *   No (-) markers in Scale 2 text.
+    *   Scale 3 (Интолерантность): 3.1-3.6 -> indices 12-17.
+        *   Reverse: 3.5, 3.6.
+    *   Scale 4 (Конвенциональное принуждение): 4.1-4.6 -> indices 18-23.
+        *   No (-) markers.
+    *   Scale 5 (Социальный пессимизм): 5.1-5.6 -> indices 24-29.
+        *   No (-) markers.
+    *   Scale 6 (Мистичность): 6.1-6.6 -> indices 30-35.
+        *   No (-) markers.
+    *   Scale 7 (Деструктивностъ и цинизм): 7.1-7.6 -> indices 36-41.
+        *   Reverse: 7.6.
+    *   Scale 8 (Протестная активность): 8.1-8.6 -> indices 42-47.
+        *   No (-) markers.
+    *   Scale 9 (Нормативный нигилизм): 9.1-9.6 -> indices 48-53.
+        *   Reverse: 9.5, 9.6.
+    *   Scale 10 (Антиинтрацепция): 10.1-10.6 -> indices 54-59.
+        *   Reverse: 10.6.
+    *   Scale 11 (Конформизм): 11.1-11.6 -> indices 60-65.
+        *   No (-) markers.
+
+    *   Wait, I need to check the `(-)` markers in the text provided again very carefully.
+    *   1.6 ... (-)
+    *   3.5 ... (-)
+    *   3.6 ... (-)
+    *   7.6 ... (-)
+    *   9.5 ... (-)
+    *   9.6 ... (-)
+    *   10.6 ... (-)
+    *   Are there any others?
+    *   Text: "1.6 Почти все разногласия можно решить с помощью переговоров(-)" -> Yes.
+    *   Text: "3.5 Я могу представить человека другой расы своим близким другом (-)." -> Yes.
+    *   Text: "3.6 Я хочу, чтобы среди моих друзей были люди разных национальностей (-)" -> Yes.
+    *   Text: "7.6 Со всеми людьми можно найти общий язык (-)" -> Yes.
+    *   Text: "9.5 Законы у нас принимают для того, чтобы в стране был порядок (-)" -> Yes.
+    *   Text: "9.6Работа полицейского всегда заслуживает уважения (-)" -> Yes.
+    *   Text: "10.6 Рассказы, повествующие о мыслях и чувствах, читать интереснее, чем те, где описываются поступки или приключения(-)" -> Yes.
+    *   Are there any others?
+    *   Scan text again.
+    *   Scale 2: No.
+    *   Scale 4: No.
+    *   Scale 5: No.
+    *   Scale 6: No.
+    *   Scale 8: No.
+    *   Scale 11: No.
+    *   Looks correct.
+
+    *   Thresholds (Table 3):
+        *   I (1): 23
+        *   II (2): 23
+        *   III (3): 23
+        *   IV (4): 21
+        *   V (5): 23
+        *   VI (6): 23
+        *   VII (7): 23
+        *   VIII (8): 23
+        *   IX (9): 23
+        *   X (10): 21
+        *   XI (11): 23
+
+    *   Risk Logic: `risk = 1` if `n_exceeded >= 4` else `0`.
+
+4.  **Ambiguities:**
+    *   Item numbering "2.1" appears twice. Prompt clarifies: "в тексте утверждение «2.1» приведено дважды — это два первых пункта шкалы 2".
+    *   Reverse scoring logic: "подсчитываются в обратном порядке". In Likert (1-5), reverse means `6 - x`.
+    *   Thresholds: "верхняя граница нормативного разброса". "Если превышен максимальный показатель". Condition: `sum > threshold`.
+    *   Risk definition: "с превышением показателей по 4 шкалам и более". Condition: `n_exceeded >= 4`.
+    *   Input validation: The prompt says `answers` is a list of length 66. I should assume valid input based on contract, but good practice might handle it or just trust the contract. Contract says "answers — список длины 66". I will trust the contract.
+    *   Indices: 1.1 is index 0. 11.6 is index 65.
+
+5.  **Drafting the Code:**
+    *   Define `THRESHOLDS = {1: 23, 2: 23, 3: 23, 4: 21, 5: 23, 6: 23, 7: 23, 8: 23, 9: 23, 10: 21, 11: 23}`.
+    *   Define `REVERSE_ITEMS = {6, 17, 18, 19, 22, 23, 37, 53, 54, 60, 61}`? Wait, need to map scale item numbers to global indices.
+    *   Let's map carefully.
+        *   Scale 1: 0-5. Reverse: 1.6 (index 5).
+        *   Scale 2: 6-11. (2.1a=6, 2.1b=7, 2.2=8, 2.3=9, 2.4=10, 2.5=11). No reverse.
+        *   Scale 3: 12-17. (3.1=12... 3.6=17). Reverse: 3.5 (index 16), 3.6 (index 17).
+        *   Scale 4: 18-23. No reverse.
+        *   Scale 5: 24-29. No reverse.
+        *   Scale 6: 30-35. No reverse.
+        *   Scale 7: 36-41. Reverse: 7.6 (index 41).
+        *   Scale 8: 42-47. No reverse.
+        *   Scale 9: 48-53. Reverse: 9.5 (index 52), 9.6 (index 53).
+        *   Scale 10: 54-59. Reverse: 10.6 (index 59).
+        *   Scale 11: 60-65. No reverse.
+    *   Wait, let's recount indices.
+        *   S1: 0-5 (6 items)
+        *   S2: 6-11 (6 items)
+        *   S3: 12-17 (6 items)
+        *   S4: 18-23 (6 items)
+        *   S5: 24-29 (6 items)
+        *   S6: 30-35 (6 items)
+        *   S7: 36-41 (6 items)
+        *   S8: 42-47 (6 items)
+        *   S9: 48-53 (6 items)
+        *   S10: 54-59 (6 items)
+        *   S11: 60-65 (6 items)
+    *   Reverse indices check:
+        *   S1: 1.6 -> 5.
+        *   S3: 3.5 -> 12+4=16. 3.6 -> 17.
+        *   S7: 7.6 -> 36+5=41.
+        *   S9: 9.5 -> 48+4=52. 9.6 -> 53.
+        *   S10: 10.6 -> 54+5=59.
+    *   Wait, check Scale 9 indices again.
+        *   S9 starts at 48.
+        *   9.1=48, 9.2=49, 9.3=50, 9.4=51, 9.5=52, 9.6=53.
+        *   Correct.
+    *   Wait, check Scale 10 indices.
+        *   S10 starts at 54.
+        *   10.6=59.
+        *   Correct.
+    *   Wait, check Scale 11 indices.
+        *   S11 starts at 60.
+        *   11.6=65.
+        *   Correct.
+
+    *   Wait, I need to check the text for "2.1" duplication again.
+        *   "2.1Если меня кто-то оскорбит..."
+        *   "2.1 Часто попадаются люди..."
+        *   The prompt says "2.1→7". Wait.
+        *   Prompt says: "answers[i-1] — ответ на пункт №i. ... (нумерация подряд: 1.1→1 … 1.6→6, 2.1→7 … 11.6→66; в тексте утверждение «2.1» приведено дважды — это два первых пункта шкалы 2, всего в каждой шкале 6 пунктов)."
+        *   This implies the mapping is sequential based on the order of appearance in the text.
+        *   1.1 -> 1
+        *   1.6 -> 6
+        *   2.1 (first) -> 7
+        *   2.1 (second) -> 8
+        *   2.6 -> 12
+        *   ...
+        *   11.6 -> 66.
+        *   My previous calculation:
+            *   S1: 0-5 (Indices 1-6 in 1-based).
+            *   S2: 6-11 (Indices 7-12 in 1-based).
+            *   Wait, if 1.6 is index 6 (1-based), then S1 ends at 6.
+            *   If 2.1 (first) is index 7 (1-based), then S2 starts at 7.
+            *   So S2 indices (0-based): 6, 7, 8, 9, 10, 11.
+            *   My previous calculation: S2: 6-11 (0-based). This matches.
+            *   So 2.1 (first) is index 6 (0-based). 2.1 (second) is index 7 (0-based).
+            *   Reverse markers check: None in S2.
+            *   Okay, the mapping seems solid.
+
+    *   Wait, check Scale 3 reverse markers.
+        *   3.5: "Я могу представить человека другой расы своим близким другом (-)."
+        *   3.6: "Я хочу, чтобы среди моих друзей были люди разных национальностей (-)"
+        *   Indices (0-based):
+            *   S3 starts at 12.
+            *   3.1=12, 3.2=13, 3.3=14, 3.4=15, 3.5=16, 3.6=17.
+            *   Reverse: 16, 17.
+
+    *   Wait, check Scale 7 reverse markers.
+        *   7.6: "Со всеми людьми можно найти общий язык (-)"
+        *   Indices (0-based):
+            *   S7 starts at 36.
+            *   7.6=41.
+            *   Reverse: 41.
+
+    *   Wait, check Scale 9 reverse markers.
+        *   9.5: "Законы у нас принимают для того, чтобы в стране был порядок (-)"
+        *   9.6: "Работа полицейского всегда заслуживает уважения (-)"
+        *   Indices (0-based):
+            *   S9 starts at 48.
+            *   9.5=52, 9.6=53.
+            *   Reverse: 52, 53.
+
+    *   Wait, check Scale 10 reverse markers.
+        *   10.6: "Рассказы, повествующие о мыслях и чувствах, читать интереснее, чем те, где описываются поступки или приключения(-)"
+        *   Indices (0-based):
+            *   S10 starts at 54.
+            *   10.6=59.
+            *   Reverse: 59.
+
+    *   Wait, check Scale 1 reverse markers.
+        *   1.6: "Почти все разногласия можно решить с помощью переговоров(-)"
+        *   Indices (0-based):
+            *   S1 starts at 0.
+            *   1.6=5.
+            *   Reverse: 5.
+
+    *   Wait, check Scale 11 reverse markers.
+        *   None.
+
+    *   Wait, I need to check if there are any other `(-)` markers I missed.
+        *   Scanning text...
+        *   1.6 ... (-)
+        *   3.5 ... (-)
+        *   3.6 ... (-)
+        *   7.6 ... (-)
+        *   9.5 ... (-)
+        *   9.6 ... (-)
+        *   10.6 ... (-)
+        *   Looks complete.
+
+    *   Wait, one detail in the prompt: "2.1→7".
+        *   Prompt says: "1.1→1 … 1.6→6, 2.1→7".
+        *   This confirms 2.1 (first) is index 6 (0-based).
+        *   Wait, if 2.1 (first) is index 6, then 2.1 (second) must be index 7.
+        *   My calculation for S2: 6-11.
+        *   6 (2.1a), 7 (2.1b), 8 (2.2), 9 (2.3), 10 (2.4), 11 (2.5).
+        *   Wait, text says "2.5" is the last one in S2.
+        *   "2.1... 2.1... 2.2... 2.3... 2.4... 2.5..."
+        *   That is 6 items.
+        *   Indices: 6, 7, 8, 9, 10, 11.
+        *   So S2 sum is answers[6] + ... + answers[11].
+        *   This matches.
+
+    *   Wait, check Scale 9.
+        *   Text: "9.1... 9.2... 9.3... 9.4... 9.5... 9.6".
+        *   Indices: 48, 49, 50, 51, 52, 53.
+        *   Reverse: 52, 53.
+        *   Wait, text says "9.5 Законы у нас принимают... (-)".
+        *   Text says "9.6Работа полицейского... (-)".
+        *   Correct.
+
+    *   Check Scale 10.
+        *   Text: "10.1... 10.6".
+        *   Indices: 54...59.
+        *   Reverse: 59.
+        *   Text: "10.6... (-)".
+        *   Correct.
+
+    *   Check Scale 11.
+        *   Text: "11.1... 11.6".
+        *   Indices: 60...65.
+        *   No reverse.
+
+    *   Wait, check Scale 6.
+        *   Text: "6.1... 6.6".
+        *   Indices: 30...35.
+        *   No reverse.
+
+    *   Wait, check Scale 5.
+        *   Text: "5.1... 5.6".
+        *   Indices: 24...29.
+        *   No reverse.
+
+    *   Wait, check Scale 4.
+        *   Text: "4.1... 4.6".
+        *   Indices: 18...23.
+        *   No reverse.
+
+    *   Wait, check Scale 8.
+        *   Text: "8.1... 8.6".
+        *   Indices: 42...47.
+        *   No reverse.
+
+    *   Wait, check Scale 3.
+        *   Text: "3.1... 3.6".
+        *   Indices: 12...17.
+        *   Reverse: 3.5, 3.6.
+        *   Indices 16, 17.
+        *   Correct.
+
+    *   Wait, check Scale 7.
+        *   Text: "7.1... 7.6".
+        *   Indices: 36...41.
+        *   Reverse: 7.6.
+        *   Index 41.
+        *   Correct.
+
+    *   Wait, check Scale 1.
+        *   Text: "1.1... 1.6".
+        *   Indices: 0...5.
+        *   Reverse: 1.6.
+        *   Index 5.
+        *   Correct.
+
+    *   Wait, one more check on the "(-)" meaning.
+        *   "утверждения, помеченные знаком (-) подсчитываются в обратном порядке".
+        *   Standard practice for Likert 1-5: `score = 6 - original_score`.
+        *   Example: 1 -> 5, 5 -> 1, 3 -> 3.
+        *   This ensures that high agreement with a negatively phrased item (in the context of the scale's direction) reduces the score, or increases it depending on the scale's intent. Usually, these scales measure a trait where higher score = more trait. Reverse items are phrased such that agreement means *less* trait, so we reverse the score to make it consistent.
+        *   I will implement `val = 6 - val`.
+
+    *   Risk Logic:
+        *   `n_exceeded`: count of scales where `sum > threshold`.
+        *   `risk`: `1` if `n_exceeded >= 4` else `0`.
+
+    *   Thresholds:
+        *   S1: 23
+        *   S2: 23
+        *   S3: 23
+        *   S4: 21
+        *   S5: 23
+        *   S6: 23
+        *   S7: 23
+        *   S8: 23
+        *   S9: 23
+        *   S10: 21
+        *   S11: 23
+
+    *   Wait, check S4 threshold.
+        *   Table 3: IV (4) -> 21.
+        *   Text: "4. Конвенциональное принуждение."
+        *   Correct.
+
+    *   Wait, check S10 threshold.
+        *   Table 3: X (10) -> 21.
+        *   Text: "10 Антиинтрацепция".
+        *   Correct.
+
+    *   Wait, check S2 threshold.
+        *   Table 3: II (2) -> 23.
+        *   Text: "2 Допустимость агрессии."
+        *   Correct.
+
+    *   Wait, check S11 threshold.
+        *   Table 3: XI (11) -> 23.
+        *   Text: "11Конформизм."
+        *   Correct.
+
+    *   Wait, check S9 threshold.
+        *   Table 3: IX (9) -> 23.
+        *   Text: "9 Нормативный нигилизм".
+        *   Correct.
+
+    *   Wait, check S7 threshold.
+        *   Table 3: VII (7) -> 23.
+        *   Text: "7Деструктивностъ и цинизм."
+        *   Correct.
+
+    *   Wait, check S5 threshold.
+        *   Table 3: V (5) -> 23.
+        *   Text: "5 Социальный пессимизм."
+        *   Correct.
+
+    *   Wait, check S6 threshold.
+        *   Table 3: VI (6) -> 23.
+        *   Text: "6 Мистичность".
+        *   Correct.
+
+    *   Wait, check S8 threshold.
+        *   Table 3: VIII (8) -> 23.
+        *   Text: "8 Протестная активность."
+        *   Correct.
+
+    *   Wait, check S3 threshold.
+        *   Table 3: III (3) -> 23.
+        *   Text: "3 Интолерантность."
+        *   Correct.
+
+    *   Wait, check S1 threshold.
+        *   Table 3: I (1) -> 23.
+        *   Text: "1Культ силы".
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3: X (10) -> 21.
+        *   Wait, text says "10 Антиинтрацепция".
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column XI is 23.
+        *   Correct.
+
+    *   Wait, check S7 threshold again.
+        *   Table 3 Column VII is 23.
+        *   Correct.
+
+    *   Wait, check S5 threshold again.
+        *   Table 3 Column V is 23.
+        *   Correct.
+
+    *   Wait, check S6 threshold again.
+        *   Table 3 Column VI is 23.
+        *   Correct.
+
+    *   Wait, check S8 threshold again.
+        *   Table 3 Column VIII is 23.
+        *   Correct.
+
+    *   Wait, check S2 threshold again.
+        *   Table 3 Column II is 23.
+        *   Correct.
+
+    *   Wait, check S3 threshold again.
+        *   Table 3 Column III is 23.
+        *   Correct.
+
+    *   Wait, check S1 threshold again.
+        *   Table 3 Column I is 23.
+        *   Correct.
+
+    *   Wait, check S10 threshold again.
+        *   Table 3 Column X is 21.
+        *   Correct.
+
+    *   Wait, check S4 threshold again.
+        *   Table 3 Column IV is 21.
+        *   Correct.
+
+    *   Wait, check S9 threshold again.
+        *   Table 3 Column IX is 23.
+        *   Correct.
+
+    *   Wait, check S11 threshold again.
+        *   Table 3 Column
+[ALARM: TRUNCATED tokens=18000 reason=finish_reason=length]

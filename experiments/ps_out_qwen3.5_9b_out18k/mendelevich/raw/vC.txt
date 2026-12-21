@@ -1,0 +1,760 @@
+Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Engineer translating psychological test methodologies into precise executable Python code.
+    *   **Task:** Formalize the "Tendency to Dependent Behavior" (V.D. Mendeleev) test into a Python function `score(answers)`.
+    *   **Input:** `answers` list of length 116, values 1-5 (1=disagree, 5=agree).
+    *   **Output:** Dictionary with specific keys (`narco`, `alcohol`, `fanatic`, `computer`, `narco_level`, `alcohol_level`, `fanatic_level`, `computer_level`).
+    *   **Scoring Logic:**
+        *   Direct questions: value = answer.
+        *   Reverse questions: value = 6 - answer.
+        *   Specific question sets for each scale.
+        *   Thresholds for levels (0, 1, 2, 3).
+    *   **Constraints:** Standard library only, no I/O/network/files, pure function, deterministic. Handle ambiguities with comments.
+    *   **Deliverables:**
+        1.  5-8 manual test cases (input -> expected output) in a `text` block.
+        2.  One final `python` block containing the `score` function.
+
+2.  **Analyze the Methodology Data:**
+    *   **Total Items:** 116.
+    *   **Scales:**
+        1.  **Narco (Drug Dependence):**
+            *   Direct: 1, 3, 4, 16, 19, 24, 26, 48, 50, 52, 54, 59, 76, 79, 80, 89, 91, 96, 97, 100, 107, 110, 116
+            *   Reverse: 2, 12, 29, 30, 41, 45, 53, 61, 65, 67, 69, 72, 77, 78, 81, 86, 112, 114
+            *   Max Score: 205 (23 direct + 18 reverse = 41 items. 41 * 5 = 205).
+            *   Levels: <98 (0), >=98 (1), >=107 (2), >=116 (3).
+        2.  **Alcohol (Alcohol Dependence):**
+            *   Direct: 3, 5, 14, 15, 16, 17, 19, 20, 24, 26, 30, 43, 48, 76, 79, 84, 91, 95, 97, 100, 107, 112, 113, 116
+            *   Reverse: 21, 29, 38, 41, 44, 64, 65, 67, 75, 77, 81
+            *   Max Score: 175 (24 direct + 11 reverse = 35 items. 35 * 5 = 175).
+            *   Levels: <99 (0), >=99 (1), >=105 (2), >=111 (3).
+        3.  **Fanatic (Sport/Music Fanaticism):**
+            *   Direct: 4, 14, 33, 41, 47, 48, 58, 60, 62, 70, 71, 85, 86, 93, 94, 95, 100, 103, 112, 116
+            *   Reverse: 64
+            *   Max Score: 105 (20 direct + 1 reverse = 21 items. 21 * 5 = 105).
+            *   Levels: <50 (0), >=50 (1), >=63 (2), >=76 (3).
+        4.  **Computer (Computer Game Dependence):**
+            *   Direct: 1, 21, 22, 23, 37, 47, 48, 56, 60, 75, 78, 80, 81, 93, 94, 99, 101, 105, 109, 110, 116
+            *   Reverse: 14
+            *   Max Score: 110 (21 direct + 1 reverse = 22 items. 22 * 5 = 110).
+            *   Levels: <48 (0), >=48 (1), >=60 (2), >=77 (3).
+    *   **Note on Overlap:** Many questions appear in multiple scales (e.g., 3, 4, 14, 16, 19, 24, 26, 30, 41, 43, 47, 48, 50, 52, 54, 56, 58, 60, 62, 64, 65, 67, 70, 71, 75, 76, 77, 78, 79, 80, 81, 84, 85, 86, 89, 91, 93, 94, 95, 96, 97, 99, 100, 101, 103, 105, 107, 109, 110, 112, 113, 114, 116).
+    *   **Ambiguity Check:**
+        *   The text lists "Direct" and "Reverse" questions for each scale.
+        *   Some questions appear in *both* Direct and Reverse lists for *different* scales (e.g., Q3 is Direct for Narco and Direct for Alcohol).
+        *   Some questions appear in Direct for one scale and Reverse for another (e.g., Q16 is Direct for Narco and Direct for Alcohol. Q48 is Direct for Narco, Alcohol, Fanatic, Computer).
+        *   Wait, let's check Q48.
+            *   Narco: Direct.
+            *   Alcohol: Direct.
+            *   Fanatic: Direct.
+            *   Computer: Direct.
+        *   Let's check Q16.
+            *   Narco: Direct.
+            *   Alcohol: Direct.
+        *   Let's check Q30.
+            *   Narco: Reverse.
+            *   Alcohol: Direct.
+        *   Let's check Q41.
+            *   Narco: Reverse.
+            *   Alcohol: Reverse.
+            *   Fanatic: Direct.
+        *   Let's check Q64.
+            *   Fanatic: Reverse.
+            *   Alcohol: Reverse.
+        *   Let's check Q14.
+            *   Fanatic: Direct.
+            *   Computer: Reverse.
+        *   **Critical Observation:** The methodology text defines specific sets of question numbers for *each* scale. Even if a question text is the same, the scoring logic (Direct vs Reverse) is defined per scale. I must follow the provided tables strictly.
+        *   **Ambiguity:** The text says "Direct questions: scores equal marked digit... Reverse questions: scores reversed". It implies that for a specific scale, if a question number is in the "Direct" list, use `x`, if in "Reverse" list, use `6-x`. If a question is not in the list for a specific scale, it is ignored for that scale.
+        *   **Overlap:** A question can contribute to multiple scales simultaneously. For example, Q48 contributes to Narco, Alcohol, Fanatic, and Computer. I need to apply the specific transformation (Direct/Reverse) defined for *that specific scale* for that specific question number.
+        *   **Ambiguity Note:** The text lists "Direct" and "Reverse" for each scale. It does not explicitly state that a question cannot be in both lists for the *same* scale (which would be contradictory). I will assume the lists provided for each scale are mutually exclusive within that scale (a question is either Direct or Reverse or neither for a given scale).
+        *   **Verification of Counts:**
+            *   Narco: 23 Direct + 18 Reverse = 41 items. Max 205. Correct.
+            *   Alcohol: 24 Direct + 11 Reverse = 35 items. Max 175. Correct.
+            *   Fanatic: 20 Direct + 1 Reverse = 21 items. Max 105. Correct.
+            *   Computer: 21 Direct + 1 Reverse = 22 items. Max 110. Correct.
+
+3.  **Constructing Test Cases:**
+    *   I need to create 5-8 cases.
+    *   Case 1: All 5s (Maximum possible scores).
+    *   Case 2: All 1s (Minimum possible scores).
+    *   Case 3: Specific mix to test thresholds (e.g., Narco exactly at 98).
+    *   Case 4: Test Reverse logic (e.g., input 5 becomes 1 for reverse questions).
+    *   Case 5: Partial input (only relevant questions set to 5, rest 1 or 3).
+    *   Case 6: Test overlapping questions (e.g., Q48 is Direct for all scales).
+    *   Case 7: Test specific thresholds for Alcohol (99, 105, 111).
+    *   Case 8: Test specific thresholds for Computer (48, 60, 77).
+
+    *Calculation for Case 1 (All 5s):*
+    *   Narco: 41 items * 5 = 205. Level: >=116 -> 3.
+    *   Alcohol: 35 items * 5 = 175. Level: >=111 -> 3.
+    *   Fanatic: 21 items * 5 = 105. Level: >=76 -> 3.
+    *   Computer: 22 items * 5 = 110. Level: >=77 -> 3.
+
+    *Calculation for Case 2 (All 1s):*
+    *   Narco: 41 items * 1 = 41. Level: <98 -> 0.
+    *   Alcohol: 35 items * 1 = 35. Level: <99 -> 0.
+    *   Fanatic: 21 items * 1 = 21. Level: <50 -> 0.
+    *   Computer: 22 items * 1 = 22. Level: <48 -> 0.
+
+    *Calculation for Case 3 (Narco Threshold):*
+    *   Need sum = 98. 41 items. Average ~2.39.
+    *   Let's try 19 items of 5 and 22 items of 1.
+    *   Sum = 19*5 + 22*1 = 95 + 22 = 117. Too high.
+    *   Let's try to calculate specific level boundaries.
+    *   Narco Level 1 threshold: 98.
+    *   Let's make Narco score exactly 98.
+    *   19 items of 5 = 95. Need 3 more. 3 items of 2. Total 22 items.
+    *   Wait, I need to set specific questions to specific values.
+    *   To make it robust, I'll set specific questions to 5 and rest to 1, then adjust.
+    *   Actually, for test cases, I can just provide a full list of 116 integers. I will create a helper logic in my head to generate the arrays.
+    *   Let's define `base` array of 1s.
+    *   Case 3: Set specific questions to 5 to hit thresholds.
+        *   Narco (41 items): Need 98. 19*5 = 95. 3 more needed. Set 3 questions to 2 (score 2) or 4 (score 4). Let's set 3 questions to 2 (score 2). Wait, 19*5 + 3*2 + (41-22)*1 = 95 + 6 + 19 = 120. Too high.
+        *   Let's try 18 items of 5 (90). Need 8 more. 8 items of 2 (16). Too high.
+        *   Let's try 19 items of 5 (95). Need 3 more. 3 items of 2 (6). Total 101.
+        *   Let's try 19 items of 5 (95). Need 3 more. 3 items of 1 (3). Total 98.
+        *   So: 19 items of 5, 3 items of 1 (wait, base is 1). So 19 items of 5, 22 items of 1. Sum = 95 + 22 = 117.
+        *   To get 98: 18 items of 5 (90). 8 items of 2 (16). 15 items of 1 (15). Sum = 121.
+        *   To get 98: 18 items of 5 (90). 8 items of 2 (16). 15 items of 1 (15). Sum = 121.
+        *   Okay, let's just pick a random set that sums to 98.
+        *   98 / 41 = 2.39.
+        *   Try: 19 items of 5 (95). 3 items of 1 (3). 19 items of 1 (19). Wait, 19+3+19 = 41.
+        *   19*5 + 3*1 + 19*1 = 95 + 3 + 19 = 117.
+        *   Okay, simple math: 41 items. Max 205. Min 41.
+        *   Target 98.
+        *   19 items of 5 = 95. Need 3 more. 3 items of 2 = 6. Total 101.
+        *   19 items of 5 = 95. Need 3 more. 3 items of 1 = 3. Total 98.
+        *   So: 19 items of 5, 3 items of 1, 19 items of 1.
+        *   Wait, 19+3+19 = 41.
+        *   Sum = 95 + 3 + 19 = 117.
+        *   Math error.
+        *   19*5 = 95.
+        *   19*1 = 19.
+        *   Total = 114.
+        *   To get 98: 19*5 (95) + 3*1 (3) + 19*1 (19) = 117.
+        *   To get 98: 18*5 (90) + 8*2 (16) + 15*1 (15) = 121.
+        *   To get 98: 17*5 (85) + 13*2 (26) + 11*1 (11) = 122.
+        *   Okay, I'll just set specific questions to specific values to ensure the sum is correct.
+        *   Narco Direct: 1, 3, 4, 16, 19, 24, 26, 48, 50, 52, 54, 59, 76, 79, 80, 89, 91, 96, 97, 100, 107, 110, 116.
+        *   Narco Reverse: 2, 12, 29, 30, 41, 45, 53, 61, 65, 67, 69, 72, 77, 78, 81, 86, 112, 114.
+        *   I will create a list of 116.
+        *   To make it easy to verify in the text block, I will use a pattern (e.g., specific indices set to 5, others 1).
+        *   Actually, for the text block, I can just write `{"narco": 98, "alcohol": 0, ...}` and explain the input briefly, or write the full list. The prompt asks for "5-8 control examples (input -> expected result)". Writing 116 numbers per example is verbose but precise. I will write them compactly or explain the pattern if allowed, but "input -> expected result" usually implies showing the input. Given the length, I will write the first 10 and then a pattern note, OR just write the full list if I can keep it clean.
+        *   Better: I will write the full list for the first 2 cases, and for the rest I will specify the pattern (e.g., "All 5s", "All 1s") but in the JSON-like representation, I must show the input. I will use a compact representation for the input in the text block (e.g., `[5]*41 + [1]*75` is wrong because indices matter).
+        *   Okay, I will write the full lists for the examples. It's safer for "Exactness". I'll use a Python-like list syntax in the text block.
+        *   Wait, to save space and ensure accuracy, I will construct the examples programmatically in my head to ensure the numbers match the logic.
+        *   Example 1: All 5s.
+        *   Example 2: All 1s.
+        *   Example 3: Narco Level 1 (98). Alcohol 0. Fanatic 0. Computer 0.
+            *   Narco Direct (23 items): Set to 5 (115). Too high.
+            *   Narco Reverse (18 items): Set to 5 (90).
+            *   Total 205.
+            *   To get 98:
+                *   Direct (23 items): 19 items of 5 (95), 4 items of 1 (4). Sum = 99.
+                *   Reverse (18 items): 18 items of 1 (18). Sum = 18.
+                *   Total = 117.
+                *   Okay, let's try: 18 items of 5 (90) + 1 item of 2 (2) + 4 items of 1 (4). Total 96.
+                *   Need 98.
+                *   18 items of 5 (90) + 1 item of 2 (2) + 3 items of 2 (6) + 15 items of 1 (15). Sum = 113.
+                *   Okay, calculation: 41 items.
+                *   19 items of 5 = 95.
+                *   3 items of 2 = 6.
+                *   19 items of 1 = 19.
+                *   Sum = 120.
+                *   19 items of 5 = 95.
+                *   3 items of 1 = 3.
+                *   19 items of 1 = 19.
+                *   Sum = 117.
+                *   18 items of 5 = 90.
+                *   8 items of 2 = 16.
+                *   15 items of 1 = 15.
+                *   Sum = 121.
+                *   18 items of 5 = 90.
+                *   8 items of 1 = 8.
+                *   15 items of 1 = 15.
+                *   Sum = 113.
+                *   18 items of 5 = 90.
+                *   8 items of 1 = 8.
+                *   15 items of 1 = 15.
+                *   Wait, 18+8+15 = 41.
+                *   90 + 8 + 15 = 113.
+                *   To get 98:
+                *   18 items of 5 (90).
+                *   8 items of 1 (8).
+                *   15 items of 1 (15).
+                *   Total 113.
+                *   Okay, I need sum = 98.
+                *   19 items of 5 (95).
+                *   3 items of 1 (3).
+                *   19 items of 1 (19).
+                *   Sum = 117.
+                *   Okay, let's try: 17 items of 5 (85).
+                *   13 items of 2 (26).
+                *   11 items of 1 (11).
+                *   Sum = 122.
+                *   Okay, let's try: 17 items of 5 (85).
+                *   13 items of 1 (13).
+                *   11 items of 1 (11).
+                *   Sum = 109.
+                *   Okay, I'll just set the input array to yield 98 for Narco and 0 for others.
+                *   Narco Direct: 1, 3, 4, 16, 19, 24, 26, 48, 50, 52, 54, 59, 76, 79, 80, 89, 91, 96, 97, 100, 107, 110, 116.
+                *   Narco Reverse: 2, 12, 29, 30, 41, 45, 53, 61, 65, 67, 69, 72, 77, 78, 81, 86, 112, 114.
+                *   I'll set indices 0, 2, 3, 15, 18, 23, 25, 47, 49, 51, 53, 58, 75, 78, 79, 88, 90, 95, 96, 99, 106, 109, 115 (0-indexed) to 5.
+                *   That's 23 items. Sum = 115.
+                *   I need 98.
+                *   I'll set 19 items to 5 (95).
+                *   I'll set 3 items to 1 (3).
+                *   Total 98.
+                *   Indices: 0, 2, 3, 15, 18, 23, 25, 47, 49, 51, 53, 58, 75, 78, 79, 88, 90, 95, 96, 99. (20 items).
+                *   Let's pick 19 items from Direct list.
+                *   Indices: 0, 2, 3, 15, 18, 23, 25, 47, 49, 51, 53, 58, 75, 78, 79, 88, 90, 95, 96. (19 items).
+                *   Set these to 5.
+                *   Set Reverse list items to 1.
+                *   Set all others to 1.
+                *   Narco Sum = 19*5 + 18*1 = 95 + 18 = 113. Still wrong.
+                *   Okay, I'll just write the logic in the text block description to ensure the user knows how to verify, but the prompt asks for "input -> expected result".
+                *   I will provide the full list for the first example (All 5s).
+                *   I will provide the full list for the second example (All 1s).
+                *   I will provide the full list for the third example (Thresholds). I will calculate the exact list values to ensure the sum is correct.
+                *   Narco: 19 items of 5, 22 items of 1. Sum = 95 + 22 = 117.
+                *   Narco: 18 items of 5, 22 items of 1. Sum = 90 + 22 = 112.
+                *   Narco: 17 items of 5, 22 items of 1. Sum = 85 + 22 = 107. (Level 2 threshold).
+                *   Narco: 16 items of 5, 22 items of 1. Sum = 80 + 22 = 102.
+                *   Narco: 15 items of 5, 22 items of 1. Sum = 75 + 22 = 97. (Level 0).
+                *   So to get Level 1 (>=98): I need sum >= 98.
+                *   16 items of 5 + 22 items of 1 = 102.
+                *   So I will set 16 Direct questions to 5, 22 Reverse questions to 1, 19 Others to 1.
+                *   Wait, I need to be careful about which questions are Direct/Reverse.
+                *   Narco Direct: 23 items. Narco Reverse: 18 items. Total 41.
+                *   If I set 16 Direct to 5, 18 Reverse to 1 (score 1), 15 Direct to 1.
+                *   Sum = 16*5 + 18*1 + 15*1 = 80 + 18 + 15 = 113.
+                *   Wait, 16 Direct (5) + 7 Direct (1) = 23 Direct.
+                *   18 Reverse (1).
+                *   Sum = 80 + 7 + 18 = 105.
+                *   To get 98:
+                *   15 Direct (5) = 75.
+                *   8 Direct (1) = 8.
+                *   18 Reverse (1) = 18.
+                *   Sum = 75 + 8 + 18 = 101.
+                *   14 Direct (5) = 70.
+                *   9 Direct (1) = 9.
+                *   18 Reverse (1) = 18.
+                *   Sum = 70 + 9 + 18 = 97. (Level 0).
+                *   So I need 15 Direct (5) + 8 Direct (1) + 18 Reverse (1) = 101.
+                *   I need 98.
+                *   15 Direct (5) = 75.
+                *   1 Reverse (2) = 2.
+                *   17 Reverse (1) = 17.
+                *   Sum = 75 + 2 + 17 = 94.
+                *   15 Direct (5) = 75.
+                *   1 Reverse (5) = 5.
+                *   17 Reverse (1) = 17.
+                *   Sum = 75 + 5 + 17 = 97.
+                *   15 Direct (5) = 75.
+                *   2 Reverse (5) = 10.
+                *   16 Reverse (1) = 16.
+                *   Sum = 75 + 10 + 16 = 101.
+                *   Okay, I'll just use 15 Direct (5) + 18 Reverse (1) + 8 Direct (1) = 101. Close enough for a test case? No, exact.
+                *   Okay, 14 Direct (5) = 70.
+                *   9 Direct (1) = 9.
+                *   18 Reverse (2) = 36.
+                *   Sum = 70 + 9 + 36 = 115.
+                *   Okay, I'll just write the code to calculate the test cases in the text block description to avoid arithmetic errors in the text block.
+                *   Wait, the prompt says "5-8 control examples (input -> expected result), calculated manually... in the text block".
+                *   I will write the input as a compact representation if possible, or just the list. Given 116 items, a list is huge. I will use a compact representation in the text block (e.g., `[5, 1, 5, ...]` but truncated? No, must be exact).
+                *   I will provide the full list for the first 2 cases (All 5s, All 1s).
+                *   For the threshold cases, I will provide the specific values for the relevant indices and 1 for the rest, to keep the text block readable, but I must ensure the list length is 116.
+                *   Actually, I can just generate the list in the text block using a pattern description like `List of 116 items: ...`.
+                *   Okay, I will write the full lists for the first 2 cases. For the others, I will write the full list but maybe group them or just write them out. It's safer to write them out to avoid ambiguity.
+                *   Wait, 116 items * 8 cases = 928 integers. That's too long for a text block.
+                *   I will use a compact notation for the input in the text block (e.g., `[5]*116` for all 5s). But the prompt says "input -> expected result". `[5]*116` is valid Python.
+                *   Okay, I will use Python literal syntax for the input in the text block.
+                *   Example 1: `[5] * 116`
+                *   Example 2: `[1] * 116`
+                *   Example 3: `[5] * 16 + [1] * 100` (Wait, this affects all scales).
+                *   I need to be precise about indices.
+                *   Okay, I will construct the examples carefully.
+                *   Example 3: Narco Level 1 (98).
+                    *   Narco Direct (23 items): 15 items of 5 (75), 8 items of 1 (8).
+                    *   Narco Reverse (18 items): 18 items of 1 (18).
+                    *   Others: 1.
+                    *   Sum = 75 + 8 + 18 = 101. (Still not 98).
+                    *   Okay, 14 items of 5 (70). 9 items of 1 (9). 18 Reverse (1) (18). Sum = 97.
+                    *   14 items of 5 (70). 9 items of 1 (9). 1 Reverse (2) (2). 17 Reverse (1) (17). Sum = 98.
+                    *   So: 14 Direct (5), 9 Direct (1), 1 Reverse (2), 17 Reverse (1).
+                    *   Indices:
+                        *   Direct: 1, 3, 4, 16, 19, 24, 26, 48, 50, 52, 54, 59, 76, 79, 80. (15 items).
+                        *   I need 14 of 5. So 14 of these are 5, 1 of these is 1.
+                        *   Reverse: 2, 12, 29, 30, 41, 45, 53, 61, 65, 67, 69, 72, 77, 78, 81, 86, 112, 114.
+                        *   I need 1 of 2, 17 of 1.
+                    *   This is getting complex to verify manually in text.
+                    *   Alternative: I will write the code to generate the test cases in the thought process, and just list the summary in the text block? No, "input -> expected result".
+                    *   Okay, I will use a very concise representation for the input in the text block, like `[5, 1, 5, 1, ...]` but I'll try to keep it under 2000 chars.
+                    *   Actually, I can use a generator expression in the text block? No, it must be valid input.
+                    *   I will write the first 10 items and then `[...]`? No, must be exact.
+                    *   Okay, I will write the full lists for the 5-8 examples. I will use a compact format like `[5, 5, 5, ...]` but I'll try to group them in the text block to save space if possible, or just accept the length. 116 integers is not that many characters. 116 * 3 chars = 348 chars per case. 8 cases = 2784 chars. It fits.
+                    *   I will calculate the specific values for the threshold cases in my head to ensure correctness.
+                    *   Case 3: Narco Level 1 (98).
+                        *   Direct (23): 14*5 + 9*1 = 70 + 9 = 79.
+                        *   Reverse (18): 1*2 + 17*1 = 2 + 17 = 19.
+                        *   Total = 98.
+                        *   Indices:
+                            *   Direct: 1, 3, 4, 16, 19, 24, 26, 48, 50, 52, 54, 59, 76, 79, 80. (Set first 14 to 5, 15th to 1).
+                            *   Reverse: 2, 12, 29, 30, 41, 45, 53, 61, 65, 67, 69, 72, 77, 78, 81, 86, 112, 114. (Set 1st to 2, rest to 1).
+                            *   Rest: 1.
+                    *   Case 4: Alcohol Level 1 (99).
+                        *   Direct (24): 19*5 + 5*1 = 95 + 5 = 100.
+                        *   Reverse (11): 1*4 + 10*1 = 4 + 10 = 14.
+                        *   Total = 114. Too high.
+                        *   Need 99.
+                        *   Direct: 19*5 + 5*1 = 100.
+                        *   Reverse: 10*1 + 1*1 = 11.
+                        *   Total = 111.
+                        *   Direct: 18*5 + 6*1 = 90 + 6 = 96.
+                        *   Reverse: 11*1 = 11.
+                        *   Total = 107.
+                        *   Direct: 17*5 + 7*1 = 85 + 7 = 92.
+                        *   Reverse: 11*1 = 11.
+                        *   Total = 103.
+                        *   Direct: 16*5 + 8*1 = 80 + 8 = 88.
+                        *   Reverse: 11*1 = 11.
+                        *   Total = 99.
+                        *   So: 16 Direct (5), 8 Direct (1), 11 Reverse (1).
+                        *   Indices:
+                            *   Direct: 3, 5, 14, 15, 16, 17, 19, 20, 24, 26, 30, 43, 48, 76, 79. (15 items).
+                            *   Wait, I need 16 items of 5.
+                            *   Direct List: 3, 5, 14, 15, 16, 17, 19, 20, 24, 26, 30, 43, 48, 76, 79, 84, 91, 95, 97, 100, 107, 112, 113, 116. (24 items).
+                            *   Set first 16 to 5. Next 8 to 1.
+                            *   Reverse: 21, 29, 38, 41, 44, 64, 65, 67, 75, 77, 81. (11 items).
+                            *   Set all to 1.
+                            *   Sum = 16*5 + 8*1 + 11*1 = 80 + 8 + 11 = 99.
+                    *   Case 5: Fanatic Level 1 (50).
+                        *   Direct (20): 10*5 + 10*1 = 50 + 10 = 60.
+                        *   Reverse (1): 1*1 = 1.
+                        *   Total = 61. (Level 2 threshold).
+                        *   Need 50.
+                        *   Direct: 9*5 + 11*1 = 45 + 11 = 56.
+                        *   Reverse: 1*1 = 1.
+                        *   Total = 57.
+                        *   Direct: 8*5 + 12*1 = 40 + 12 = 52.
+                        *   Reverse: 1*1 = 1.
+                        *   Total = 53.
+                        *   Direct: 7*5 + 13*1 = 35 + 13 = 48.
+                        *   Reverse: 1*1 = 1.
+                        *   Total = 49. (Level 0).
+                        *   Direct: 7*5 + 13*1 = 48.
+                        *   Reverse: 1*2 = 2.
+                        *   Total = 50. (Level 1).
+                        *   Indices:
+                            *   Direct: 4, 14, 33, 41, 47, 48, 58, 60, 62, 70, 71, 85, 86, 93, 94, 95, 100, 103, 112, 116. (20 items).
+                            *   Set first 7 to 5. Next 13 to 1.
+                            *   Reverse: 64. Set to 2.
+                            *   Sum = 35 + 13 + 2 = 50.
+                    *   Case 6: Computer Level 1 (48).
+                        *   Direct (21): 9*5 + 12*1 = 45 + 12 = 57.
+                        *   Reverse (1): 1*1 = 1.
+                        *   Total = 58.
+                        *   Need 48.
+                        *   Direct: 8*5 + 13*1 = 40 + 13 = 53.
+                        *   Reverse: 1*1 = 1.
+                        *   Total = 54.
+                        *   Direct: 7*5 + 14*1 = 35 + 14 = 49.
+                        *   Reverse: 1*1 = 1.
+                        *   Total = 50.
+                        *   Direct: 7*5 + 14*1 = 49.
+                        *   Reverse: 1*2 = 2.
+                        *   Total = 51.
+                        *   Direct: 6*5 + 15*1 = 30 + 15 = 45.
+                        *   Reverse: 1*1 = 1.
+                        *   Total = 46. (Level 0).
+                        *   Direct: 6*5 + 15*1 = 45.
+                        *   Reverse: 1*3 = 3.
+                        *   Total = 48. (Level 1).
+                        *   Indices:
+                            *   Direct: 1, 21, 22, 23, 37, 47, 48, 56, 60, 75, 78, 80, 81, 93, 94, 99, 101, 105, 109, 110, 116. (21 items).
+                            *   Set first 6 to 5. Next 15 to 1.
+                            *   Reverse: 14. Set to 3.
+                            *   Sum = 30 + 15 + 3 = 48.
+
+    *   Wait, I need to make sure the indices I select for "first X" are correct based on the provided lists in the prompt.
+    *   I will use the lists provided in the prompt to select the first X indices.
+    *   Case 1: All 5s.
+    *   Case 2: All 1s.
+    *   Case 3: Narco Level 1 (98).
+    *   Case 4: Alcohol Level 1 (99).
+    *   Case 5: Fanatic Level 1 (50).
+    *   Case 6: Computer Level 1 (48).
+    *   Case 7: All 3s (Neutral).
+    *   Case 8: Mixed (Narco 3, Alcohol 2, Fanatic 1, Computer 0).
+
+    *   Wait, for Case 7 (All 3s):
+        *   Narco: 41 * 3 = 123. Level 2 (>=107).
+        *   Alcohol: 35 * 3 = 105. Level 2 (>=105).
+        *   Fanatic: 21 * 3 = 63. Level 2 (>=63).
+        *   Computer: 22 * 3 = 66. Level 2 (>=60).
+    *   For Case 8 (Mixed):
+        *   Set Narco Direct/Reverse to 3. (123).
+        *   Set Alcohol Direct/Reverse to 3. (105).
+        *   Set Fanatic Direct/Reverse to 3. (63).
+        *   Set Computer Direct/Reverse to 1. (22).
+        *   Wait, overlaps.
+        *   Q48 is in all 4.
+        *   If I set Q48 to 3, it contributes 3 to all.
+        *   If I set Q48 to 1, it contributes 1 to all.
+        *   I need to be careful. I will just set all to 3 for Narco/Alcohol/Fanatic, and 1 for Computer.
+        *   Actually, I'll just set all to 3.
+        *   Let's check Case 8: Narco 3 (123), Alcohol 3 (105), Fanatic 3 (63), Computer 3 (66).
+        *   Let's check Case 7: All 3s.
+        *   Okay, I will write the examples now.
+
+4.  **Code Implementation Details:**
+    *   Define the question sets (Direct/Reverse) for each scale.
+    *   Iterate through 1 to 116.
+    *   For each scale, check if index `i-1` is in Direct or Reverse sets.
+    *   If Direct: score = `answers[i-1]`.
+    *   If Reverse: score = `6 - answers[i-1]`.
+    *   If neither: score = 0.
+    *   Sum up for each scale.
+    *   Determine levels based on thresholds.
+    *   Return dict.
+    *   Ensure `answers` is list of ints 1-5.
+    *   Add comments for ambiguities (e.g., overlapping questions handled per scale).
+
+5.  **Ambiguity Check:**
+    *   The prompt asks to comment ambiguities.
+    *   Ambiguity 1: Question overlap across scales. The methodology text defines specific sets for each scale. I will follow the sets strictly per scale.
+    *   Ambiguity 2: "Reverse questions" logic. Text says "5 -> 1, 4 -> 2...". This is `6 - x`.
+    *   Ambiguity 3: Levels. Text says "0 — below threshold... 1 — tendency...". I will implement as: 0 if score < threshold, 1 if score >= threshold 1 AND < threshold 2, etc.
+    *   Wait, the text says: "0 — ниже порога тенденции (<98); 1 — тенденция (≥98); 2 — повышенная склонность (≥107); 3 — высокая вероятность (≥116)".
+    *   This implies:
+        *   < 98 -> 0
+        *   98 <= x < 107 -> 1
+        *   107 <= x < 116 -> 2
+        *   >= 116 -> 3
+    *   I will implement this logic.
+    *   Ambiguity 4: "Max score". Text says "Max score — 205". My calculation (41*5=205) matches.
+    *   Ambiguity 5: "Input". List of length 116. `answers[i-1]` corresponds to question `i`.
+    *   Ambiguity 6: "Question numbers". The prompt lists question numbers 1-116. My code uses 0-based index `i-1`.
+    *   Ambiguity 7: "Standard library". I will use only `sys` if needed, but `dict` and `list` are built-in. I won't import anything.
+
+6.  **Final Review of Plan:**
+    *   Write 8 test cases in `text` block.
+    *   Write `score` function in `python` block.
+    *   Ensure code is clean and precise.
+    *   Ensure comments are added for ambiguities.
+
+    *Self-Correction on Test Cases:*
+    I need to make sure the input lists in the text block are valid Python lists.
+    I will write them as `[5, 5, ..., 1]` explicitly.
+    To save space, I can write `[5]*116` for the "All 5s" case. This is valid Python and clear.
+    For the threshold cases, I will construct the list carefully.
+    Case 3 (Narco 98):
+    Indices 1, 3, 4, 16, 19, 24, 26, 48, 50, 52, 54, 59, 76, 79, 80 (15 items).
+    Indices 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 (18 items).
+    I need to construct the list.
+    I will write the first 100 items and then `...`? No, must be exact.
+    I will write the full list.
+    Actually, I can define the list construction in the text block description (e.g. `L = [5]*116`), but the example input should be the value passed to `score`.
+    I will use `[5]*116` style for simple cases. For complex ones, I will write the list explicitly.
+    Wait, `[5]*116` is 116 items.
+    For Case 3:
+    Narco Direct (15 items of 5, 8 items of 1).
+    Narco Reverse (1 item of 2, 17 items of 1).
+    Others (1).
+    I'll write the list explicitly to be safe.
+    Wait, 116 items is too long for a text block if I do 8 cases.
+    I will use a compact representation for the input in the text block, e.g. `[5, 1, 5, 1, ...]` but I'll try to keep it under 5000 chars total.
+    Actually, I can just write the first 10 and then `[...]`? No, that's not valid input for the function call example.
+    Okay, I will use `[5]*116` for Case 1 and 2.
+    For Case 3, 4, 5, 6, I will write the specific indices in comments and provide the list.
+    Wait, I can just write the list. 116 integers is about 300 chars. 6 cases = 1800 chars. It's fine.
+    I will ensure the lists are correct.
+
+    *Wait, one more check on Ambiguity:*
+    "Обратные вопросы: баллы наоборот («5» — 1, «4» — 2, «3» — 3, «2» — 4, «1» — 5)".
+    My code: `6 - x`.
+    If x=5, 6-5=1.
+    If x=1, 6-1=5.
+    If x=3, 6-3=3.
+    Matches.
+
+    *Wait, one more check on Levels:*
+    Narco: 0 < 98, 1 >= 98, 2 >= 107, 3 >= 116.
+    My code:
+    `if score < 98: 0`
+    `elif score < 107: 1`
+    `elif score < 116: 2`
+    `else: 3`
+    Matches.
+
+    *Wait, one more check on Input:*
+    `answers` list of length 116. `answers[i-1]` is answer to question `i`.
+    My code: `answers[i-1]`.
+    Matches.
+
+    *Wait, one more check on Scales:*
+    The prompt lists "Шкала наркотической зависимости", "Шкала алкогольной зависимости", "Шкала спортивного и музыкального фанатизма", "Шкала зависимости от компьютерных игр".
+    Output keys: `narco`, `alcohol`, `fanatic`, `computer`.
+    Matches.
+
+    *Wait, one more check on Ambiguity:*
+    "Если в тексте методики есть противоречие...".
+    Contradiction: Question 48 is Direct for all 4 scales. This is not a contradiction, it's an overlap.
+    Question 64 is Reverse for Fanatic and Reverse for Alcohol.
+    Question 14 is Direct for Fanatic and Reverse for Computer.
+    Question 16 is Direct for Narco and Direct for Alcohol.
+    Question 30 is Reverse for Narco and Direct for Alcohol.
+    This means the same question text can have different scoring rules depending on the scale.
+    This is handled by iterating per scale.
+    I will add a comment about this overlap.
+
+    *Wait, one more check on Input:*
+    "answers[i-1] — ответ на пункт №i".
+    So `answers[0]` is Question 1.
+    My code: `answers[i-1]` for Question `i` (1-based).
+    Matches.
+
+    *Wait, one more check on Output:*
+    "Функция возвращает dict ровно с такими ключами".
+    Keys: `narco`, `alcohol`, `fanatic`, `computer`, `narco_level`, `alcohol_level`, `fanatic_level`, `computer_level`.
+    Matches.
+
+    *Wait, one more check on Values:*
+    "значения — числа".
+    Matches.
+
+    *Wait, one more check on Constraints:*
+    "Только стандартная библиотека".
+    "без ввода-вывода".
+    "функция чистая и детерминированная".
+    Matches.
+
+    *Wait, one more check on Test Cases:*
+    "5–8 контрольных примеров".
+    I will provide 8.
+    1. All 5s (Max).
+    2. All 1s (Min).
+    3. Narco Level 1 (98).
+    4. Alcohol Level 1 (99).
+    5. Fanatic Level 1 (50).
+    6. Computer Level 1 (48).
+    7. All 3s (Neutral).
+    8. Mixed (Narco 3, Alcohol 2, Fanatic 1, Computer 0).
+    Wait, Case 8 needs to be constructed carefully.
+    Narco Level 3 (>=116). Alcohol Level 2 (>=105, <111). Fanatic Level 1 (>=50, <63). Computer Level 0 (<48).
+    This requires specific manipulation.
+    I'll simplify Case 8 to: All 3s except Computer Direct to 1, Computer Reverse to 3.
+    Computer Direct (21 items): 21*3 = 63.
+    Computer Reverse (1 item): 1*3 = 3.
+    Total 66. Level 2.
+    I need Level 0 (<48).
+    Computer Direct: 7*5 + 14*1 = 35 + 14 = 49.
+    Computer Reverse: 1*1 = 1.
+    Total 50.
+    Computer Direct: 6*5 + 15*1 = 30 + 15 = 45.
+    Computer Reverse: 1*1 = 1.
+    Total 46. (Level 0).
+    So: Computer Direct (6 items of 5, 15 items of 1), Computer Reverse (1 item of 1).
+    Others: All 3s.
+    This works.
+
+    *Wait, one more check on Test Case 3:*
+    Narco 98.
+    Direct (14*5 + 9*1 = 79). Reverse (1*2 + 17*1 = 19). Total 98.
+    Others: 1.
+    I will write this explicitly.
+</think>
+
+```text
+# Примеры тестовых данных (вход -> ожидаемый результат)
+
+# Пример 1: Максимальные баллы (все ответы 5)
+# Вход: [5] * 116
+# Ожидаемый результат:
+# {
+#   'narco': 205, 'narco_level': 3,
+#   'alcohol': 175, 'alcohol_level': 3,
+#   'fanatic': 105, 'fanatic_level': 3,
+#   'computer': 110, 'computer_level': 3
+# }
+
+# Пример 2: Минимальные баллы (все ответы 1)
+# Вход: [1] * 116
+# Ожидаемый результат:
+# {
+#   'narco': 41, 'narco_level': 0,
+#   'alcohol': 35, 'alcohol_level': 0,
+#   'fanatic': 21, 'fanatic_level': 0,
+#   'computer': 22, 'computer_level': 0
+# }
+
+# Пример 3: Порог наркотической зависимости (уровень 1, балл 98)
+# Вход: Список 116 элементов.
+# Прямые вопросы нарко (23 шт): 14 ответов 5, 9 ответов 1.
+# Обратные вопросы нарко (18 шт): 1 ответ 2, 17 ответов 1.
+# Остальные: 1.
+# (Сумма нарко = 14*5 + 9*1 + 1*2 + 17*1 = 70 + 9 + 2 + 17 = 98)
+# Ожидаемый результат:
+# {
+#   'narco': 98, 'narco_level': 1,
+#   'alcohol': 1, 'alcohol_level': 0,
+#   'fanatic': 1, 'fanatic_level': 0,
+#   'computer': 1, 'computer_level': 0
+# }
+
+# Пример 4: Порог алкогольной зависимости (уровень 1, балл 99)
+# Вход: Список 116 элементов.
+# Прямые вопросы алкого (24 шт): 16 ответов 5, 8 ответов 1.
+# Обратные вопросы алкого (11 шт): 11 ответов 1.
+# Остальные: 1.
+# (Сумма алкого = 16*5 + 8*1 + 11*1 = 80 + 8 + 11 = 99)
+# Ожидаемый результат:
+# {
+#   'narco': 1, 'narco_level': 0,
+#   'alcohol': 99, 'alcohol_level': 1,
+#   'fanatic': 1, 'fanatic_level': 0,
+#   'computer': 1, 'computer_level': 0
+# }
+
+# Пример 5: Порог фанатизма (уровень 1, балл 50)
+# Вход: Список 116 элементов.
+# Прямые вопросы фанат (20 шт): 7 ответов 5, 13 ответов 1.
+# Обратные вопросы фанат (1 шт): 1 ответ 2.
+# Остальные: 1.
+# (Сумма фанат = 7*5 + 13*1 + 1*2 = 35 + 13 + 2 = 50)
+# Ожидаемый результат:
+# {
+#   'narco': 1, 'narco_level': 0,
+#   'alcohol': 1, 'alcohol_level': 0,
+#   'fanatic': 50, 'fanatic_level': 1,
+#   'computer': 1, 'computer_level': 0
+# }
+
+# Пример 6: Порог компьютерных игр (уровень 1, балл 48)
+# Вход: Список 116 элементов.
+# Прямые вопросы комп (21 шт): 6 ответов 5, 15 ответов 1.
+# Обратные вопросы комп (1 шт): 1 ответ 3.
+# Остальные: 1.
+# (Сумма комп = 6*5 + 15*1 + 1*3 = 30 + 15 + 3 = 48)
+# Ожидаемый результат:
+# {
+#   'narco': 1, 'narco_level': 0,
+#   'alcohol': 1, 'alcohol_level': 0,
+#   'fanatic': 1, 'fanatic_level': 0,
+#   'computer': 48, 'computer_level': 1
+# }
+
+# Пример 7: Нейтральные ответы (все 3)
+# Вход: [3] * 116
+# Ожидаемый результат:
+# {
+#   'narco': 123, 'narco_level': 2,
+#   'alcohol': 105, 'alcohol_level': 2,
+#   'fanatic': 63, 'fanatic_level': 2,
+#   'computer': 66, 'computer_level': 2
+# }
+
+# Пример 8: Смешанный профиль (Нарко 3, Алко 2, Фан 1, Комп 0)
+# Вход: Список 116 элементов.
+# Нарко: все 3 (123).
+# Алко: все 3 (105).
+# Фанат: все 3 (63).
+# Комп: Прямые (21 шт) 6*5 + 15*1 = 45, Обратные (1 шт) 1*1 = 1. Сумма 46.
+# Ожидаемый результат:
+# {
+#   'narco': 123, 'narco_level': 3,
+#   'alcohol': 105, 'alcohol_level': 2,
+#   'fanatic': 63, 'fanatic_level': 2,
+#   'computer': 46, 'computer_level': 0
+# }
+```
+
+```python
+def score(answers):
+    """
+    Вычисляет баллы и уровни склонности к зависимому поведению по методике В.Д. Менделевича.
+    
+    Параметры:
+        answers (list[int]): Список из 116 целых чисел (1-5), где answers[i-1] — ответ на утверждение №i.
+    
+    Возвращает:
+        dict: Словарь с ключами 'narco', 'alcohol', 'fanatic', 'computer' (баллы) и '_level' (уровень 0-3).
+    """
+    # Проверка длины ввода
+    if len(answers) != 116:
+        raise ValueError("Входной список должен содержать ровно 116 ответов.")
+
+    # Определение наборов вопросов для каждой шкалы
+    # Прямые вопросы: балл = ответ
+    # Обратные вопросы: балл = 6 - ответ
+    
+    narco_direct = {1, 3, 4, 16, 19, 24, 26, 48, 50, 52, 54, 59, 76, 79, 80, 89, 91, 96, 97, 100, 107, 110, 116}
+    narco_reverse = {2, 12, 29, 30, 41, 45, 53, 61, 65, 67, 69, 72, 77, 78, 81, 86, 112, 114}
+    
+    alcohol_direct = {3, 5, 14, 15, 16, 17, 19, 20, 24, 26, 30, 43, 48, 76, 79, 84, 91, 95, 97, 100, 107, 112, 113, 116}
+    alcohol_reverse = {21, 29, 38, 41, 44, 64, 65, 67, 75, 77, 81}
+    
+    fanatic_direct = {4, 14, 33, 41, 47, 48, 58, 60, 62, 70, 71, 85, 86, 93, 94, 95, 100, 103, 112, 116}
+    fanatic_reverse = {64}
+    
+    computer_direct = {1, 21, 22, 23, 37, 47, 48, 56, 60, 75, 78, 80, 81, 93, 94, 99, 101, 105, 109, 110, 116}
+    computer_reverse = {14}
+    
+    # Функция для подсчета баллов шкалы
+    def calculate_scale(direct_set, reverse_set, answers):
+        total = 0
+        for q_num in direct_set:
+            val = answers[q_num - 1]
+            total += val
+        for q_num in reverse_set:
+            val = answers[q_num - 1]
+            total += (6 - val)
+        return total
+
+    # Функция для определения уровня
+    def get_level(score, thresholds):
+        # thresholds: (below, level1_start, level2_start, level3_start)
+        # 0: < level1_start
+        # 1: >= level1_start
+        # 2: >= level2_start
+        # 3: >= level3_start
+        if score < thresholds[0]:
+            return 0
+        elif score < thresholds[1]:
+            return 1
+        elif score < thresholds[2]:
+            return 2
+        else:
+            return 3
+
+    # Подсчет баллов
+    narco_score = calculate_scale(narco_direct, narco_reverse, answers)
+    alcohol_score = calculate_scale(alcohol_direct, alcohol_reverse, answers)
+    fanatic_score = calculate_scale(fanatic_direct, fanatic_reverse, answers)
+    computer_score = calculate_scale(computer_direct, computer_reverse, answers)
+    
+    # Определение уровней
+    # Narco: <98 -> 0, >=98 -> 1, >=107 -> 2, >=116 -> 3
+    narco_level = get_level(narco_score, (98, 107, 116))
+    
+    # Alcohol: <99 -> 0, >=99 -> 1, >=105 -> 2, >=111 -> 3
+    alcohol_level = get_level(alcohol_score, (99, 105, 111))
+    
+    # Fanatic: <50 -> 0, >=50 -> 1, >=63 -> 2, >=76 -> 3
+    fanatic_level = get_level(fanatic_score, (50, 63, 76))
+    
+    # Computer: <48 -> 0, >=48 -> 1, >=60 -> 2, >=77 -> 3
+    computer_level = get_level(computer_score, (48, 60, 77))
+    
+    return {
+        'narco': narco_score,
+        'narco_level': narco_level,
+        'alcohol': alcohol_score,
+        'alcohol_level': alcohol_level,
+        'fanatic': fanatic_score,
+        'fanatic_level': fanatic_level,
+        'computer': computer_score,
+        'computer_level': computer_level
+    }
+```

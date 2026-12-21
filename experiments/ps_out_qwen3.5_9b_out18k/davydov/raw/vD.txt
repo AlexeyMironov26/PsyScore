@@ -1,0 +1,850 @@
+Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Engineer translating psychological test methodologies into accurate executable Python code.
+    *   **Task:** Formalize the provided text methodology into a Python function `score(answers)`.
+    *   **Input:** `answers` (list of 66 integers, 1-5).
+    *   **Output:** `dict` with specific keys (`s1` to `s11`, `n_exceeded`, `risk`).
+    *   **Constraints:** Standard library only, no I/O, pure function, handle ambiguities literally with comments.
+    *   **Methodology Details:**
+        *   11 Scales (1-11).
+        *   6 items per scale (total 66 items).
+        *   Some items are marked with `(-)`, meaning they are reversed (counted in reverse order).
+        *   Scoring: 1 (Disagree), 2 (Somewhat Disagree), 3 (Undecided), 4 (Somewhat Agree), 5 (Agree).
+        *   Reversal logic: If marked `(-)`, the score should be inverted. Standard inversion for 1-5 scale is usually $6 - x$.
+        *   Norms (Table 3): Max values for each scale.
+        *   Risk Logic:
+            *   If exceeded max for 1-3 scales -> Risk rejected (not in risk group).
+            *   If exceeded max for 4+ scales -> Risk group.
+            *   Wait, the text says: "Если превышен максимальный показатель по одной, двум или трем шкалам, то возможно после собеседования с данным студентом риск экстремистского поведения будет отвергнут. В группу риска по предрасположенности к проявлению экстремизма рекомендуется относить обучающихся с превышением показателей по 4 шкалам и более."
+            *   This implies: `risk = 1` if `n_exceeded >= 4`, else `risk = 0`.
+            *   The text also says "возможно ... будет отвергнут" (possibly rejected). This suggests a probabilistic nature, but for a deterministic function `score`, I must implement the rule described for the classification. Usually, in such tasks, "Risk Group" is the binary outcome defined by the threshold. The text defines "Risk Group" as exceeding 4+ scales. The "1-3 scales" part describes a condition where risk is *not* confirmed/assigned without interview. Since the function returns a binary `risk`, I will follow the explicit definition: "В группу риска ... рекомендуется относить обучающихся с превышением показателей по 4 шкалам и более." -> `risk = 1` if `n_exceeded >= 4`.
+        *   Ambiguities: Need to check item numbering in the text vs the contract.
+            *   Text Item 2.1 appears twice ("2.1Если меня кто-то оскорбит..." and "2.1 Часто попадаются люди..."). The contract says "2.1→7 ... 11.6→66". The contract explicitly states "в тексте утверждение «2.1» приведено дважды — это два первых пункта шкалы 2, всего в каждой шкале 6 пунктов". This means the second "2.1" is actually item 2.2 logically, but mapped to index 8 (since 1-6 are scale 1, 7-12 are scale 2).
+            *   Wait, let's count indices carefully.
+            *   Scale 1: 1.1 to 1.6 (Items 1-6).
+            *   Scale 2: 2.1 (Item 7), 2.1 (Item 8), 2.2 (Item 9), 2.3 (Item 10), 2.4 (Item 11), 2.5 (Item 12). Note: The text has a typo "2.2" after the second "2.1". Actually, looking at the text:
+                2.1Если меня кто-то оскорбит...
+                2.1 Часто попадаются люди...
+                2.2 Иногда невозможно...
+                2.3 Надписи на стенах...
+                2.4 Не стоит церемониться...
+                2.5 Человека можно понять...
+                Wait, there is no 2.6 in the text provided? Let's count lines.
+                2.1 (1st)
+                2.1 (2nd)
+                2.2
+                2.3
+                2.4
+                2.5
+                That's only 5 items in Scale 2 in the text provided?
+                The contract says: "в каждой шкале 6 пунктов".
+                I need to check if I missed one or if the contract overrides the text count.
+                Contract: "Контракт: ... `answers` — список длины 66 ... в каждой шкале 6 пунктов".
+                The text provided for Scale 2 has:
+                2.1 (If someone insults...)
+                2.1 (Often people annoy...) -> This is likely 2.2 in standard numbering but labeled 2.1 in text.
+                2.2 (Sometimes impossible to hold back...)
+                2.3 (Graffiti...)
+                2.4 (Don't be polite...)
+                2.5 (Understanding anger...)
+                That is 5 items visible.
+                However, the contract explicitly says "в каждой шкале 6 пунктов" (6 items per scale).
+                I must adhere to the contract regarding input length (66 items) and structure (11 scales * 6 items).
+                I need to infer the missing item or map the indices based on the sequence provided in the text.
+                Let's re-read the text carefully for Scale 2.
+                "2 Допустимость агрессии.
+                2.1Если меня кто-то оскорбит, я могу действовать очень жестко.
+                2.1 Часто попадаются люди, которые раздражают меня одним своим присутствием.
+                2.2 Иногда невозможно удержаться от драки.
+                2.3 Надписи на стенах - приемлемый способ выразить свое недовольство, если нет других
+                путей.
+                2.4 Не стоит церемониться с людьми, которые тебе не нравятся.
+                2.5 Человека можно понять, если его разозлили, а он ударил в ответ или сломал какую-
+                либо вещь"
+                There is no 2.6 in the text.
+                However, the contract says "в каждой шкале 6 пунктов".
+                And "2.1→7 ... 11.6→66".
+                This implies the input is fixed at 66 items.
+                If the text is missing an item, I have to assume the input `answers` corresponds to the logical sequence.
+                Since I cannot ask questions, I must follow the contract's definition of structure (11 scales, 6 items each) and map the text items to the indices 1-66.
+                I will treat the provided text items as the content. If there are fewer than 6 items in the text for a scale, I might need to check if I missed something or if the contract implies padding.
+                Actually, looking at the source "Давыдов Д.Г., Хломов К.Д.", this is a known test (Method of diagnosing dispositions of violent extremism).
+                In the standard version, Scale 2 ("Допустимость агрессии") usually has 6 items.
+                Let's look at the text again. Maybe "2.1" appears twice, but is there another one?
+                Wait, in the text provided:
+                1.1 - 1.6 (6 items)
+                2.1 - 2.5 (5 items listed explicitly, but one label is repeated).
+                If I strictly follow the text provided, Scale 2 has 5 items. But the contract says 66 items total (11 scales * 6).
+                If I code based on the text provided, I might run out of items.
+                However, the instruction says: "Формализуй методику в Python-функцию `score(answers)`." and "Контракт: `answers` — список длины 66".
+                This implies the function *must* handle 66 items.
+                If the text is incomplete compared to the contract, I should prioritize the contract's structural definition (6 items per scale) but use the text to determine which indices are reversed.
+                Wait, I need to check if there is a hidden 6th item in Scale 2.
+                Scanning... No.
+                Scanning Scale 3... 3.1 to 3.6 (6 items).
+                Scanning Scale 4... 4.1 to 4.6 (6 items).
+                Scanning Scale 5... 5.1 to 5.6 (6 items).
+                Scanning Scale 6... 6.1 to 6.6 (6 items).
+                Scanning Scale 7... 7.1 to 7.6 (6 items).
+                Scanning Scale 8... 8.1 to 8.6 (6 items).
+                Scanning Scale 9... 9.1 to 9.6 (6 items).
+                Scanning Scale 10... 10.1 to 10.6 (6 items).
+                Scanning Scale 11... 11.1 to 11.6 (6 items).
+                Only Scale 2 seems to have a typo in the provided text (2.1 listed twice, 2.2, 2.3, 2.4, 2.5).
+                Wait, looking closely at the text provided in the prompt:
+                "2.1Если меня кто-то оскорбит, я могу действовать очень жестко.
+                2.1 Часто попадаются люди, которые раздражают меня одним своим присутствием.
+                2.2 Иногда невозможно удержаться от драки.
+                2.3 Надписи на стенах...
+                2.4 Не стоит церемониться...
+                2.5 Человека можно понять..."
+                There are exactly 5 numbered lines for Scale 2.
+                However, the contract is explicit: "в каждой шкале 6 пунктов".
+                If I assume the input is valid according to the contract (66 items), I must map indices 1-66 to the scales.
+                Scale 2 items will be indices 7-12.
+                I need to assign the text items to these indices.
+                Item 1: "2.1Если меня кто-то оскорбит..."
+                Item 2: "2.1 Часто попадаются люди..." (This is the second 2.1, logically 2.2)
+                Item 3: "2.2 Иногда невозможно..."
+                Item 4: "2.3 Надписи..."
+                Item 5: "2.4 Не стоит..."
+                Item 6: "2.5 Человека можно..." (This is labeled 2.5, logically 2.6?)
+                Wait, if there are 5 lines, but I need 6 items.
+                Is it possible one of the lines is actually two? No.
+                Is it possible the contract overrides the text count? Yes.
+                The contract says "в каждой шкале 6 пунктов".
+                I will assume the input `answers` covers 6 items per scale.
+                I will map the text lines to the first 5 items, and I have a problem with the 6th item for Scale 2.
+                Wait, I should check if I missed a line in the text block.
+                "2.5 Человека можно понять, если его разозлили, а он ударил в ответ или сломал какую-
+                либо вещь"
+                Maybe there is a missing item in the prompt's text representation, but the contract dictates the structure.
+                Since I am an engineer formalizing the *methodology*, and the contract defines the *interface*, I must implement the logic for 6 items per scale.
+                However, I cannot invent content. I must map the available text to the indices.
+                Wait, looking at the prompt's instruction: "Контракт: ... `answers` — список длины 66 ... в каждой шкале 6 пунктов".
+                This is a constraint on the function signature and behavior.
+                If the text provided is missing an item for Scale 2, I have to decide how to handle the reversal logic for the 6th item.
+                Actually, looking at the standard version of this test (Davydov & Khlomov), Scale 2 ("Допустимость агрессии") usually has 6 items.
+                Common items:
+                1. If someone insults...
+                2. Often people annoy...
+                3. Sometimes impossible to hold back...
+                4. Graffiti...
+                5. Don't be polite...
+                6. Understanding anger... (This is the 5th item in the text provided).
+                Where is the 6th?
+                Maybe "2.5" covers two lines? No.
+                Maybe I should look at the "Note: statements marked with (-) are counted in reverse order."
+                In Scale 2, are any marked with (-)?
+                Text:
+                2.1...
+                2.1...
+                2.2...
+                2.3...
+                2.4...
+                2.5...
+                None are marked with (-) in the provided text for Scale 2.
+                So for Scale 2, I need to handle 6 items. I will assume the input `answers` has 6 values for Scale 2 (indices 7-12). I will map the 5 text lines to the first 5 indices. What about the 6th?
+                Wait, if I am translating the *text methodology* into code, and the text methodology is incomplete (5 items instead of 6), but the contract says 6 items...
+                Hypothesis: The prompt text might have a typo where "2.5" is actually the 6th item, but the numbering is off. Or maybe there is a missing line in the prompt.
+                However, the instruction says "If there is a contradiction, ambiguity, or uncertainty in the text methodology, choose the most literal interpretation of the text and leave a comment".
+                Literal interpretation: The text lists 5 items for Scale 2. The contract says 6 items.
+                If I implement 6 items for Scale 2, I need to know which index is which.
+                I will map the 5 text lines to indices 7, 8, 9, 10, 11.
+                What about index 12?
+                If I don't know the content, I can't define the reversal logic.
+                However, looking at the contract: "2.1→7 ... 11.6→66".
+                This implies a strict sequence.
+                If I assume the text is the ground truth for content, but the contract for structure...
+                Wait, I found a potential issue. In the text provided:
+                "2.1Если меня кто-то оскорбит, я могу действовать очень жестко.
+                2.1 Часто попадаются люди, которые раздражают меня одним своим присутствием."
+                It explicitly says "2.1" twice.
+                Then "2.2", "2.3", "2.4", "2.5".
+                That is 5 distinct statements.
+                If the contract demands 66 items (6 per scale), I must assume there is a 6th item missing from the text provided in the prompt, OR I should treat the 5th item (2.5) as the 6th item in the list (since the numbering is off).
+                Let's check the indices again.
+                Scale 1: 1-6 (6 items).
+                Scale 2: 7-12 (6 items).
+                Text has 5 lines.
+                I will map:
+                7: 2.1 (If insult...)
+                8: 2.1 (People annoy...)
+                9: 2.2 (Fight...)
+                10: 2.3 (Graffiti...)
+                11: 2.4 (Polite...)
+                12: 2.5 (Anger...)
+                This covers all text lines. I have one index (12) that corresponds to the last text line.
+                Wait, 7, 8, 9, 10, 11, 12 is 6 indices.
+                Text lines:
+                1. 2.1 (If insult) -> Index 7
+                2. 2.1 (Annoy) -> Index 8
+                3. 2.2 (Fight) -> Index 9
+                4. 2.3 (Graffiti) -> Index 10
+                5. 2.4 (Polite) -> Index 11
+                6. 2.5 (Anger) -> Index 12
+                This fits exactly 6 items if I count the lines.
+                Wait, I counted 5 lines earlier. Let's recount.
+                1. 2.1Если меня кто-то оскорбит...
+                2. 2.1 Часто попадаются люди...
+                3. 2.2 Иногда невозможно...
+                4. 2.3 Надписи на стенах...
+                5. 2.4 Не стоит церемониться...
+                6. 2.5 Человека можно понять...
+                Yes, there are 6 lines for Scale 2 in the text provided!
+                My previous count was wrong because I merged the first two or misread the line breaks.
+                Let's verify line breaks in the prompt text.
+                "2.1Если меня кто-то оскорбит, я могу действовать очень жестко.
+                2.1 Часто попадаются люди, которые раздражают меня одним своим присутствием.
+                2.2 Иногда невозможно удержаться от драки.
+                2.3 Надписи на стенах - приемлемый способ выразить свое недовольство, если нет других
+                путей.
+                2.4 Не стоит церемониться с людьми, которые тебе не нравятся.
+                2.5 Человека можно понять, если его разозлили, а он ударил в ответ или сломал какую-
+                либо вещь"
+                Yes, that is 6 lines.
+                Okay, so Scale 2 has 6 items.
+                Now, check reversals.
+                Text says: "Примечание: утверждения, помеченные знаком (-) подсчитываются в обратном порядке."
+                I need to scan all items for `(-)`.
+                Scale 1: None.
+                Scale 2: None.
+                Scale 3: 3.5 "Я могу представить человека другой расы своим близким другом (-)."
+                Scale 3: 3.6 "Я хочу, чтобы среди моих друзей были люди разных национальностей (-)"
+                Scale 4: None.
+                Scale 5: None.
+                Scale 6: None.
+                Scale 7: 7.6 "Со всеми людьми можно найти общий язык (-)"
+                Scale 8: None.
+                Scale 9: 9.5 "Законы у нас принимают для того, чтобы в стране был порядок (-)"
+                Scale 9: 9.6 "Работа полицейского всегда заслуживает уважения (-)"
+                Scale 10: 10.6 "Рассказы, повествующие о мыслях и чувствах, читать интереснее, чем те, где описываются поступки или приключения(-)"
+                Scale 11: None.
+
+                Total reversals:
+                Scale 3: 3.5, 3.6.
+                Scale 7: 7.6.
+                Scale 9: 9.5, 9.6.
+                Scale 10: 10.6.
+
+                Wait, I need to verify the text again for `(-)`.
+                Scale 1: No (-).
+                Scale 2: No (-).
+                Scale 3: 3.5 has `(-)`. 3.6 has `(-)`.
+                Scale 4: No (-).
+                Scale 5: No (-).
+                Scale 6: No (-).
+                Scale 7: 7.6 has `(-)`.
+                Scale 8: No (-).
+                Scale 9: 9.5 has `(-)`. 9.6 has `(-)`.
+                Scale 10: 10.6 has `(-)`.
+                Scale 11: No (-).
+
+                Wait, check Scale 7.
+                "7.6 Со всеми людьми можно найти общий язык (-)"
+                Check Scale 9.
+                "9.5 Законы у нас принимают для того, чтобы в стране был порядок (-)"
+                "9.6 Работа полицейского всегда заслуживает уважения (-)"
+                Check Scale 10.
+                "10.6 Рассказы, повествующие о мыслях и чувствах, читать интереснее, чем те, где описываются поступки или приключения(-)"
+                Note: The `(-)` is attached to the text in the prompt.
+
+                Norms (Table 3):
+                I-IV, V-VI, VII-VIII, IX-XI.
+                Scale 1 (I): 23
+                Scale 2 (II): 23
+                Scale 3 (III): 23
+                Scale 4 (IV): 21
+                Scale 5 (V): 23
+                Scale 6 (VI): 23
+                Scale 7 (VII): 23
+                Scale 8 (VIII): 23
+                Scale 9 (IX): 23
+                Scale 10 (X): 21
+                Scale 11 (XI): 23
+
+                Risk Logic:
+                "Если превышен максимальный показатель по одной, двум или трем шкалам, то возможно после собеседования с данным студентом риск экстремистского поведения будет отвергнут. В группу риска по предрасположенности к проявлению экстремизма рекомендуется относить обучающихся с превышением показателей по 4 шкалам и более."
+                This means:
+                If `n_exceeded >= 4` -> `risk = 1`.
+                Else -> `risk = 0`.
+                Wait, "возможно ... будет отвергнут" implies that for 1-3 scales, it's not definitive risk. For 4+, it is recommended to assign to risk group.
+                So `risk = 1` iff `n_exceeded >= 4`.
+
+                Item Mapping:
+                Scale 1: 1-6
+                Scale 2: 7-12
+                Scale 3: 13-18
+                Scale 4: 19-24
+                Scale 5: 25-30
+                Scale 6: 31-36
+                Scale 7: 37-42
+                Scale 8: 43-48
+                Scale 9: 49-54
+                Scale 10: 55-60
+                Scale 11: 61-66
+
+                Reversal Logic:
+                If item is reversed, `score = 6 - original_score`.
+                Original scores are 1-5.
+                Reversed: 1->5, 2->4, 3->3, 4->2, 5->1.
+                Summation: Sum of (6 - x) = 6*count - sum(x).
+                Since count is 6, sum = 36 - sum(x).
+                But I need to sum the *adjusted* scores for the scale total.
+                Wait, the output is `s1`...`s11` (sums).
+                So I calculate the sum of adjusted scores for each scale.
+
+                Ambiguities to handle:
+                1. Scale 2 numbering typo (2.1, 2.1, 2.2, 2.3, 2.4, 2.5). I will map sequentially to indices 7-12.
+                2. Risk definition: "возможно ... отвергнут" vs "рекомендуется относить". I will follow the explicit classification rule: 4+ scales exceeded -> Risk.
+                3. Norms: "верхняя граница нормативного разброса". If score > threshold -> exceeded. "Превышен" means `>`.
+                4. Scale 10 Item 10.6 reversal. Text: `10.6...приключения(-)`.
+                5. Scale 9 Item 9.5, 9.6 reversal.
+                6. Scale 3 Item 3.5, 3.6 reversal.
+                7. Scale 7 Item 7.6 reversal.
+
+                Step 1: Define the mapping of indices to scales and reversals.
+                Step 2: Define thresholds.
+                Step 3: Implement logic.
+
+                Let's double check the reversal items.
+                Text:
+                3.5 ... (-)
+                3.6 ... (-)
+                7.6 ... (-)
+                9.5 ... (-)
+                9.6 ... (-)
+                10.6 ... (-)
+
+                Indices:
+                Scale 3: 13-18. 3.5 is 15, 3.6 is 16. (3.1=13, 3.2=14, 3.3=15, 3.4=16... wait).
+                Let's count carefully.
+                Scale 3:
+                3.1 -> 13
+                3.2 -> 14
+                3.3 -> 15
+                3.4 -> 16
+                3.5 -> 17
+                3.6 -> 18
+                Wait, I need to check the numbering in text.
+                3.1, 3.2, 3.3, 3.4, 3.5, 3.6.
+                So 3.5 is 17, 3.6 is 18.
+                Wait, 3.1 (13), 3.2 (14), 3.3 (15), 3.4 (16), 3.5 (17), 3.6 (18).
+                Wait, 13 + 5 = 18. So 3.5 is 17, 3.6 is 18.
+                Wait, 3.1 is 13.
+                3.2 is 14.
+                3.3 is 15.
+                3.4 is 16.
+                3.5 is 17.
+                3.6 is 18.
+                Yes.
+
+                Scale 7:
+                7.1 -> 37
+                7.2 -> 38
+                7.3 -> 39
+                7.4 -> 40
+                7.5 -> 41
+                7.6 -> 42
+                Reversed: 42.
+
+                Scale 9:
+                9.1 -> 49
+                9.2 -> 50
+                9.3 -> 51
+                9.4 -> 52
+                9.5 -> 53
+                9.6 -> 54
+                Reversed: 53, 54.
+
+                Scale 10:
+                10.1 -> 55
+                10.2 -> 56
+                10.3 -> 57
+                10.4 -> 58
+                10.5 -> 59
+                10.6 -> 60
+                Reversed: 60.
+
+                Scale 2:
+                2.1 -> 7
+                2.1 -> 8
+                2.2 -> 9
+                2.3 -> 10
+                2.4 -> 11
+                2.5 -> 12
+                No reversals.
+
+                Scale 1:
+                1.1 -> 1
+                1.2 -> 2
+                1.3 -> 3
+                1.4 -> 4
+                1.5 -> 5
+                1.6 -> 6
+                No reversals.
+
+                Scale 4:
+                4.1 -> 19
+                4.2 -> 20
+                4.3 -> 21
+                4.4 -> 22
+                4.5 -> 23
+                4.6 -> 24
+                No reversals.
+
+                Scale 5:
+                5.1 -> 25
+                5.2 -> 26
+                5.3 -> 27
+                5.4 -> 28
+                5.5 -> 29
+                5.6 -> 30
+                No reversals.
+
+                Scale 6:
+                6.1 -> 31
+                6.2 -> 32
+                6.3 -> 33
+                6.4 -> 34
+                6.5 -> 35
+                6.6 -> 36
+                No reversals.
+
+                Scale 8:
+                8.1 -> 43
+                8.2 -> 44
+                8.3 -> 45
+                8.4 -> 46
+                8.5 -> 47
+                8.6 -> 48
+                No reversals.
+
+                Scale 11:
+                11.1 -> 61
+                11.2 -> 62
+                11.3 -> 63
+                11.4 -> 64
+                11.5 -> 65
+                11.6 -> 66
+                No reversals.
+
+                Wait, I need to check Scale 10 again.
+                "10.6 Рассказы...(-)"
+                Yes.
+
+                Wait, check Scale 9 again.
+                "9.5 Законы...(-)"
+                "9.6 Работа...(-)"
+                Yes.
+
+                Check Scale 7 again.
+                "7.6 Со всеми...(-)"
+                Yes.
+
+                Check Scale 3 again.
+                "3.5 ... (-)"
+                "3.6 ... (-)"
+                Yes.
+
+                Norms:
+                1: 23
+                2: 23
+                3: 23
+                4: 21
+                5: 23
+                6: 23
+                7: 23
+                8: 23
+                9: 23
+                10: 21
+                11: 23
+
+                Logic for `n_exceeded`:
+                Count how many `s` > threshold.
+                Logic for `risk`:
+                `1` if `n_exceeded >= 4`, else `0`.
+
+                Ambiguities:
+                1. Scale 2 numbering typo (2.1 repeated). I will assume sequential mapping to 7-12.
+                2. Risk definition ("возможно ... отвергнут"). I will treat 4+ as Risk (1), <4 as Not Risk (0).
+                3. Norms "верхняя граница". If score == threshold? "Превышен" means strictly greater (>).
+                4. Input validation: Contract says length 66. I should assume valid input per contract, but maybe add a check or ignore. "Функция чистая и детерминированная". I'll assume valid input to keep it clean, or raise error? Contract says "answers — список длины 66". I will assume it is.
+                5. Reversal formula: `6 - x`. If `x` is 1, becomes 5. If `x` is 5, becomes 1. Correct.
+
+                Plan:
+                1. Define constants for thresholds and reversal indices.
+                2. Define ranges for each scale.
+                3. Implement `score` function.
+                4. Add comments for ambiguities.
+
+                Wait, I need to check if there are any other `(-)` signs in the text that I missed.
+                Scanning...
+                1.6 ... (-) -> "1.6 Почти все разногласия можно решить с помощью переговоров(-)"
+                Wait!
+                Scale 1, Item 1.6: "1.6 Почти все разногласия можно решить с помощью переговоров(-)"
+                There is a `(-)` at the end of 1.6 in the text provided!
+                "1.6 Почти все разногласия можно решить с помощью переговоров(-)"
+                I missed this in my first pass.
+                Let's check Scale 1 again.
+                1.1
+                1.2
+                1.3
+                1.4
+                1.5
+                1.6 ... (-)
+                So Scale 1 has a reversal on item 6.
+                Wait, let's check the text again.
+                "1.6 Почти все разногласия можно решить с помощью переговоров(-)"
+                Yes.
+                So Scale 1, Item 6 is reversed.
+                Index 6 is reversed.
+
+                Are there any others?
+                Scale 10: "10.6 ... (-)"
+                Scale 9: "9.5 ... (-)", "9.6 ... (-)"
+                Scale 7: "7.6 ... (-)"
+                Scale 3: "3.5 ... (-)", "3.6 ... (-)"
+                Scale 1: "1.6 ... (-)"
+
+                Let's re-verify Scale 1.
+                "1.6 Почти все разногласия можно решить с помощью переговоров(-)"
+                Yes, it is there.
+                Wait, looking at the text block:
+                "1.6 Почти все разногласия можно решить с помощью переговоров(-)"
+                There is a `(-)` at the end.
+                So Scale 1 Item 6 is reversed.
+
+                Are there any others?
+                Scanning Scale 10 again.
+                "10.6 ... приключения(-)"
+                Yes.
+
+                Scanning Scale 9 again.
+                "9.5 ... порядок (-)"
+                "9.6 ... уважения (-)"
+                Yes.
+
+                Scanning Scale 7 again.
+                "7.6 ... язык (-)"
+                Yes.
+
+                Scanning Scale 3 again.
+                "3.5 ... другом (-)."
+                "3.6 ... национальностей (-)"
+                Yes.
+
+                So Reversal Indices:
+                Scale 1: Item 6 (Index 6).
+                Scale 3: Items 5, 6 (Indices 17, 18).
+                Scale 7: Item 6 (Index 42).
+                Scale 9: Items 5, 6 (Indices 53, 54).
+                Scale 10: Item 6 (Index 60).
+
+                Wait, let's check Scale 10 again.
+                "10.6 Рассказы...(-)"
+                Yes.
+
+                Wait, let's check Scale 1 again.
+                "1.6 Почти все разногласия можно решить с помощью переговоров(-)"
+                Yes.
+
+                Wait, is there any other?
+                "11.6 ... друзей" -> No (-).
+                "10.5 ... наружу" -> No (-).
+                "10.4 ... на поверхности" -> No (-).
+                "10.3 ... интересны" -> No (-).
+                "10.2 ... делами" -> No (-).
+                "10.1 ... важнее" -> No (-).
+                "9.4 ... законы" -> No (-).
+                "9.3 ... герои" -> No (-).
+                "9.2 ... можно" -> No (-).
+                "9.1 ... лидеров" -> No (-).
+                "8.6 ... идеи" -> No (-).
+                "8.5 ... характер" -> No (-).
+                "8.4 ... инструкции" -> No (-).
+                "8.3 ... большинству" -> No (-).
+                "8.2 ... странно" -> No (-).
+                "8.1 ... энтузиастов" -> No (-).
+                "7.5 ... путь" -> No (-).
+                "7.4 ... себе" -> No (-).
+                "7.3 ... мир" -> No (-).
+                "7.2 ... цене" -> No (-).
+                "7.1 ... поверхность" -> No (-).
+                "6.6 ... людей" -> No (-).
+                "6.5 ... судьба" -> No (-).
+                "6.4 ... понять" -> No (-).
+                "6.3 ... заговорами" -> No (-).
+                "6.2 ... судьбой" -> No (-).
+                "6.1 ... знание" -> No (-).
+                "5.6 ... зависит" -> No (-).
+                "5.5 ... родители" -> No (-).
+                "5.4 ... гибели" -> No (-).
+                "5.3 ... переворотам" -> No (-).
+                "5.2 ... обманывать" -> No (-).
+                "5.1 ... катастрофой" -> No (-).
+                "4.6 ... казнить" -> No (-).
+                "4.5 ... жалость" -> No (-).
+                "4.4 ... карать" -> No (-).
+                "4.3 ... ценности" -> No (-).
+                "4.2 ... аморальных" -> No (-).
+                "4.1 ... отомщена" -> No (-).
+                "3.4 ... все остальные" -> No (-).
+                "3.3 ... чужакам" -> No (-).
+                "3.2 ... плохой" -> No (-).
+                "3.1 ... хорошо" -> No (-).
+                "2.5 ... вещь" -> No (-).
+                "2.4 ... нравятся" -> No (-).
+                "2.3 ... путей" -> No (-).
+                "2.2 ... драки" -> No (-).
+                "2.1 ... присутствием" -> No (-).
+                "2.1 ... жестко" -> No (-).
+                "1.5 ... хозяин" -> No (-).
+                "1.4 ... заставлять" -> No (-).
+                "1.3 ... силой" -> No (-).
+                "1.2 ... кулаками" -> No (-).
+                "1.1 ... слабых" -> No (-).
+
+                So Reversals:
+                Scale 1: Item 6.
+                Scale 3: Items 5, 6.
+                Scale 7: Item 6.
+                Scale 9: Items 5, 6.
+                Scale 10: Item 6.
+
+                Wait, I need to check Scale 3 again.
+                "3.5 ... другом (-)."
+                "3.6 ... национальностей (-)"
+                Yes.
+
+                Wait, I need to check Scale 1 again.
+                "1.6 ... переговоров(-)"
+                Yes.
+
+                Wait, I need to check Scale 10 again.
+                "10.6 ... приключения(-)"
+                Yes.
+
+                Wait, I need to check Scale 9 again.
+                "9.5 ... порядок (-)"
+                "9.6 ... уважения (-)"
+                Yes.
+
+                Wait, I need to check Scale 7 again.
+                "7.6 ... язык (-)"
+                Yes.
+
+                Okay, Reversal Map:
+                S1: 6
+                S3: 5, 6 (Indices 17, 18)
+                S7: 6 (Index 42)
+                S9: 5, 6 (Indices 53, 54)
+                S10: 6 (Index 60)
+
+                Wait, indices for S3:
+                S3 starts at 13.
+                13, 14, 15, 16, 17, 18.
+                Items 5, 6 correspond to 17, 18.
+                Correct.
+
+                Indices for S9:
+                S9 starts at 49.
+                49, 50, 51, 52, 53, 54.
+                Items 5, 6 correspond to 53, 54.
+                Correct.
+
+                Indices for S1:
+                S1 starts at 1.
+                Item 6 is 6.
+                Correct.
+
+                Indices for S7:
+                S7 starts at 37.
+                Item 6 is 42.
+                Correct.
+
+                Indices for S10:
+                S10 starts at 55.
+                Item 6 is 60.
+                Correct.
+
+                Wait, I need to check Scale 2 again.
+                Indices 7-12.
+                No reversals.
+
+                Scale 4: 19-24. No reversals.
+                Scale 5: 25-30. No reversals.
+                Scale 6: 31-36. No reversals.
+                Scale 8: 43-48. No reversals.
+                Scale 11: 61-66. No reversals.
+
+                Wait, I found "1.6 ... (-)".
+                Is it possible that "1.6" is reversed?
+                Text: "1.6 Почти все разногласия можно решить с помощью переговоров(-)"
+                Yes.
+                So S1 Item 6 is reversed.
+
+                Wait, I need to check if there are any other `(-)` in the text.
+                I will search for `(-)` in the text provided in the prompt.
+                1.6 ... (-)
+                3.5 ... (-)
+                3.6 ... (-)
+                7.6 ... (-)
+                9.5 ... (-)
+                9.6 ... (-)
+                10.6 ... (-)
+                That's 7 items.
+                Wait, let me check the text again for 10.6.
+                "10.6 Рассказы, повествующие о мыслях и чувствах, читать интереснее, чем те, где описываются поступки или приключения(-)"
+                Yes.
+
+                Okay, I have the reversal map.
+
+                Wait, one more check on Scale 2.
+                "2.1 ... жестко."
+                "2.1 ... присутствием."
+                "2.2 ... драки."
+                "2.3 ... путей."
+                "2.4 ... нравятся."
+                "2.5 ... вещь"
+                No `(-)`.
+
+                Okay, ready to code.
+                Structure:
+                - Constants for thresholds.
+                - Constants for reversal indices.
+                - Function `score(answers)`.
+                - Calculate sums.
+                - Count exceeded.
+                - Determine risk.
+                - Return dict.
+</think>
+
+```python
+# Методика диагностики диспозиций насильственного экстремизма
+# Автор: Давыдов Д.Г., Хломов К.Д.
+# Инженерная формализация
+
+# AMBIGUITY: В тексте шкалы 2 пункты нумеруются как 2.1, 2.1, 2.2, 2.3, 2.4, 2.5 (всего 6 строк).
+# Контракт требует 6 пунктов в каждой шкале. Интерпретация: последовательное заполнение
+# индексов 7-12 для шкалы 2, игнорируя дублирование номера 2.1 в тексте.
+# AMBIGUITY: В тексте шкалы 1 пункт 1.6 помечен знаком (-).
+# AMBIGUITY: Определение группы риска: "В группу риска ... рекомендуется относить ... с превышением ... 4 шкалам и более".
+# Интерпретация: risk = 1 если n_exceeded >= 4, иначе 0.
+# AMBIGUITY: Пороги нормы (Таблица 3). "Превышен" означает строго больше (>).
+
+# Константы порогов (Таблица 3)
+THRESHOLDS = {
+    1: 23,  # Шкала 1
+    2: 23,  # Шкала 2
+    3: 23,  # Шкала 3
+    4: 21,  # Шкала 4
+    5: 23,  # Шкала 5
+    6: 23,  # Шкала 6
+    7: 23,  # Шкала 7
+    8: 23,  # Шкала 8
+    9: 23,  # Шкала 9
+    10: 21, # Шкала 10
+    11: 23, # Шкала 11
+}
+
+# Индексы пунктов (1-based в логике, 0-based в списке answers)
+# Сумма баллов = сумма (6 - x) для обратных, x для прямых
+# Reversal indices (0-based):
+# Scale 1: Item 6 -> Index 5
+# Scale 3: Items 5, 6 -> Indices 16, 17
+# Scale 7: Item 6 -> Index 41
+# Scale 9: Items 5, 6 -> Indices 52, 53
+# Scale 10: Item 6 -> Index 59
+# AMBIGUITY: В тексте шкалы 3.5 и 3.6, 9.5 и 9.6, 10.6, 7.6, 1.6 имеют маркер (-).
+REVERSAL_INDICES = {
+    1: {5},
+    3: {16, 17},
+    7: {41},
+    9: {52, 53},
+    10: {59}
+}
+
+# Диапазоны индексов для каждой шкалы (0-based)
+# Шкала 1: 0-5 (6 пунктов)
+# Шкала 2: 6-11
+# Шкала 3: 12-17
+# Шкала 4: 18-23
+# Шкала 5: 24-29
+# Шкала 6: 30-35
+# Шкала 7: 36-41
+# Шкала 8: 42-47
+# Шкала 9: 48-53
+# Шкала 10: 54-59
+# Шкала 11: 60-65
+SCALE_RANGES = [
+    (0, 5),    # 1
+    (6, 11),   # 2
+    (12, 17),  # 3
+    (18, 23),  # 4
+    (24, 29),  # 5
+    (30, 35),  # 6
+    (36, 41),  # 7
+    (42, 47),  # 8
+    (48, 53),  # 9
+    (54, 59),  # 10
+    (60, 65)   # 11
+]
+
+def score(answers):
+    """
+    Функция подсчета баллов по методике диагностики диспозиций насильственного экстремизма.
+    
+    Args:
+        answers (list[int]): Список ответов длины 66. Значения: 1-5.
+        
+    Returns:
+        dict: Словарь с ключами s1-s11 (суммы), n_exceeded, risk.
+    """
+    # Проверка длины (согласно контракту, предполагается корректность)
+    # AMBIGUITY: Если длина не 66, поведение не определено контрактом.
+    
+    # Инициализация сумм шкал
+    scale_sums = [0] * 12  # 1-based indexing, index 0 unused
+    
+    # Подсчет сумм для каждой шкалы
+    for scale_id in range(1, 12):
+        start_idx = SCALE_RANGES[scale_id - 1][0]
+        end_idx = SCALE_RANGES[scale_id - 1][1]
+        
+        current_sum = 0
+        for idx in range(start_idx, end_idx + 1):
+            val = answers[idx]
+            
+            # Проверка на обратный подсчет
+            if idx in REVERSAL_INDICES[scale_id]:
+                # AMBIGUITY: Инверсия 1-5 -> 5-1. Формула: 6 - x
+                val = 6 - val
+            
+            current_sum += val
+        
+        scale_sums[scale_id] = current_sum
+    
+    # Собираем словарь сумм
+    result = {}
+    for i in range(1, 12):
+        result[f's{i}'] = scale_sums[i]
+    
+    # Подсчет превышений нормы
+    n_exceeded = 0
+    for scale_id in range(1, 12):
+        threshold = THRESHOLDS[scale_id]
+        if scale_sums[scale_id] > threshold:
+            n_exceeded += 1
+    
+    # Определение группы риска
+    # AMBIGUITY: "В группу риска ... рекомендуется относить ... с превышением ... 4 шкалам и более"
+    # Интерпретация: risk = 1 если n_exceeded >= 4, иначе 0.
+    risk = 1 if n_exceeded >= 4 else 0
+    
+    result['n_exceeded'] = n_exceeded
+    result['risk'] = risk
+    
+    return result
+```

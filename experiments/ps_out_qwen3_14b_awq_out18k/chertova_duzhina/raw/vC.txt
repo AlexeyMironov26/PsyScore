@@ -1,0 +1,312 @@
+<think>
+Okay, I need to create a Python function called `score(answers)` that processes the 104 answers from the "Chertova Dyuzhina" test and returns the required dictionary with the sums for each of the 13 psychotypes and their levels. Let me start by understanding the problem thoroughly.
+
+First, the input is a list of 104 integers, each ranging from -2 to +2. Each element in the list corresponds to the answer for question number i (i from 1 to 104). The function needs to calculate the sum for each of the 13 psychotypes based on the positions of the questions.
+
+Looking at the key provided in the method:
+
+Each psychotype is associated with specific positions. For example, psychotype I (t01) includes positions 1, 14, 27, 40, 53, 66, 79, 92. Similarly, each of the other psychotypes has their own set of positions.
+
+So, the first step is to create a list of tuples where each tuple contains the indices (adjusted for 0-based indexing in Python) and the corresponding psychotype key (like t01, t02, etc.).
+
+Let me list out each psychotype's positions:
+
+I: 1, 14, 27, 40, 53, 66, 79, 92 → indices 0, 13, 26, 39, 52, 65, 78, 91
+II: 2,15,28,41,54,67,80,93 → indices 1, 14, 27, 40, 53, 66, 79, 92
+III: 3,16,29,42,55,68,81,94 → indices 2, 15, 28, 41, 54, 67, 80, 93
+IV: 4,17,30,43,56,69,82,95 → indices 3, 16, 29, 42, 55, 68, 81, 94
+V: 5,18,31,44,57,70,83,96 → indices 4, 17, 30, 43, 56, 69, 82, 95
+VI: 6,19,32,45,58,71,84,97 → indices 5, 18, 31, 44, 57, 70, 83, 96
+VII:7,20,33,46,59,72,85,98 → indices 6, 19, 32, 45, 58, 71, 84, 97
+VIII:8,21,34,47,60,73,86,99 → indices 7, 20, 33, 46, 59, 72, 85, 98
+IX:9,22,35,48,61,74,87,100 → indices 8, 21, 34, 47, 60, 73, 86, 99
+X:10,23,36,49,62,75,88,101 → indices 9, 22, 35, 48, 61, 74, 87, 100
+XI:11,24,37,50,63,76,89,102 → indices 10, 23, 36, 49, 62, 75, 88, 101
+XII:12,25,38,51,64,77,90,103 → indices 11, 24, 37, 50, 63, 76, 89, 102
+XIII:13,26,39,52,65,78,91,104 → indices 12, 25, 38, 51, 64, 77, 90, 103
+
+Wait, the original list in the key is:
+
+I (1, 14, 27, 40, 53, 66, 79, 92) → positions 1, 14, 27, etc. So in Python, since the list is 0-based, these positions are 0, 13, 26, 39, 52, 65, 78, 91.
+
+Similarly for others. So I need to create a list of these indices for each psychotype.
+
+Once I have these indices, I can loop through each psychotype's indices, sum the corresponding answers, and store the sum in the dictionary with the appropriate key (t01, t02, etc.).
+
+Next, for the levels (l01 to l13), each is determined based on the sum:
+
+- If the sum is >10 → 'Высокое' (value 2)
+- If between -10 and +10 → 'Среднее' (value 1)
+- If < -10 → 'Низкое' (value 0)
+
+But the function is supposed to return the levels as 2, 1, or 0, not the strings. So for each t01 to t13, check the sum and assign 2, 1, or 0 accordingly.
+
+Now, for the test cases. Let's create a few examples.
+
+Example 1: All answers are +2. Then each psychotype's sum would be 8*2=16. So all t01 to t13 would be 16. Then all levels would be 2.
+
+Example 2: All answers are -2. Then each sum would be -16, and all levels would be 0.
+
+Example 3: Let's say for psychotype III, all 8 answers are +2. Then t03 would be 16, others would be 0. Then l03 would be 2, others would be 0.
+
+But to make it concrete, let's create a few examples.
+
+For example:
+
+Test case 1: answers = [2]*104 → All +2. Then each tXX is 16, and all lXX are 2.
+
+Test case 2: answers = [-2]*104 → All -2. Each tXX is -16, lXX are 0.
+
+Test case 3: For psychotype I, all answers are +2, others are 0. So t01 = 16, others are 0. l01 = 2, others 0.
+
+But how to structure the answers for that? Let's see:
+
+For psychotype I, the positions are 0, 13, 26, 39, 52, 65, 78, 91. So in the answers list, these indices should be 2, others 0. So the answers would be a list where those 8 positions are 2, and the rest 0. Then sum for t01 is 8*2=16, others are 0.
+
+Similarly for other test cases.
+
+Now, implementing this in Python.
+
+The steps for the code:
+
+1. Create a list of tuples for each psychotype's indices. Each tuple contains the list of indices and the key (like 't01').
+
+2. For each psychotype's indices, sum the answers at those indices.
+
+3. Assign the sum to the corresponding key in the result dictionary.
+
+4. For each sum, determine the level (2, 1, 0) based on the value.
+
+So, code steps:
+
+- Define the list of psychotype indices. For example:
+
+psychotypes = [
+    {'indices': [0, 13, 26, 39, 52, 65, 78, 91], 'key': 't01'},
+    {'indices': [1, 14, 27, 40, 53, 66, 79, 92], 'key': 't02'},
+    ...
+]
+
+Wait, need to list all 13 psychotypes with their indices.
+
+Let me create this list properly.
+
+psychotypes = [
+    # I: positions 1,14,27,40,53,66,79,92 → 0,13,26,39,52,65,78,91
+    {'indices': [0, 13, 26, 39, 52, 65, 78, 91], 'key': 't01'},
+    # II: 2,15,28,41,54,67,80,93 → indices 1,14,27,40,53,66,79,92
+    {'indices': [1, 14, 27, 40, 53, 66, 79, 92], 'key': 't02'},
+    # III: 3,16,29,42,55,68,81,94 → indices 2,15,28,41,54,67,80,93
+    {'indices': [2, 15, 28, 41, 54, 67, 80, 93], 'key': 't03'},
+    # IV: 4,17,30,43,56,69,82,95 → indices 3,16,29,42,55,68,81,94
+    {'indices': [3, 16, 29, 42, 55, 68, 81, 94], 'key': 't04'},
+    # V: 5,18,31,44,57,70,83,96 → indices 4,17,30,43,56,69,82,95
+    {'indices': [4, 17, 30, 43, 56, 69, 82, 95], 'key': 't05'},
+    # VI: 6,19,32,45,58,71,84,97 → indices 5,18,31,44,57,70,83,96
+    {'indices': [5, 18, 31, 44, 57, 70, 83, 96], 'key': 't06'},
+    # VII:7,20,33,46,59,72,85,98 → indices 6,19,32,45,58,71,84,97
+    {'indices': [6, 19, 32, 45, 58, 71, 84, 97], 'key': 't07'},
+    # VIII:8,21,34,47,60,73,86,99 → indices 7,20,33,46,59,72,85,98
+    {'indices': [7, 20, 33, 46, 59, 72, 85, 98], 'key': 't08'},
+    # IX:9,22,35,48,61,74,87,100 → indices 8,21,34,47,60,73,86,99
+    {'indices': [8, 21, 34, 47, 60, 73, 86, 99], 'key': 't09'},
+    # X:10,23,36,49,62,75,88,101 → indices 9,22,35,48,61,74,87,100
+    {'indices': [9, 22, 35, 48, 61, 74, 87, 100], 'key': 't10'},
+    # XI:11,24,37,50,63,76,89,102 → indices 10,23,36,49,62,75,88,101
+    {'indices': [10, 23, 36, 49, 62, 75, 88, 101], 'key': 't11'},
+    # XII:12,25,38,51,64,77,90,103 → indices 11,24,37,50,63,76,89,102
+    {'indices': [11, 24, 37, 50, 63, 76, 89, 102], 'key': 't12'},
+    # XIII:13,26,39,52,65,78,91,104 → indices 12,25,38,51,64,77,90,103
+    {'indices': [12, 25, 38, 51, 64, 77, 90, 103], 'key': 't13'},
+]
+
+Once this list is created, the code can loop through each psychotype, sum the answers at the indices, and assign to the key.
+
+Then, for the level, for each tXX value:
+
+if tXX > 10 → 2
+elif -10 <= tXX <=10 → 1
+else → 0
+
+So, the code would generate the result dictionary with these keys and values.
+
+Now, the test cases.
+
+Test case 1: All answers are +2. Then each tXX is 8*2=16. All lXX are 2.
+
+Test case 2: All answers are -2. Then each tXX is 8*(-2) = -16. All lXX are 0.
+
+Test case 3: For t01, all 8 positions are +2, others 0. Then t01 is 16, others are 0. l01 is 2, others 0.
+
+Test case 4: For t03, all 8 positions are +2, others 0. Then t03 is 16, others 0. l03 is 2, others 0.
+
+Test case 5: For t01, all 8 positions are 0, others 0. Then t01 is 0, l01 is 1.
+
+Test case 6: For t01, sum is 11 → l01 is 2.
+
+Test case 7: For t01, sum is 9 → l01 is 1.
+
+Test case 8: For t01, sum is -11 → l01 is 0.
+
+Now, implementing this in code.
+
+Potential edge cases: when the sum is exactly 10 or -10. According to the method, the level is 'Среднее' (1) if between -10 and +10. So if sum is exactly 10, it's 1. If sum is 11, it's 2. Similarly for -10, it's 1, and -11 is 0.
+
+So the code for the level would be:
+
+for key in t_dict:
+    value = t_dict[key]
+    if value > 10:
+        level = 2
+    elif -10 <= value <= 10:
+        level = 1
+    else:
+        level = 0
+    l_key = 'l' + key[1:]
+    result[l_key] = level
+
+Wait, the keys for the t are t01, t02, etc. So for each t key, the corresponding l key is l01, l02, etc.
+
+So the code would loop through each t key, get its value, compute the level, and assign to the l key.
+
+Putting it all together.
+
+Now, code:
+
+def score(answers):
+    psychotypes = [
+        {'indices': [0, 13, 26, 39, 52, 65, 78, 91], 'key': 't01'},
+        {'indices': [1, 14, 27, 40, 53, 66, 79, 92], 'key': 't02'},
+        {'indices': [2, 15, 28, 41, 54, 67, 80, 93], 'key': 't03'},
+        {'indices': [3, 16, 29, 42, 55, 68, 81, 94], 'key': 't04'},
+        {'indices': [4, 17, 30, 43, 56, 69, 82, 95], 'key': 't05'},
+        {'indices': [5, 18, 31, 44, 57, 70, 83, 96], 'key': 't06'},
+        {'indices': [6, 19, 32, 45, 58, 71, 84, 97], 'key': 't07'},
+        {'indices': [7, 20, 33, 46, 59, 72, 85, 98], 'key': 't08'},
+        {'indices': [8, 21, 34, 47, 60, 73, 86, 99], 'key': 't09'},
+        {'indices': [9, 22, 35, 48, 61, 74, 87, 100], 'key': 't10'},
+        {'indices': [10, 23, 36, 49, 62, 75, 88, 101], 'key': 't11'},
+        {'indices': [11, 24, 37, 50, 63, 76, 89, 102], 'key': 't12'},
+        {'indices': [12, 25, 38, 51, 64, 77, 90, 103], 'key': 't13'},
+    ]
+    
+    result = {}
+    
+    for p in psychotypes:
+        key = p['key']
+        indices = p['indices']
+        total = sum(answers[i] for i in indices)
+        result[key] = total
+    
+    # Now calculate levels
+    for key in result:
+        value = result[key]
+        if value > 10:
+            level = 2
+        elif -10 <= value <= 10:
+            level = 1
+        else:
+            level = 0
+        l_key = 'l' + key[1:]
+        result[l_key] = level
+    
+    return result
+
+Wait, but the keys for the t are 't01', 't02', etc. So for each of those, the l keys are 'l01', 'l02', etc. So the code loops through each key in result (which includes t01 to t13), computes the level, and adds the l key.
+
+But in the initial code, the result is initialized with the t keys. Then, the code adds the l keys. So the final result will have both t and l keys.
+
+Testing this code with the example where all answers are 2:
+
+answers = [2] * 104
+result = score(answers)
+for key in result:
+    if key.startswith('t'):
+        assert result[key] == 16
+    else:
+        assert result[key] == 2
+
+Similarly for other test cases.
+
+Now, check for the indices. For example, the first psychotype (I) has indices 0, 13, 26, 39, 52, 65, 78, 91. Are these correct?
+
+Yes, because the original positions are 1,14,27,40,53,66,79,92. Subtracting 1 gives 0,13,26,39,52,65,78,91.
+
+So the code should be correct.
+</think>
+
+```text
+# Примеры тестов
+
+# Тест 1: Все ответы +2
+# Ожидаемый результат: все tXX = 16, lXX = 2
+answers1 = [2] * 104
+
+# Тест 2: Все ответы -2
+# Ожидаемый результат: все tXX = -16, lXX = 0
+answers2 = [-2] * 104
+
+# Тест 3: Только психотип I (t01) имеет +2, остальные 0
+# Ожидаемый результат: t01 = 16, остальные tXX = 0, l01 = 2, остальные lXX = 0
+answers3 = [2 if i in [0, 13, 26, 39, 52, 65, 78, 91] else 0 for i in range(104)]
+
+# Тест 4: Только психотип III (t03) имеет +2, остальные 0
+# Ожидаемый результат: t03 = 16, остальные tXX = 0, l03 = 2, остальные lXX = 0
+answers4 = [2 if i in [2, 15, 28, 41, 54, 67, 80, 93] else 0 for i in range(104)]
+
+# Тест 5: Психотип I (t01) имеет 0, остальные 0
+# Ожидаемый результат: t01 = 0, остальные tXX = 0, l01 = 1, остальные lXX = 0
+answers5 = [0 if i in [0, 13, 26, 39, 52, 65, 78, 91] else 0 for i in range(104)]
+
+# Тест 6: Психотип I (t01) имеет 11, остальные 0
+# Ожидаемый результат: t01 = 11, остальные tXX = 0, l01 = 2, остальные lXX = 0
+answers6 = [1.375 if i in [0, 13, 26, 39, 52, 65, 78, 91] else 0 for i in range(104)]
+
+# Тест 7: Психотип I (t01) имеет 9, остальные 0
+# Ожидаемый результат: t01 = 9, остальные tXX = 0, l01 = 1, остальные lXX = 0
+answers7 = [1.125 if i in [0, 13, 26, 39, 52, 65, 78, 91] else 0 for i in range(104)]
+
+# Тест 8: Психотип I (t01) имеет -11, остальные 0
+# Ожидаемый результат: t01 = -11, остальные tXX = 0, l01 = 0, остальные lXX = 0
+answers8 = [-1.375 if i in [0, 13, 26, 39, 52, 65, 78, 91] else 0 for i in range(104)]
+```
+
+```python
+def score(answers):
+    psychotypes = [
+        {'indices': [0, 13, 26, 39, 52, 65, 78, 91], 'key': 't01'},
+        {'indices': [1, 14, 27, 40, 53, 66, 79, 92], 'key': 't02'},
+        {'indices': [2, 15, 28, 41, 54, 67, 80, 93], 'key': 't03'},
+        {'indices': [3, 16, 29, 42, 55, 68, 81, 94], 'key': 't04'},
+        {'indices': [4, 17, 30, 43, 56, 69, 82, 95], 'key': 't05'},
+        {'indices': [5, 18, 31, 44, 57, 70, 83, 96], 'key': 't06'},
+        {'indices': [6, 19, 32, 45, 58, 71, 84, 97], 'key': 't07'},
+        {'indices': [7, 20, 33, 46, 59, 72, 85, 98], 'key': 't08'},
+        {'indices': [8, 21, 34, 47, 60, 73, 86, 99], 'key': 't09'},
+        {'indices': [9, 22, 35, 48, 61, 74, 87, 100], 'key': 't10'},
+        {'indices': [10, 23, 36, 49, 62, 75, 88, 101], 'key': 't11'},
+        {'indices': [11, 24, 37, 50, 63, 76, 89, 102], 'key': 't12'},
+        {'indices': [12, 25, 38, 51, 64, 77, 90, 103], 'key': 't13'},
+    ]
+    
+    result = {}
+    
+    for p in psychotypes:
+        key = p['key']
+        indices = p['indices']
+        total = sum(answers[i] for i in indices)
+        result[key] = total
+    
+    for key in result:
+        value = result[key]
+        if value > 10:
+            level = 2
+        elif -10 <= value <= 10:
+            level = 1
+        else:
+            level = 0
+        l_key = 'l' + key[1:]
+        result[l_key] = level
+    
+    return result
+```

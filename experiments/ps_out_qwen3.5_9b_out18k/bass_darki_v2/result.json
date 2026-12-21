@@ -1,0 +1,83 @@
+{
+ "test": "bass_darki_v2",
+ "title": "Опросник Басса–Дарки (второй источник): 8 шкал, 75 пунктов да/нет",
+ "verdict": "YELLOW",
+ "verdict_before_repair": "YELLOW",
+ "versions": [
+  "vD",
+  "vB",
+  "vC",
+  "vR"
+ ],
+ "clusters": [
+  [
+   "vD",
+   "vC",
+   "vR"
+  ],
+  [
+   "vB"
+  ]
+ ],
+ "selected": "vD",
+ "n_inputs": 1632,
+ "n_adversarial": 314,
+ "repaired": true,
+ "model": "Qwen/Qwen3.5-9B",
+ "date": "2026-12-19",
+ "seconds": 2049,
+ "checks": [
+  [
+   "Код выполняется без ошибок на всех входах",
+   true
+  ],
+  [
+   "Результат содержит все ожидаемые ключи",
+   true
+  ],
+  [
+   "Детерминизм: повторный запуск даёт то же",
+   true
+  ],
+  [
+   "Нет обрезки ответов по лимиту токенов",
+   true
+  ],
+  [
+   "Согласие версий: vD+vC+vR | vB",
+   false
+  ]
+ ],
+ "errors": {},
+ "truncated": [],
+ "orig_ok": 3,
+ "gold_eval": {
+  "versions_correct": {
+   "vD": true,
+   "vB": false,
+   "vC": true,
+   "vR": true
+  },
+  "versions_correct_unamb": {
+   "vD": true,
+   "vB": false,
+   "vC": true,
+   "vR": true
+  },
+  "selected_correct": true,
+  "selected_correct_unamb": true
+ },
+ "false_accept": false,
+ "cases": [
+  0,
+  150,
+  659,
+  97,
+  745,
+  46,
+  1122,
+  176,
+  35,
+  81
+ ]
+}

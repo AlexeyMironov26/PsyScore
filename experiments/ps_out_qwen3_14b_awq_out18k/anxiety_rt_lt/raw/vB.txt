@@ -1,0 +1,566 @@
+<think>
+Okay, let's tackle this problem. The user wants me to create a Python function called `score(answers)` that processes the answers to the Spilberger-Hanina anxiety test. The function needs to calculate the reactive (RT) and personal (LT) anxiety scores based on the given scoring key and return a dictionary with specific keys.
+
+First, I need to understand the scoring system. The instructions mention that for questions 1-20 (RT), the scoring key varies. Each question has a different mapping of the answer choices (I-IV) to points. Similarly, for questions 21-40 (LT), there's another set of mappings. The key provided in the table shows for each question number which points correspond to each answer choice.
+
+So the first step is to create a mapping for each question number (from 1 to 40) to the corresponding points for each answer (1 to 4). The key in the table is given as rows for each question number, with the columns I, II, III, IV corresponding to points 4, 3, 2, 1 for some questions and 1, 2, 3, 4 for others. For example, question 1 has the mapping I=4, II=3, III=2, IV=1, but question 21 has I=4, II=3, etc. Wait, looking at the key table, the first row (question 1) is RT with the points 4-3-2-1, meaning answer I is 4, II is 3, etc. Then for question 21, the same applies, but for LT. However, looking further, some questions have different mappings. For example, question 3 has the points 1-2-3-4, meaning answer I is 1, II is 2, etc. So each question has its own specific mapping.
+
+So the plan is:
+
+1. Create a dictionary that maps each question number (from 1 to 40) to a list of points for each answer choice (1 to 4). For example, question 1 would map to [4,3,2,1], question 3 maps to [1,2,3,4], etc.
+
+2. For each answer in the answers list (which is 0-indexed, so answers[0] is question 1), get the corresponding points from the mapping.
+
+3. Sum the points for RT (questions 1-20) and LT (questions 21-40) separately.
+
+4. Divide each sum by 20 to get the rt and lt scores.
+
+5. Determine the level (0-4) based on the calculated rt and lt scores.
+
+Now, the challenge is to correctly map each question number to its respective points. Let's look at the key table again.
+
+The key table has columns for each question number from 1 to 40, with their respective scales (RT or LT) and the points for each answer choice. For example:
+
+Row 1: Q1, RT, I=4, II=3, III=2, IV=1
+Row 2: Q2, RT, same as Q1
+Row 3: Q3, RT, I=1, II=2, III=3, IV=4
+And so on.
+
+So for each question from 1 to 40, we need to know the points for each answer choice. Let's create a list of tuples where each tuple is (question_number, scale, points_for_I, points_for_II, points_for_III, points_for_IV). Wait, but the key table's rows are structured as:
+
+Each row is for a question number, and the columns are I, II, III, IV with their respective points. So for example, the first row is:
+
+| № | Шкала | I | II | III | IV |
+|---|---|---|---|---|---|
+| 1 | РТ | 4 | 3 | 2 | 1 |
+
+Which means for question 1 (RT scale), answer I is 4, II is 3, III is 2, IV is 1.
+
+Similarly, the next row is:
+
+| 2 | РТ | 4 | 3 | 2 | 1 |
+
+So question 2 has the same mapping as question 1.
+
+Then row 3 is:
+
+| 3 | РТ | 1 | 2 | 3 | 4 |
+
+Which means for question 3, answer I is 1, II is 2, III is 3, IV is 4.
+
+So the mapping for each question is as per the key table. Therefore, I need to create a list of these mappings for all 40 questions.
+
+Let me list out the key table entries as per the user's input:
+
+The key table rows are:
+
+1. Q1: RT, I=4, II=3, III=2, IV=1
+2. Q2: RT, same as Q1
+3. Q3: RT, I=1, II=2, III=3, IV=4
+4. Q4: RT, same as Q3
+5. Q5: RT, same as Q1
+6. Q6: RT, same as Q3
+7. Q7: RT, same as Q3
+8. Q8: RT, same as Q1
+9. Q9: RT, same as Q3
+10. Q10: RT, same as Q1
+11. Q11: RT, same as Q1
+12. Q12: RT, same as Q3
+13. Q13: RT, same as Q3
+14. Q14: RT, same as Q3
+15. Q15: RT, same as Q1
+16. Q16: RT, same as Q1
+17. Q17: RT, same as Q3
+18. Q18: RT, same as Q3
+19. Q19: RT, same as Q1
+20. Q20: RT, same as Q1
+21. Q21: LT, I=4, II=3, III=2, IV=1
+22. Q22: LT, I=1, II=2, III=3, IV=4
+23. Q23: LT, same as Q22
+24. Q24: LT, same as Q22
+25. Q25: LT, same as Q22
+26. Q26: LT, same as Q1 (I=4, etc.)
+27. Q27: LT, same as Q26
+28. Q28: LT, same as Q22
+29. Q29: LT, same as Q22
+30. Q30: LT, same as Q1
+31. Q31: LT, same as Q22
+32. Q32: LT, same as Q22
+33. Q33: LT, same as Q22
+34. Q34: LT, same as Q22
+35. Q35: LT, same as Q22
+36. Q36: LT, same as Q1
+37. Q37: LT, same as Q22
+38. Q38: LT, same as Q22
+39. Q39: LT, same as Q1
+40. Q40: LT, same as Q22
+
+Wait, this is a bit tedious, but the user provided the key table in the problem statement. Let me recheck the key table entries provided in the user's message.
+
+Looking back:
+
+The key table is given as:
+
+| № | Шкала | I | II | III | IV |
+|---|---|---|---|---|---|
+| 1 | РТ | 4 | 3 | 2 | 1 |
+| 2 | РТ | 4 | 3 | 2 | 1 |
+| 3 | РТ | 1 | 2 | 3 | 4 |
+| 4 | РТ | 1 | 2 | 3 | 4 |
+| 5 | РТ | 4 | 3 | 2 | 1 |
+| 6 | РТ | 1 | 2 | 3 | 4 |
+| 7 | РТ | 1 | 2 | 3 | 4 |
+| 8 | РТ | 4 | 3 | 2 | 1 |
+| 9 | РТ | 1 | 2 | 3 | 4 |
+| 10 | РТ | 4 | 3 | 2 | 1 |
+| 11 | РТ | 4 | 3 | 2 | 1 |
+| 12 | РТ | 1 | 2 | 3 | 4 |
+| 13 | РТ | 1 | 2 | 3 | 4 |
+| 14 | РТ | 1 | 2 | 3 | 4 |
+| 15 | РТ | 4 | 3 | 2 | 1 |
+| 16 | РТ | 4 | 3 | 2 | 1 |
+| 17 | РТ | 1 | 2 | 3 | 4 |
+| 18 | РТ | 1 | 2 | 3 | 4 |
+| 19 | РТ | 4 | 3 | 2 | 1 |
+| 20 | РТ | 4 | 3 | 2 | 1 |
+| 21 | ЛТ | 4 | 3 | 2 | 1 |
+| 22 | ЛТ | 1 | 2 | 3 | 4 |
+| 23 | ЛТ | 1 | 2 | 3 | 4 |
+| 24 | ЛТ | 1 | 2 | 3 | 4 |
+| 25 | ЛТ | 1 | 2 | 3 | 4 |
+| 26 | ЛТ | 4 | 3 | 2 | 1 |
+| 27 | ЛТ | 4 | 3 | 2 | 1 |
+| 28 | ЛТ | 1 | 2 | 3 | 4 |
+| 29 | ЛТ | 1 | 2 | 3 | 4 |
+| 30 | ЛТ | 4 | 3 | 2 | 1 |
+| 31 | ЛТ | 1 | 2 | 3 | 4 |
+| 32 | ЛТ | 1 | 2 | 3 | 4 |
+| 33 | ЛТ | 1 | 2 | 3 | 4 |
+| 34 | ЛТ | 1 | 2 | 3 | 4 |
+| 35 | ЛТ | 1 | 2 | 3 | 4 |
+| 36 | ЛТ | 4 | 3 | 2 | 1 |
+| 37 | ЛТ | 1 | 2 | 3 | 4 |
+| 38 | ЛТ | 1 | 2 | 3 | 4 |
+| 39 | ЛТ | 4 | 3 | 2 | 1 |
+| 40 | ЛТ | 1 | 2 | 3 | 4 |
+
+So for each question number from 1 to 40, the mapping is as per the table. For example:
+
+Question 1: RT scale, points for I=4, II=3, III=2, IV=1
+Question 2: same as Q1
+Question 3: RT scale, I=1, II=2, III=3, IV=4
+Question 4: same as Q3
+Question 5: same as Q1
+And so on.
+
+So the first step is to create a list of tuples where each tuple represents the points for each answer choice for each question. For example, for question 1, the points are [4,3,2,1], and for question 3, [1,2,3,4].
+
+So the code can have a list called 'key' where key[i] is the points for question i+1. Wait, indexes are 0-based in Python. So for question 1 (index 0 in the list), the points are [4,3,2,1], and for question 3 (index 2), [1,2,3,4].
+
+But to create this list, I need to go through each row in the key table and map the points accordingly.
+
+Let me create the list step by step:
+
+For each question from 1 to 40:
+
+- The first 20 questions (1-20) are RT scale.
+- The next 20 (21-40) are LT scale.
+
+For each question, the points for answer choices (I-IV) are as per the key table.
+
+So for the RT questions (1-20), the key entries are:
+
+1: [4,3,2,1]
+2: [4,3,2,1]
+3: [1,2,3,4]
+4: [1,2,3,4]
+5: [4,3,2,1]
+6: [1,2,3,4]
+7: [1,2,3,4]
+8: [4,3,2,1]
+9: [1,2,3,4]
+10: [4,3,2,1]
+11: [4,3,2,1]
+12: [1,2,3,4]
+13: [1,2,3,4]
+14: [1,2,3,4]
+15: [4,3,2,1]
+16: [4,3,2,1]
+17: [1,2,3,4]
+18: [1,2,3,4]
+19: [4,3,2,1]
+20: [4,3,2,1]
+
+For the LT questions (21-40):
+
+21: [4,3,2,1]
+22: [1,2,3,4]
+23: [1,2,3,4]
+24: [1,2,3,4]
+25: [1,2,3,4]
+26: [4,3,2,1]
+27: [4,3,2,1]
+28: [1,2,3,4]
+29: [1,2,3,4]
+30: [4,3,2,1]
+31: [1,2,3,4]
+32: [1,2,3,4]
+33: [1,2,3,4]
+34: [1,2,3,4]
+35: [1,2,3,4]
+36: [4,3,2,1]
+37: [1,2,3,4]
+38: [1,2,3,4]
+39: [4,3,2,1]
+40: [1,2,3,4]
+
+So the code can create a list called 'key' where each index corresponds to the question number minus 1 (since Python is 0-based), and the value is a list of four integers representing the points for each answer choice (I, II, III, IV).
+
+Once this key is built, the function can process the answers list:
+
+For each answer in answers (which is a list of 40 integers, each from 1 to 4), the function will look up the corresponding points from the key. For example, for answer[i] (which is the answer choice for question i+1), the points are key[i][answer[i]-1], since the answer is 1-based (I=1, II=2, etc.), and the key list for that question is [points for I, points for II, ...].
+
+Wait, the answer is given as 1 to 4 (I to IV). So for each answer choice, the index in the key's list is answer - 1. For example, if the answer is 1 (I), then the points are key[i][0], where i is the question index (0-based).
+
+So the steps for the code:
+
+1. Create the key list as described.
+
+2. Initialize rt_sum and lt_sum to 0.
+
+3. Iterate over each question from 0 to 39 (since answers is a list of 40 elements):
+
+   a. For each question index i, get the answer from answers[i].
+
+   b. Get the points from key[i][answer-1].
+
+   c. If the question is in RT (i < 20), add to rt_sum.
+
+   d. Else (LT), add to lt_sum.
+
+4. Calculate rt = rt_sum / 20, lt = lt_sum / 20.
+
+5. Determine the levels for rt and lt based on the thresholds.
+
+Now, the thresholds are:
+
+For rt_level and lt_level:
+
+- 0: 0.0–1.4
+- 1: 1.5–1.9
+- 2: 2.0–2.9
+- 3: 3.0–3.4
+- 4: 3.5–4.0
+
+So for each of rt and lt, the code needs to check which range the calculated value falls into.
+
+For example, if rt is 3.5, then rt_level is 4.
+
+Now, the code needs to implement this logic.
+
+Potential edge cases:
+
+- What if the sum is exactly on the boundary, like 1.4, 1.5, etc.? The description says "0–1.4", "1.5–1.9", etc. So for example, 1.4 is in 0, 1.5 is in 1, etc.
+
+So the code can use a series of if-elif conditions.
+
+Now, putting it all together.
+
+First, creating the key list. Let's create it step by step.
+
+The key list will be a list of 40 elements, each being a list of 4 integers.
+
+Let's code this:
+
+key = [
+    # Q1 to Q20 (RT)
+    [4,3,2,1],  # Q1
+    [4,3,2,1],  # Q2
+    [1,2,3,4],  # Q3
+    [1,2,3,4],  # Q4
+    [4,3,2,1],  # Q5
+    [1,2,3,4],  # Q6
+    [1,2,3,4],  # Q7
+    [4,3,2,1],  # Q8
+    [1,2,3,4],  # Q9
+    [4,3,2,1],  # Q10
+    [4,3,2,1],  # Q11
+    [1,2,3,4],  # Q12
+    [1,2,3,4],  # Q13
+    [1,2,3,4],  # Q14
+    [4,3,2,1],  # Q15
+    [4,3,2,1],  # Q16
+    [1,2,3,4],  # Q17
+    [1,2,3,4],  # Q18
+    [4,3,2,1],  # Q19
+    [4,3,2,1],  # Q20
+    # Q21 to Q40 (LT)
+    [4,3,2,1],  # Q21
+    [1,2,3,4],  # Q22
+    [1,2,3,4],  # Q23
+    [1,2,3,4],  # Q24
+    [1,2,3,4],  # Q25
+    [4,3,2,1],  # Q26
+    [4,3,2,1],  # Q27
+    [1,2,3,4],  # Q28
+    [1,2,3,4],  # Q29
+    [4,3,2,1],  # Q30
+    [1,2,3,4],  # Q31
+    [1,2,3,4],  # Q32
+    [1,2,3,4],  # Q33
+    [1,2,3,4],  # Q34
+    [1,2,3,4],  # Q35
+    [4,3,2,1],  # Q36
+    [1,2,3,4],  # Q37
+    [1,2,3,4],  # Q38
+    [4,3,2,1],  # Q39
+    [1,2,3,4],  # Q40
+]
+
+Wait, let me check the indexes again. For the first 20 entries (indices 0-19), they correspond to Q1-Q20. Then the next 20 entries (indices 20-39) correspond to Q21-Q40.
+
+Yes, that's correct.
+
+Once the key is built, the code can loop through each of the 40 answers.
+
+Now, the code:
+
+def score(answers):
+    # Define the key mapping
+    key = [
+        # Q1-Q20 (RT)
+        [4,3,2,1], [4,3,2,1], [1,2,3,4], [1,2,3,4],
+        [4,3,2,1], [1,2,3,4], [1,2,3,4], [4,3,2,1],
+        [1,2,3,4], [4,3,2,1], [4,3,2,1], [1,2,3,4],
+        [1,2,3,4], [1,2,3,4], [4,3,2,1], [4,3,2,1],
+        [1,2,3,4], [1,2,3,4], [4,3,2,1], [4,3,2,1],
+        # Q21-Q40 (LT)
+        [4,3,2,1], [1,2,3,4], [1,2,3,4], [1,2,3,4],
+        [1,2,3,4], [4,3,2,1], [4,3,2,1], [1,2,3,4],
+        [1,2,3,4], [4,3,2,1], [1,2,3,4], [1,2,3,4],
+        [1,2,3,4], [1,2,3,4], [1,2,3,4], [4,3,2,1],
+        [1,2,3,4], [1,2,3,4], [4,3,2,1], [1,2,3,4],
+    ]
+    # Initialize sums
+    rt_sum = 0
+    lt_sum = 0
+    # Process each answer
+    for i in range(40):
+        answer = answers[i]
+        points = key[i][answer - 1]  # answer is 1-based, so subtract 1
+        if i < 20:
+            rt_sum += points
+        else:
+            lt_sum += points
+    # Calculate rt and lt scores
+    rt = rt_sum / 20
+    lt = lt_sum / 20
+    # Determine levels
+    def get_level(score):
+        if score <= 1.4:
+            return 0
+        elif 1.5 <= score <= 1.9:
+            return 1
+        elif 2.0 <= score <= 2.9:
+            return 2
+        elif 3.0 <= score <= 3.4:
+            return 3
+        elif score >= 3.5:
+            return 4
+        else:
+            # This should not happen, but just in case
+            return 0
+    rt_level = get_level(rt)
+    lt_level = get_level(lt)
+    # Return the result as a dictionary
+    return {
+        'rt_sum': rt_sum,
+        'lt_sum': lt_sum,
+        'rt': rt,
+        'lt': lt,
+        'rt_level': rt_level,
+        'lt_level': lt_level
+    }
+
+Wait, but the key list in the code above may have an error. Let me count the elements in the key list.
+
+The first 20 entries are for Q1-Q20 (indices 0-19). Then the next 20 entries are for Q21-Q40 (indices 20-39). Let me check the code:
+
+The key list is:
+
+[
+    # Q1-Q20 (RT)
+    [4,3,2,1], [4,3,2,1], [1,2,3,4], [1,2,3,4],
+    [4,3,2,1], [1,2,3,4], [1,2,3,4], [4,3,2,1],
+    [1,2,3,4], [4,3,2,1], [4,3,2,1], [1,2,3,4],
+    [1,2,3,4], [1,2,3,4], [4,3,2,1], [4,3,2,1],
+    [1,2,3,4], [1,2,3,4], [4,3,2,1], [4,3,2,1],
+    # Q21-Q40 (LT)
+    [4,3,2,1], [1,2,3,4], [1,2,3,4], [1,2,3,4],
+    [1,2,3,4], [4,3,2,1], [4,3,2,1], [1,2,3,4],
+    [1,2,3,4], [4,3,2,1], [1,2,3,4], [1,2,3,4],
+    [1,2,3,4], [1,2,3,4], [1,2,3,4], [4,3,2,1],
+    [1,2,3,4], [1,2,3,4], [4,3,2,1], [1,2,3,4],
+]
+
+Let's count the elements in the first part (Q1-Q20):
+
+The first list has 20 elements. Let's see:
+
+The first line after Q1-Q20 is:
+
+[4,3,2,1], [4,3,2,1], [1,2,3,4], [1,2,3,4], → 4 elements
+
+Then next line: [4,3,2,1], [1,2,3,4], [1,2,3,4], [4,3,2,1], → 4 elements (total 8)
+
+Next: [1,2,3,4], [4,3,2,1], [4,3,2,1], [1,2,3,4], → 4 (total 12)
+
+Then [1,2,3,4], [1,2,3,4], [4,3,2,1], [4,3,2,1], → 4 (total 16)
+
+Then [1,2,3,4], [1,2,3,4], [4,3,2,1], [4,3,2,1], → 4 (total 20). So the first part has 20 elements.
+
+Then the second part (Q21-Q40) is 20 elements. Let's count:
+
+The second part starts with [4,3,2,1], [1,2,3,4], [1,2,3,4], [1,2,3,4], → 4 elements.
+
+Next line: [1,2,3,4], [4,3,2,1], [4,3,2,1], [1,2,3,4], → 4 (total 8)
+
+Next: [1,2,3,4], [4,3,2,1], [1,2,3,4], [1,2,3,4], → 4 (total 12)
+
+Then [1,2,3,4], [1,2,3,4], [1,2,3,4], [4,3,2,1], → 4 (total 16)
+
+Next: [1,2,3,4], [1,2,3,4], [4,3,2,1], [1,2,3,4], → 4 (total 20). So the second part has 20 elements. So the key list is correctly constructed with 40 elements.
+
+Now, the function uses this key list to compute the scores.
+
+Testing the code with sample inputs would be good, but since the user didn't provide any, we proceed.
+
+Potential issues: the key list must be exactly as per the user's table. Let me recheck the key table for Q21-Q40.
+
+The key table for Q21 is [4,3,2,1], Q22 is [1,2,3,4], Q23 same as Q22, Q24 same, Q25 same. Then Q26 [4,3,2,1], Q27 same, Q28 [1,2,3,4], Q29 same, Q30 [4,3,2,1], Q31 [1,2,3,4], Q32 same, Q33 same, Q34 same, Q35 same, Q36 [4,3,2,1], Q37 same as Q22, Q38 same, Q39 [4,3,2,1], Q40 same as Q22.
+
+In the code's key list for Q21-Q40:
+
+Q21: [4,3,2,1]
+Q22: [1,2,3,4]
+Q23: [1,2,3,4]
+Q24: [1,2,3,4]
+Q25: [1,2,3,4]
+Q26: [4,3,2,1]
+Q27: [4,3,2,1]
+Q28: [1,2,3,4]
+Q29: [1,2,3,4]
+Q30: [4,3,2,1]
+Q31: [1,2,3,4]
+Q32: [1,2,3,4]
+Q33: [1,2,3,4]
+Q34: [1,2,3,4]
+Q35: [1,2,3,4]
+Q36: [4,3,2,1]
+Q37: [1,2,3,4]
+Q38: [1,2,3,4]
+Q39: [4,3,2,1]
+Q40: [1,2,3,4]
+
+Which matches the key table. So the code is correct.
+
+Now, the get_level function. The code uses:
+
+def get_level(score):
+    if score <= 1.4:
+        return 0
+    elif 1.5 <= score <= 1.9:
+        return 1
+    elif 2.0 <= score <= 2.9:
+        return 2
+    elif 3.0 <= score <= 3.4:
+        return 3
+    elif score >= 3.5:
+        return 4
+    else:
+        return 0
+
+But what about if the score is, say, 1.45? It would fall into 1.5-1.9, which is 1. So the code is correct.
+
+Now, the function returns the dictionary as required.
+
+Thus, the final code should be as written.
+</think>
+
+### Алгоритм подсчёта:
+1. **Реактивная тревожность (РТ)**:
+   - **Пункты**: 1–20.
+   - **Ключ**: Для каждого пункта используется отдельная таблица (см. "Ключ (баллы за выбранную альтернативу)").
+   - **Формула**: Сумма баллов по пунктам 1–20 (с учётом ключа) делится на 20.
+   - **Интерпретация**:
+     - 0–1.4: очень низкая
+     - 1.5–1.9: низкая
+     - 2.0–2.9: средняя
+     - 3.0–3.4: высокая
+     - 3.5–4.0: очень высокая
+
+2. **Личностная тревожность (ЛТ)**:
+   - **Пункты**: 21–40.
+   - **Ключ**: Для каждого пункта используется отдельная таблица (см. "Ключ (баллы за выбранную альтернативу)").
+   - **Формула**: Сумма баллов по пунктам 21–40 (с учётом ключа) делится на 20.
+   - **Интерпретация**: как и для РТ.
+
+---
+
+```python
+def score(answers):
+    # Ключ для оценки баллов (см. таблицу)
+    key = [
+        # Пункты 1–20 (РТ)
+        [4, 3, 2, 1], [4, 3, 2, 1], [1, 2, 3, 4], [1, 2, 3, 4],
+        [4, 3, 2, 1], [1, 2, 3, 4], [1, 2, 3, 4], [4, 3, 2, 1],
+        [1, 2, 3, 4], [4, 3, 2, 1], [4, 3, 2, 1], [1, 2, 3, 4],
+        [1, 2, 3, 4], [1, 2, 3, 4], [4, 3, 2, 1], [4, 3, 2, 1],
+        [1, 2, 3, 4], [1, 2, 3, 4], [4, 3, 2, 1], [4, 3, 2, 1],
+        # Пункты 21–40 (ЛТ)
+        [4, 3, 2, 1], [1, 2, 3, 4], [1, 2, 3, 4], [1, 2, 3, 4],
+        [1, 2, 3, 4], [4, 3, 2, 1], [4, 3, 2, 1], [1, 2, 3, 4],
+        [1, 2, 3, 4], [4, 3, 2, 1], [1, 2, 3, 4], [1, 2, 3, 4],
+        [1, 2, 3, 4], [1, 2, 3, 4], [1, 2, 3, 4], [4, 3, 2, 1],
+        [1, 2, 3, 4], [1, 2, 3, 4], [4, 3, 2, 1], [1, 2, 3, 4],
+    ]
+    
+    rt_sum = 0
+    lt_sum = 0
+
+    for i in range(40):
+        ans = answers[i]
+        if ans < 1 or ans > 4:
+            continue  # Игнорируем некорректные ответы
+        points = key[i][ans - 1]
+        if i < 20:
+            rt_sum += points
+        else:
+            lt_sum += points
+
+    rt = rt_sum / 20
+    lt = lt_sum / 20
+
+    def get_level(score):
+        if score <= 1.4:
+            return 0
+        elif 1.5 <= score <= 1.9:
+            return 1
+        elif 2.0 <= score <= 2.9:
+            return 2
+        elif 3.0 <= score <= 3.4:
+            return 3
+        elif score >= 3.5:
+            return 4
+        else:
+            return 0  # Защитный случай
+
+    return {
+        'rt_sum': rt_sum,
+        'lt_sum': lt_sum,
+        'rt': rt,
+        'lt': lt,
+        'rt_level': get_level(rt),
+        'lt_level': get_level(lt),
+    }
+```

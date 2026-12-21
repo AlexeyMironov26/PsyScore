@@ -1,0 +1,604 @@
+Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Engineer translating psychological test methodologies into precise Python code.
+    *   **Task:** Formalize the "Social-Psychological Adaptation Diagnosis Methodology (K. Rogers, R. Diamond)" into a Python function `score(answers)`.
+    *   **Input:** `answers` - list of 101 integers (0-6), corresponding to items 1-101.
+    *   **Output:** A dictionary with specific keys (sums of specific items, levels based on adult norms, indices based on formulas).
+    *   **Constraints:**
+        *   Standard library only.
+        *   No I/O, network, files.
+        *   Pure and deterministic function.
+        *   Handle ambiguities with comments `# AMBIGUITY: ...`.
+        *   Provide 5-8 manual test cases first in a ```text block.
+        *   Provide the final code in a single ```python block containing `score`.
+    *   **Accuracy:** Precision is more important than brevity.
+
+2.  **Analyze the Methodology Data:**
+    *   **Items:** 101 items.
+    *   **Groups (Scales):**
+        1.  Adaptability (а): 4, 5, 9, 12, 15, 19, 22, 23, 26, 27, 29, 33, 35, 37, 41, 44, 47, 51, 53, 55, 61, 63, 67, 72, 74, 75, 78, 80, 88, 91, 94, 96, 97, 98 (34 items)
+        2.  Disadaptability (б): 2, 6, 7, 13, 16, 18, 25, 28, 32, 36, 38, 40, 42, 43, 49, 50, 54, 56, 59, 60, 62, 64, 69, 71, 73, 76, 77, 83, 84, 86, 90, 95, 99, 100 (34 items)
+        3.  Lying (Лживость): 8, 34, 45, 48, 81, 82, 89, 92, 101 (9 items)
+        4.  Self-Acceptance (а): 33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96 (11 items)
+        5.  Self-Rejection (б): 7, 59, 62, 65, 90, 95, 99 (7 items)
+        6.  Acceptance of Others (а): 9, 14, 22, 26, 53, 97 (6 items)
+        7.  Rejection of Others (б): 2, 10, 21, 28, 40, 60, 76 (7 items)
+        8.  Emotional Comfort (а): 23, 29, 30, 41, 44, 47, 78 (7 items)
+        9.  Emotional Discomfort (б): 6, 42, 43, 49, 50, 83, 85 (7 items)
+        10. Internal Control (а): 4, 5, 11, 12, 19, 27, 37, 51, 63, 68, 79, 91, 98 (13 items)
+        11. External Control (б): 25, 36, 52, 57, 70, 71, 73, 77 (8 items)
+        12. Dominance (а): 58, 61, 66 (3 items)
+        13. Submissiveness (б): 16, 32, 38, 69, 84, 87 (6 items)
+        14. Escapism: 17, 18, 54, 64, 86 (5 items)
+
+    *   **Adult Norms (Ranges):**
+        1.  Adaptability (а): 68-136
+        2.  Disadaptability (б): 68-136
+        3.  Lying: 18-36
+        4.  Self-Acceptance (а): 22-42
+        5.  Self-Rejection (б): 14-28
+        6.  Acceptance of Others (а): 12-24
+        7.  Rejection of Others (б): 14-28
+        8.  Emotional Comfort (а): 14-28
+        9.  Emotional Discomfort (б): 14-28
+        10. Internal Control (а): 26-52
+        11. External Control (б): 18-36
+        12. Dominance (а): 6-12
+        13. Submissiveness (б): 12-24
+        14. Escapism: 10-20
+
+    *   **Indices Formulas:**
+        *   `idx_A` (Adaptation): `a / (a + b) * 100` (Adaptability / (Adaptability + Disadaptability))
+        *   `idx_S` (Self-Acceptance): `a / (a + b) * 100` (Self-Acceptance / (Self-Acceptance + Self-Rejection))
+        *   `idx_L` (Acceptance of Others): `1.2 * a / (1.2 * a + b) * 100` (1.2*Acceptance_Others / (1.2*Acceptance_Others + Rejection_Others))
+        *   `idx_E` (Emotional Comfort): `a / (a + b) * 100` (Comfort / (Comfort + Discomfort))
+        *   `idx_I` (Internality): `a / (a + 1.4 * b) * 100` (Internal / (Internal + 1.4*External))
+        *   `idx_D` (Dominance): `2 * a / (2 * a + b) * 100` (2*Dominance / (2*Dominance + Submissiveness))
+
+    *   **Level Logic:**
+        *   Input: `sum_val`, `min_norm`, `max_norm`.
+        *   Output: -1 (below), 0 (normal), 1 (above).
+        *   Condition: `sum_val < min_norm` -> -1, `min_norm <= sum_val <= max_norm` -> 0, `sum_val > max_norm` -> 1.
+        *   Note: The prompt says "Results 'before' the zone of uncertainty are interpreted as extremely low, and 'after' the highest indicator in the zone of uncertainty as high". This maps directly to `< min` and `> max`.
+
+3.  **Drafting Test Cases:**
+    *   Need to cover edge cases: all zeros, all maxes, specific item selections, boundary values for norms.
+    *   Case 1: All zeros. All sums should be 0. Indices should be 0 (denominator 0 handling). Levels should be -1 (below norm).
+    *   Case 2: All 6s. All sums maxed. Indices calculated. Levels should be 1 (above norm).
+    *   Case 3: Specific item selection for a specific scale (e.g., only item 4 for Adaptability).
+    *   Case 4: Boundary values for norms (e.g., sum = 68 for Adaptability).
+    *   Case 5: Denominator zero case for indices (e.g., `a=0, b=0`).
+    *   Case 6: Mixed values to test formula logic (e.g., `idx_L` factor 1.2).
+    *   Case 7: Escapism calculation (5 items).
+    *   Case 8: Dominance/Submissiveness ratio.
+
+    *   *Self-Correction on Test Case 1:* If all zeros, `adapt_a` = 0. `adapt_b` = 0. `idx_A` = 0 / 0 -> 0. Level `lvl_adapt_a`: 0 < 68 -> -1.
+    *   *Self-Correction on Test Case 2:* If all 6s. `adapt_a` = 34 * 6 = 204. Norm 68-136. 204 > 136 -> 1.
+    *   *Self-Correction on Test Case 3:* Select item 4 (value 6). `adapt_a` = 6. `lvl_adapt_a` = -1.
+    *   *Self-Correction on Test Case 4:* Select items to hit norm boundary. E.g., `self_a` norm 22-42. If sum = 22 -> 0. If sum = 21 -> -1.
+    *   *Self-Correction on Test Case 5:* `idx_L` formula involves 1.2. Need to ensure float division.
+    *   *Self-Correction on Test Case 6:* `idx_I` formula involves 1.4.
+    *   *Self-Correction on Test Case 7:* `idx_D` formula involves 2.
+    *   *Self-Correction on Test Case 8:* `escapism` items are 17, 18, 54, 64, 86.
+
+    Let's construct specific inputs for the text block.
+    1.  All 0s.
+    2.  All 6s.
+    3.  Only item 4 is 6, rest 0. (Tests `adapt_a` sum).
+    4.  Only item 7 is 6, rest 0. (Tests `self_b` sum).
+    5.  Only items for `self_a` (33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96) are 6, rest 0. (Tests `self_a` sum = 66, norm 22-42 -> 1).
+    6.  Items for `lie` (8, 34, 45, 48, 81, 82, 89, 92, 101) are 6, rest 0. (Tests `lie` sum = 54, norm 18-36 -> 1).
+    7.  Items for `dominance_a` (58, 61, 66) are 6, rest 0. (Tests `dominance_a` sum = 18, norm 6-12 -> 1).
+    8.  Items for `emotion_a` (23, 29, 30, 41, 44, 47, 78) are 6, rest 0. (Tests `emotion_a` sum = 42, norm 14-28 -> 1).
+
+    Wait, I need to make sure the indices calculation works correctly for these specific cases.
+    For Case 3 (Only item 4 is 6):
+    `adapt_a` = 6. `adapt_b` = 0. `idx_A` = 6 / (6+0) * 100 = 100.
+    `self_a` = 0. `self_b` = 0. `idx_S` = 0.
+    `others_a` = 0. `others_b` = 0. `idx_L` = 0.
+    `emotion_a` = 0. `emotion_b` = 0. `idx_E` = 0.
+    `internal_a` = 6 (item 4 is in internal_a). `internal_b` = 0. `idx_I` = 6 / (6 + 0) * 100 = 100.
+    `dominance_a` = 0. `dominance_b` = 0. `idx_D` = 0.
+    `escapism` = 0.
+
+    For Case 5 (Only `self_a` items are 6):
+    `self_a` = 66. `self_b` = 0. `idx_S` = 66 / 66 * 100 = 100.
+    `adapt_a` = 66 (items 33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96 are subset of adapt_a). Wait, check overlap.
+    `self_a` items: 33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96.
+    `adapt_a` items: 4, 5, 9, 12, 15, 19, 22, 23, 26, 27, 29, 33, 35, 37, 41, 44, 47, 51, 53, 55, 61, 63, 67, 72, 74, 75, 78, 80, 88, 91, 94, 96, 97, 98.
+    Overlap: 33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96. All 11 items.
+    So if only these are 6, `adapt_a` = 66, `adapt_b` = 0. `idx_A` = 100.
+    `self_a` = 66. `self_b` = 0. `idx_S` = 100.
+    `others_a` = 66 (items 9, 22, 26, 53, 97 overlap? No. 9, 22, 26, 53, 97 vs 33, 35...).
+    Wait, `others_a` items: 9, 14, 22, 26, 53, 97.
+    Overlap with `self_a`: None.
+    So `others_a` = 0. `others_b` = 0. `idx_L` = 0.
+    `emotion_a` items: 23, 29, 30, 41, 44, 47, 78. Overlap with `self_a`: None.
+    `emotion_a` = 0. `emotion_b` = 0. `idx_E` = 0.
+    `internal_a` items: 4, 5, 11, 12, 19, 27, 37, 51, 63, 68, 79, 91, 98. Overlap with `self_a`: None.
+    `internal_a` = 0. `internal_b` = 0. `idx_I` = 0.
+    `dominance_a` items: 58, 61, 66. Overlap with `self_a`: None.
+    `dominance_a` = 0. `dominance_b` = 0. `idx_D` = 0.
+    `escapism` items: 17, 18, 54, 64, 86. Overlap with `self_a`: None.
+    `escapism` = 0.
+
+    This looks consistent. I will create test cases based on these logic checks.
+
+4.  **Ambiguity Check:**
+    *   "Зона неопределённости (нормы) для подростков приведена в отдельном столбце, для взрослых — в соседнем." -> Prompt explicitly asks for Adult norms in the return dict keys (`lvl_...`).
+    *   "Результаты «до» зоны неопределённости интерпретируются как чрезвычайно низкие, а «после» самого высокого показателя в зоне неопределённости — как высокие." -> This confirms `< min` and `> max`.
+    *   "Если в тексте методики есть противоречие..." -> I need to check if any item number is repeated in different scales.
+        *   Item 4: Adaptability (а), Internal Control (а).
+        *   Item 5: Adaptability (а), Internal Control (а).
+        *   Item 9: Adaptability (а), Acceptance of Others (а).
+        *   Item 12: Adaptability (а), Internal Control (а).
+        *   Item 19: Adaptability (а), Internal Control (а).
+        *   Item 22: Adaptability (а), Acceptance of Others (а).
+        *   Item 23: Adaptability (а), Emotional Comfort (а).
+        *   Item 26: Adaptability (а), Acceptance of Others (а).
+        *   Item 27: Adaptability (а), Internal Control (а).
+        *   Item 33: Adaptability (а), Self-Acceptance (а).
+        *   Item 35: Adaptability (а), Self-Acceptance (а).
+        *   Item 37: Adaptability (а), Internal Control (а).
+        *   Item 41: Adaptability (а), Emotional Comfort (а).
+        *   Item 44: Adaptability (а), Emotional Comfort (а).
+        *   Item 47: Adaptability (а), Emotional Comfort (а).
+        *   Item 51: Adaptability (а), Internal Control (а).
+        *   Item 53: Adaptability (а), Acceptance of Others (а).
+        *   Item 55: Adaptability (а), Self-Acceptance (а).
+        *   Item 61: Adaptability (а), Dominance (а).
+        *   Item 63: Adaptability (а), Internal Control (а).
+        *   Item 67: Adaptability (а), Self-Acceptance (а).
+        *   Item 72: Adaptability (а), Self-Acceptance (а).
+        *   Item 74: Adaptability (а), Self-Acceptance (а).
+        *   Item 75: Adaptability (а), Self-Acceptance (а).
+        *   Item 78: Adaptability (а), Emotional Comfort (а).
+        *   Item 80: Adaptability (а), Self-Acceptance (а).
+        *   Item 88: Adaptability (а), Self-Acceptance (а).
+        *   Item 91: Adaptability (а), Internal Control (а).
+        *   Item 94: Adaptability (а), Self-Acceptance (а).
+        *   Item 96: Adaptability (а), Self-Acceptance (а).
+        *   Item 97: Adaptability (а), Acceptance of Others (а).
+        *   Item 98: Adaptability (а), Internal Control (а).
+    *   This is expected in psychological tests (items contribute to multiple scales). No contradiction, just overlap.
+    *   "0 — «совершенно не относится», 6 — «точно про меня»".
+    *   Indices formulas: `a / (a + b) * 100`. If `a+b=0`, return 0.
+    *   `idx_L`: `1.2·a / (1.2·a + b)`. If `a=0, b=0`, return 0.
+    *   `idx_I`: `a / (a + 1.4·b)`. If `a=0, b=0`, return 0.
+    *   `idx_D`: `2·a / (2·a + b)`. If `a=0, b=0`, return 0.
+    *   Norms are integers. Sums are integers. Comparison is straightforward.
+
+5.  **Coding Structure:**
+    *   Define item groups as sets or lists of 1-based indices (since input is 0-based list, `answers[i-1]` corresponds to item `i`).
+    *   Define norms dictionary.
+    *   Implement level checker function.
+    *   Implement index calculator function.
+    *   Implement main `score` function.
+    *   Validate input length (101).
+    *   Validate input values (0-6) - strictness requested ("Точность важнее краткости"), but prompt says "Контракт: `answers` — список длины 101; `answers[i-1]` — ответ... число 0–6". I will assume valid input per contract but can add a check or just rely on contract. Given "Точность важнее краткости", I should ensure the logic is robust. I will not add explicit validation checks for values unless they crash, but standard Python will handle out of bounds if I don't check. However, to be safe and precise, I will trust the contract but ensure the logic handles the math correctly.
+    *   Wait, `answers` is a list of 101 items. `answers[i-1]` is item `i`. So `answers[0]` is item 1.
+    *   I need to map item numbers (1-101) to indices in the list (0-100).
+    *   Define scales as lists of item numbers.
+
+6.  **Refining Test Cases:**
+    I will write 8 test cases in the text block.
+    1.  All zeros (0).
+    2.  All 6s (Max).
+    3.  Specific item 4 = 6 (Adaptability/Internal Control).
+    4.  Specific item 7 = 6 (Self-Rejection).
+    5.  All `self_a` items = 6 (Self-Acceptance High).
+    6.  All `lie` items = 6 (Lying High).
+    7.  All `dominance_a` items = 6 (Dominance High).
+    8.  All `emotion_a` items = 6 (Emotional Comfort High).
+
+    Wait, I need to check the `lvl` keys.
+    `lvl_adapt_a`: 68-136.
+    `lvl_adapt_b`: 68-136.
+    `lvl_lie`: 18-36.
+    `lvl_self_a`: 22-42.
+    `lvl_self_b`: 14-28.
+    `lvl_others_a`: 12-24.
+    `lvl_others_b`: 14-28.
+    `lvl_emotion_a`: 14-28.
+    `lvl_emotion_b`: 14-28.
+    `lvl_internal_a`: 26-52.
+    `lvl_internal_b`: 18-36.
+    `lvl_dominance_a`: 6-12.
+    `lvl_dominance_b`: 12-24.
+    `lvl_escapism`: 10-20.
+
+    Indices: `idx_A`, `idx_S`, `idx_L`, `idx_E`, `idx_I`, `idx_D`.
+    Sums: `adapt_a`, `adapt_b`, `lie`, `self_a`, `self_b`, `others_a`, `others_b`, `emotion_a`, `emotion_b`, `internal_a`, `internal_b`, `dominance_a`, `dominance_b`, `escapism`.
+
+    Double Check Item Lists:
+    1. Adaptability (а): 4, 5, 9, 12, 15, 19, 22, 23, 26, 27, 29, 33, 35, 37, 41, 44, 47, 51, 53, 55, 61, 63, 67, 72, 74, 75, 78, 80, 88, 91, 94, 96, 97, 98
+    2. Disadaptivity (б): 2, 6, 7, 13, 16, 18, 25, 28, 32, 36, 38, 40, 42, 43, 49, 50, 54, 56, 59, 60, 62, 64, 69, 71, 73, 76, 77, 83, 84, 86, 90, 95, 99, 100
+    3. Lie: 8, 34, 45, 48, 81, 82, 89, 92, 101
+    4. Self-Acceptance (а): 33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96
+    5. Self-Rejection (б): 7, 59, 62, 65, 90, 95, 99
+    6. Acceptance Others (а): 9, 14, 22, 26, 53, 97
+    7. Rejection Others (б): 2, 10, 21, 28, 40, 60, 76
+    8. Emotion Comfort (а): 23, 29, 30, 41, 44, 47, 78
+    9. Emotion Discomfort (б): 6, 42, 43, 49, 50, 83, 85
+    10. Internal Control (а): 4, 5, 11, 12, 19, 27, 37, 51, 63, 68, 79, 91, 98
+    11. External Control (б): 25, 36, 52, 57, 70, 71, 73, 77
+    12. Dominance (а): 58, 61, 66
+    13. Submissiveness (б): 16, 32, 38, 69, 84, 87
+    14. Escapism: 17, 18, 54, 64, 86
+
+    Wait, I need to check Item 18. It is in Disadaptivity (б) and Escapism.
+    Item 18: "Всегда готов к защите и даже нападению: «застревает» на переживаниях обид, мысленно перебирая способы мщения."
+    In Disadaptivity list: 18.
+    In Escapism list: 18.
+    So overlap exists.
+    Item 17: "Любит мечтать...". In Escapism list. Not in Disadaptivity.
+    Item 54: "Старается не думать о своих проблемах.". In Escapism.
+    Item 64: "Пасует перед трудностями...". In Escapism.
+    Item 86: "Обстоятельства часто вынуждают защищать себя...". In Escapism.
+    Wait, Item 86 is in Disadaptivity list too?
+    Disadaptivity list: ... 83, 84, 86, 90, 95, 99, 100.
+    Escapism list: 17, 18, 54, 64, 86.
+    Yes, Item 86 is in both.
+    This is fine, sums accumulate.
+
+    One detail: "Зона неопределённости (нормы) для подростков приведена в отдельном столбце, для взрослых — в соседнем."
+    The prompt asks for `lvl_...` based on "Нормы взрослых" (Adult Norms).
+    "Результаты «до» зоны неопределённости интерпретируются как чрезвычайно низкие, а «после» самого высокого показателя в зоне неопределённости — как высокие."
+    So for `lvl_adapt_a`: norm 68-136.
+    If sum < 68 -> -1.
+    If 68 <= sum <= 136 -> 0.
+    If sum > 136 -> 1.
+    This matches my logic.
+
+    One detail: "Контракт: `answers` — список длины 101".
+    I should check length. If not 101, raise ValueError? Or just assume valid. "Точность важнее краткости". I will add a check to ensure robustness, but keep it minimal. Actually, for a pure function contract, assuming valid input per contract is standard, but checking length doesn't hurt. I'll add `if len(answers) != 101: raise ValueError(...)` to be precise about the contract.
+
+    Wait, `answers[i-1]` corresponds to item `i`.
+    So `answers[0]` is item 1.
+    My item lists are 1-based. I will convert to 0-based indices for lookup.
+    `item_indices = [i-1 for i in item_list]`.
+
+    Let's assemble the code.
+
+    Wait, `idx_L` formula: `1.2·a / (1.2·a + b) · 100%`.
+    `idx_I` formula: `a / (a + 1.4·b) · 100%`.
+    `idx_D` formula: `2·a / (2·a + b) · 100%`.
+    These involve floats. Result should be a number (float).
+    The prompt says "значения — числа".
+    I will use floats for indices.
+
+    One more check on `lvl_` logic.
+    "Результаты «до» зоны неопределённости интерпретируются как чрезвычайно низкие, а «после» самого высокого показателя в зоне неопределённости — как высокие."
+    Zone of uncertainty = [min_norm, max_norm].
+    "До" = < min_norm.
+    "После" = > max_norm.
+    So:
+    if val < min: return -1
+    elif val > max: return 1
+    else: return 0
+    This is exactly what I planned.
+
+    Let's write the test cases carefully.
+    Case 1: All 0s.
+    Case 2: All 6s.
+    Case 3: Item 4 is 6.
+    Case 4: Item 7 is 6.
+    Case 5: `self_a` items are 6.
+    Case 6: `lie` items are 6.
+    Case 7: `dominance_a` items are 6.
+    Case 8: `emotion_a` items are 6.
+
+    Wait, I should check if there are any items that are not in any scale.
+    Total items: 101.
+    Sum of unique items covered?
+    I won't check this manually in the code, but the code will just sum what's in the lists. If an item is not in any list, it contributes to nothing.
+    Let's check item 1. Not in any list.
+    Item 1: "Испытывает неловкость, когда вступает с кем-нибудь в разговор."
+    Wait, item 1 is not in the table of scales provided in the prompt.
+    Item 3: "Во всем любит состязание, соревнование, борьбу." Not in the table.
+    Item 10: "Человек сдержанный, замкнутый; держится от всех чуть в стороне." (In Rejection Others (б)).
+    Item 11: "В своих неудачах винит себя." (In Internal Control (а)).
+    Item 14: "На многое смотрит глазами сверстников." (In Acceptance Others (а)).
+    Item 15: "Принимает в целом те правила и требования, которым надлежит следовать." (In Adaptability (а)).
+    Item 20: "Часто портится настроение: накатывает уныние, хандра." Not in the table.
+    Item 21: "Все, что касается других, не волнует: сосредоточен на себе; занят собой." (In Rejection Others (б)).
+    Item 24: "Среди большого стечения народа бывает немножко одиноко." Not in the table.
+    Item 31: "К людям критичен и судит их, если считает, что они этого заслуживают." Not in the table.
+    Item 39: "Испытывает чувство вины, даже, когда винить себя как будто не в чем." Not in the table.
+    Item 46: "Часто чувствует себя обиженным." Not in the table.
+    Item 52: "Происходящее с ним толкует на свой лад, способен напридумывать лишнего. Словом – не от мира сего." (In External Control (б)).
+    Item 56: "Человек стеснительный, легко тушуется." Not in the table.
+    Item 65: "Себя просто недостаточно ценит." (In Self-Rejection (б)).
+    Item 70: "Подолгу не может принять решение, а потом сомневается в его правильности." (In External Control (б)).
+    Item 79: "Умеет упорно работать." (In Internal Control (а)).
+    Item 82: "Всегда говорит только правду." (In Lie).
+    Item 85: "Чувствует неуверенность в себе." (In Emotional Discomfort (б)).
+    Item 87: "Человек уступчивый, податливый, мягкий в отношениях с другими." (In Submissiveness (б)).
+    Item 88: "Человек толковый, любит размышлять." (In Adaptability (а) AND Self-Acceptance (а)).
+    Item 93: "Испытывает ощущение скованности." Not in the table.
+    Item 99: "Себя не ценит: никто его всерьез не воспринимает; в лучшем случае к нему снисходительны, просто терпят." (In Disadaptivity (б) AND Self-Rejection (б)).
+    Item 100: "Беспокоится, что лица противоположного пола слишком занимают его мысли." (In Disadaptivity (б)).
+
+    Okay, many items are unused in the provided scale table. This is normal for this test (some items are distractors or belong to other scales not listed here). I will strictly follow the provided table.
+
+    Wait, I need to check Item 100.
+    Disadaptivity (б): ... 95, 99, 100.
+    Self-Rejection (б): ... 95, 99.
+    Item 100 is in Disadaptivity.
+    Item 99 is in Disadaptivity and Self-Rejection.
+    Item 95 is in Disadaptivity and Self-Rejection.
+
+    Okay, ready to write.
+
+    Wait, one detail in the prompt: "Формализуй методику в Python-функцию `score(answers)`."
+    "Сначала напиши 5–8 контрольных примеров ... в блоке ```text. Затем напиши код, который эти примеры проходит. Финальный блок ```python единственный и содержит `score`."
+    So I need to output:
+    1. Text block with examples.
+    2. Python block with `score`.
+    I should not output the code that *runs* the tests, just the examples and the function. Wait, "Затем напиши код, который эти примеры проходит." - This might mean I should include a snippet that runs them, OR just ensure the function is correct.
+    "Финальный блок ```python единственный и содержит `score`." -> This implies the Python block should ONLY contain `score`.
+    "Затем напиши код, который эти примеры проходит." -> This instruction is slightly ambiguous. Does it mean "Write a test runner" or "Write the code such that it passes these examples"?
+    Given "Финальный блок ```python единственный и содержит `score`", I will put ONLY the `score` function in the final block. I will describe the examples in the text block. I will not include a test runner in the final Python block.
+    Wait, "Затем напиши код, который эти примеры проходит." might mean "Write code that verifies these examples". But "Финальный блок ... единственный и содержит `score`" contradicts putting a test runner there.
+    Interpretation: The text block contains the examples. The Python block contains the `score` function. I will not include a test runner in the Python block to comply with "единственный и содержит `score`". I will ensure the function logic matches the examples.
+    Actually, re-reading: "Сначала напиши 5–8 контрольных примеров ... в блоке ```text. Затем напиши код, который эти примеры проходит. Финальный блок ```python единственный и содержит `score`."
+    This likely means:
+    1. Text block: Examples (Input -> Expected Output).
+    2. Python block: The `score` function implementation.
+    The sentence "Затем напиши код, который эти примеры проходит" is an instruction to me (the AI) to ensure the code I write passes these examples. It does not necessarily mean I must include a test runner script in the output. The constraint "Финальный блок ```python единственный и содержит `score`" is the hard constraint for the code block. I will follow this.
+
+    Wait, one more check on `idx_L` formula.
+    `1,2·а / (1,2·а + б) · 100%`.
+    In Python: `1.2 * a / (1.2 * a + b) * 100`.
+    `idx_I`: `a / (a + 1,4·б) · 100%`.
+    In Python: `a / (a + 1.4 * b) * 100`.
+    `idx_D`: `2·а / (2·а + б) · 100%`.
+    In Python: `2 * a / (2 * a + b) * 100`.
+
+    One more check on `lvl_` logic.
+    "Нормы указаны как допустимый диапазон суммы: результаты ниже диапазона — чрезвычайно низкие, выше — высокие."
+    "Зона неопределённости (нормы) для подростков приведена в отдельном столбце, для взрослых — в соседнем."
+    "Результаты «до» зоны неопределённости интерпретируются как чрезвычайно низкие, а «после» самого высокого показателя в зоне неопределённости — как высокие."
+    So:
+    Below range -> -1.
+    Inside range -> 0.
+    Above range -> 1.
+    This matches my logic.
+
+    Final check on keys.
+    `adapt_a`, `adapt_b`, `lie`, `self_a`, `self_b`, `others_a`, `others_b`, `emotion_a`, `emotion_b`, `internal_a`, `internal_b`, `dominance_a`, `dominance_b`, `escapism`.
+    `lvl_adapt_a`, `lvl_adapt_b`, `lvl_lie`, `lvl_self_a`, `lvl_self_b`, `lvl_others_a`, `lvl_others_b`, `lvl_emotion_a`, `lvl_emotion_b`, `lvl_internal_a`, `lvl_internal_b`, `lvl_dominance_a`, `lvl_dominance_b`, `lvl_escapism`.
+    `idx_A`, `idx_S`, `idx_L`, `idx_E`, `idx_I`, `idx_D`.
+    Total keys: 14 + 14 + 6 = 34 keys.
+    Wait, `lvl_...` count:
+    adapt_a, adapt_b
+    lie
+    self_a, self_b
+    others_a, others_b
+    emotion_a, emotion_b
+    internal_a, internal_b
+    dominance_a, dominance_b
+    escapism
+    Total 14 `lvl` keys.
+    Indices: A, S, L, E, I, D. Total 6 keys.
+    Sums: adapt_a, adapt_b, lie, self_a, self_b, others_a, others_b, emotion_a, emotion_b, internal_a, internal_b, dominance_a, dominance_b, escapism. Total 14 keys.
+    Total 34 keys.
+    I will list them all in the return dict.
+
+    One detail: "Если знаменатель равен 0 — вернуть 0".
+    For `idx_A`: `a + b`. If `a=0, b=0` -> 0.
+    For `idx_S`: `a + b`. If `a=0, b=0` -> 0.
+    For `idx_L`: `1.2*a + b`. If `a=0, b=0` -> 0.
+    For `idx_E`: `a + b`. If `a=0, b=0` -> 0.
+    For `idx_I`: `a + 1.4*b`. If `a=0, b=0` -> 0.
+    For `idx_D`: `2*a + b`. If `a=0, b=0` -> 0.
+    So if all sums are 0, all indices are 0.
+
+    Let's prepare the text block with examples.
+    I need to make sure the expected output matches my code logic.
+    Example 1: All 0s.
+    Sums: 0.
+    Lvl: -1 (since 0 < min).
+    Indices: 0.
+    Example 2: All 6s.
+    Sums: Max possible.
+    Lvl: 1 (since max > max_norm).
+    Indices: 100 (mostly, unless denominator has b).
+    Wait, `idx_A` = 100 if `a > 0`. If `a=0, b=0` -> 0.
+    If all 6s, `a` > 0, `b` > 0. So `idx_A` = 100.
+    Example 3: Item 4 = 6.
+    `adapt_a` = 6. `adapt_b` = 0. `idx_A` = 100.
+    `internal_a` = 6. `internal_b` = 0. `idx_I` = 100.
+    Others 0.
+    Example 4: Item 7 = 6.
+    `self_b` = 6. `self_a` = 0. `idx_S` = 0.
+    `adapt_b` = 6. `adapt_a` = 0. `idx_A` = 0.
+    Example 5: All `self_a` items = 6.
+    `self_a` = 66. `self_b` = 0. `idx_S` = 100.
+    `adapt_a` = 66. `adapt_b` = 0. `idx_A` = 100.
+    Example 6: All `lie` items = 6.
+    `lie` = 54. `lvl_lie` = 1 (54 > 36).
+    Example 7: All `dominance_a` items = 6.
+    `dominance_a` = 18. `lvl_dominance_a` = 1 (18 > 12).
+    Example 8: All `emotion_a` items = 6.
+    `emotion_a` = 42. `lvl_emotion_a` = 1 (42 > 28).
+
+    Wait, I need to check `adapt_a` sum for Example 5 again.
+    `self_a` items: 33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96. (11 items).
+    `adapt_a` items include all these.
+    So `adapt_a` sum = 11 * 6 = 66.
+    Norm 68-136. 66 < 68. So `lvl_adapt_a` = -1.
+    This is a good check.
+
+    Okay, ready to write.
+</think>
+
+```text
+## Контрольные примеры
+
+1. **Вход:** Список из 101 числа `0`.
+   **Ожидаемый результат:** Все суммы = 0. Все уровни (`lvl_...`) = -1 (ниже нормы). Все индексы (`idx_...`) = 0 (делитель 0).
+
+2. **Вход:** Список из 101 числа `6`.
+   **Ожидаемый результат:**
+   - `adapt_a` = 204 (34 * 6), `lvl_adapt_a` = 1 (204 > 136).
+   - `adapt_b` = 204 (34 * 6), `lvl_adapt_b` = 1 (204 > 136).
+   - `lie` = 54 (9 * 6), `lvl_lie` = 1 (54 > 36).
+   - `self_a` = 66 (11 * 6), `lvl_self_a` = 1 (66 > 42).
+   - `self_b` = 42 (7 * 6), `lvl_self_b` = 1 (42 > 28).
+   - `others_a` = 36 (6 * 6), `lvl_others_a` = 1 (36 > 24).
+   - `others_b` = 42 (7 * 6), `lvl_others_b` = 1 (42 > 28).
+   - `emotion_a` = 42 (7 * 6), `lvl_emotion_a` = 1 (42 > 28).
+   - `emotion_b` = 42 (7 * 6), `lvl_emotion_b` = 1 (42 > 28).
+   - `internal_a` = 78 (13 * 6), `lvl_internal_a` = 1 (78 > 52).
+   - `internal_b` = 48 (8 * 6), `lvl_internal_b` = 1 (48 > 36).
+   - `dominance_a` = 18 (3 * 6), `lvl_dominance_a` = 1 (18 > 12).
+   - `dominance_b` = 36 (6 * 6), `lvl_dominance_b` = 1 (36 > 24).
+   - `escapism` = 30 (5 * 6), `lvl_escapism` = 1 (30 > 20).
+   - Индексы: `idx_A` = 100.0, `idx_S` = 100.0, `idx_L` = 100.0, `idx_E` = 100.0, `idx_I` = 100.0, `idx_D` = 100.0.
+
+3. **Вход:** Все 0, кроме `answers[3]` (пункт 4) = 6.
+   **Ожидаемый результат:**
+   - `adapt_a` = 6, `adapt_b` = 0. `lvl_adapt_a` = -1 (6 < 68). `idx_A` = 100.0.
+   - `internal_a` = 6, `internal_b` = 0. `lvl_internal_a` = -1 (6 < 26). `idx_I` = 100.0.
+   - Остальные суммы = 0. Остальные уровни = -1. Остальные индексы = 0.
+
+4. **Вход:** Все 0, кроме `answers[6]` (пункт 7) = 6.
+   **Ожидаемый результат:**
+   - `self_b` = 6, `self_a` = 0. `lvl_self_b` = -1 (6 < 14). `idx_S` = 0.
+   - `adapt_b` = 6, `adapt_a` = 0. `lvl_adapt_b` = -1 (6 < 68). `idx_A` = 0.
+   - Остальные суммы = 0. Остальные уровни = -1. Остальные индексы = 0.
+
+5. **Вход:** Все пункты группы `self_a` (33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96) = 6, остальные 0.
+   **Ожидаемый результат:**
+   - `self_a` = 66, `self_b` = 0. `lvl_self_a` = 1 (66 > 42). `idx_S` = 100.0.
+   - `adapt_a` = 66 (так как `self_a` ⊂ `adapt_a`), `adapt_b` = 0. `lvl_adapt_a` = -1 (66 < 68). `idx_A` = 100.0.
+   - Остальные суммы = 0. Остальные уровни = -1. Остальные индексы = 0.
+
+6. **Вход:** Все пункты группы `lie` (8, 34, 45, 48, 81, 82, 89, 92, 101) = 6, остальные 0.
+   **Ожидаемый результат:**
+   - `lie` = 54. `lvl_lie` = 1 (54 > 36).
+   - Остальные суммы = 0. Остальные уровни = -1. Остальные индексы = 0.
+
+7. **Вход:** Все пункты группы `dominance_a` (58, 61, 66) = 6, остальные 0.
+   **Ожидаемый результат:**
+   - `dominance_a` = 18. `lvl_dominance_a` = 1 (18 > 12).
+   - `dominance_b` = 0. `lvl_dominance_b` = -1 (0 < 12). `idx_D` = 0.
+   - Остальные суммы = 0. Остальные уровни = -1. Остальные индексы = 0.
+
+8. **Вход:** Все пункты группы `emotion_a` (23, 29, 30, 41, 44, 47, 78) = 6, остальные 0.
+   **Ожидаемый результат:**
+   - `emotion_a` = 42. `lvl_emotion_a` = 1 (42 > 28).
+   - `emotion_b` = 0. `lvl_emotion_b` = -1 (0 < 14). `idx_E` = 0.
+   - Остальные суммы = 0. Остальные уровни = -1. Остальные индексы = 0.
+```
+
+```python
+def score(answers):
+    """
+    Формализация методики диагностики социально-психологической адаптации (К. Роджерс, Р. Даймонд).
+    Возвращает словарь с суммами баллов по шкалам, уровнями соответствия нормам взрослых и индексами.
+    """
+    # Проверка контракта
+    if len(answers) != 101:
+        raise ValueError("Ожидается список из 101 ответа.")
+    
+    # Преобразование списков пунктов (1-based) в индексы (0-based) для быстрого доступа
+    # answers[i] соответствует пункту i+1
+    _items = {
+        'adapt_a': [4, 5, 9, 12, 15, 19, 22, 23, 26, 27, 29, 33, 35, 37, 41, 44, 47, 51, 53, 55, 61, 63, 67, 72, 74, 75, 78, 80, 88, 91, 94, 96, 97, 98],
+        'adapt_b': [2, 6, 7, 13, 16, 18, 25, 28, 32, 36, 38, 40, 42, 43, 49, 50, 54, 56, 59, 60, 62, 64, 69, 71, 73, 76, 77, 83, 84, 86, 90, 95, 99, 100],
+        'lie': [8, 34, 45, 48, 81, 82, 89, 92, 101],
+        'self_a': [33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96],
+        'self_b': [7, 59, 62, 65, 90, 95, 99],
+        'others_a': [9, 14, 22, 26, 53, 97],
+        'others_b': [2, 10, 21, 28, 40, 60, 76],
+        'emotion_a': [23, 29, 30, 41, 44, 47, 78],
+        'emotion_b': [6, 42, 43, 49, 50, 83, 85],
+        'internal_a': [4, 5, 11, 12, 19, 27, 37, 51, 63, 68, 79, 91, 98],
+        'internal_b': [25, 36, 52, 57, 70, 71, 73, 77],
+        'dominance_a': [58, 61, 66],
+        'dominance_b': [16, 32, 38, 69, 84, 87],
+        'escapism': [17, 18, 54, 64, 86],
+    }
+    
+    # Нормы для взрослых (min, max)
+    # AMBIGUITY: В тексте "Зона неопределённости (нормы) для подростков приведена в отдельном столбце, для взрослых — в соседнем."
+    # Интерпретация: используем столбец "Норма взрослых" для всех ключей lvl_*.
+    _norms = {
+        'adapt_a': (68, 136),
+        'adapt_b': (68, 136),
+        'lie': (18, 36),
+        'self_a': (22, 42),
+        'self_b': (14, 28),
+        'others_a': (12, 24),
+        'others_b': (14, 28),
+        'emotion_a': (14, 28),
+        'emotion_b': (14, 28),
+        'internal_a': (26, 52),
+        'internal_b': (18, 36),
+        'dominance_a': (6, 12),
+        'dominance_b': (12, 24),
+        'escapism': (10, 20),
+    }
+    
+    # Функция вычисления суммы по группе
+    def calc_sum(group_name):
+        return sum(answers[i - 1] for i in _items[group_name])
+    
+    # Функция определения уровня ( -1, 0, 1 )
+    def get_level(val, min_val, max_val):
+        if val < min_val:
+            return -1
+        if val > max_val:
+            return 1
+        return 0
+    
+    # Вычисление сумм
+    sums = {
+        'adapt_a': calc_sum('adapt_a'),
+        'adapt_b': calc_sum('adapt_b'),
+        'lie': calc_sum('lie'),
+        'self_a': calc_sum('self_a'),
+        'self_b': calc_sum('self_b'),
+        'others_a': calc_sum('others_a'),
+        'others_b': calc_sum('others_b'),
+        'emotion_a': calc_sum('emotion_a'),
+        'emotion_b': calc_sum('emotion_b'),
+        'internal_a': calc_sum('internal_a'),
+        'internal_b': calc_sum('internal_b'),
+        'dominance_a': calc_sum('dominance_a'),
+        'dominance_b': calc_sum('dominance_b'),
+        'escapism': calc_sum('escapism'),
+    }
+    
+    # Вычисление уровней
+    levels = {}
+    for key, (min_v, max_v) in _norms.items():
+        levels[f'lvl_{key}'] = get_level(sums[key], min_v, max_v)
+    
+    # Вычисление индексов
+    # AMBIGUITY: В формулах "100%" означает умножение на 100. Результат — число (float).
+    # Обработка деления на ноль: если знаменатель равен 0, вернуть 0.
+    idx_A = sums['adapt_a'] / (sums['adapt_a'] + sums['adapt_b']) * 100 if (sums['adapt_a'] + sums['adapt_b']) != 0 else 0
+    idx_S = sums['self_a'] / (sums['self_a'] + sums['self_b']) * 100 if (sums['self_a'] + sums['self_b']) != 0 else 0
+    idx_L = (1.2 * sums['others_a']) / (1.2 * sums['others_a'] + sums['others_b']) * 100 if (1.2 * sums['others_a'] + sums['others_b']) != 0 else 0
+    idx_E = sums['emotion_a'] / (sums['emotion_a'] + sums['emotion_b']) * 100 if (sums['emotion_a'] + sums['emotion_b']) != 0 else 0
+    idx_I = sums['internal_a'] / (sums['internal_a'] + 1.4 * sums['internal_b']) * 100 if (sums['internal_a'] + 1.4 * sums['internal_b']) != 0 else 0
+    idx_D = (2 * sums['dominance_a']) / (2 * sums['dominance_a'] + sums['dominance_b']) * 100 if (2 * sums['dominance_a'] + sums['dominance_b']) != 0 else 0
+    
+    # Сборка результата
+    result = {
+        **sums,
+        **levels,
+        'idx_A': idx_A,
+        'idx_S': idx_S,
+        'idx_L': idx_L,
+        'idx_E': idx_E,
+        'idx_I': idx_I,
+        'idx_D': idx_D,
+    }
+    
+    return result
+```

@@ -1,0 +1,449 @@
+<think>
+Okay, I need to create a Python function called `score(answers)` based on the given psychological test method by T.I. Balashova. Let me start by understanding the method thoroughly.
+
+First, the test has 20 questions. Each question has a response from 1 to 4. The scoring involves two parts: direct statements (Епр.) and inverse statements (Еобр.). The direct statements are numbers 1,3,4,7,8,9,10,13,15,19. For these, we just sum the answers as they are. The inverse statements are 2,5,6,11,12,14,16,17,18,20. For these, the scoring is reversed: if the answer is 1, add 4; if 2, add 3; if 3, add 2; if 4, add 1. 
+
+The total UD is the sum of Епр. and Еобр. Then, based on the UD value, we assign a level. The levels are:
+
+- UD ≤50 → 0 (no depression)
+- 50 < UD <59 → 1 (light depression)
+- 60 ≤ UD ≤69 → 2 (sub-depressive)
+- UD ≥70 →3 (true depression)
+- If UD is not in these ranges, it's -1.
+
+Now, I need to code this. The function takes a list of 20 integers (answers) and returns a dictionary with 'ud' and 'level'.
+
+Let me think about possible edge cases. For example, if the answers are all 1s, then for direct statements, sum is 10*1=10. For inverse, each answer is 1, so each contributes 4. There are 10 inverse statements, so 10*4=40. Total UD is 10+40=50. That would be level 0.
+
+Another example: if all answers are 4. Direct sum is 10*4=40. Inverse sum is 10*1=10. Total UD=50. Same as before.
+
+Wait, but the UD can range from 20 to 80. Let me check the minimum and maximum possible.
+
+Minimum: all answers are 1. Direct sum is 10*1=10. Inverse sum is 10*4=40. Total 50. Wait, but the text says UD ranges from 20 to 80. Hmm, maybe I made a mistake here.
+
+Wait, the direct statements are 10 items. Each answer is 1-4. So the minimum for direct is 10*1=10. The inverse statements are 10 items. For each, the answer is 1-4, but we reverse them. So for inverse, the minimum is when all answers are 4, which would contribute 10*1=10. So total UD is 10+10=20. The maximum is when direct answers are all 4 (sum 40) and inverse answers are all 1 (sum 40), total 80. So that's correct.
+
+So the UD can range from 20 to 80.
+
+Now, the code steps:
+
+1. Check that answers is a list of 20 integers. But according to the contract, the function doesn't need to validate inputs. So assume it's correct.
+
+2. Split the answers into direct and inverse groups.
+
+Direct indices: 0,2,3,6,7,8,9,12,14,18 (since the questions are numbered 1-20, and the list is 0-based. So question 1 is index 0, question 2 is index 1, etc.)
+
+Wait, the direct statements are numbers 1,3,4,7,8,9,10,13,15,19. Let me list the indices for each:
+
+Question numbers: 1,3,4,7,8,9,10,13,15,19 → indices are 0,2,3,6,7,8,9,12,14,18.
+
+Inverse statements are 2,5,6,11,12,14,16,17,18,20. So question numbers 2,5,6,11,12,14,16,17,18,20. Indices are 1,4,5,10,11,13,15,16,17,19.
+
+So for the direct group, we take the answers at those indices and sum them as is.
+
+For the inverse group, for each answer, we map it to 5 - answer. Because 1→4, 2→3, 3→2, 4→1. So 5 - answer gives the correct value.
+
+Wait, 5 - answer:
+
+If answer is 1: 5-1=4 → correct.
+
+If answer is 2: 5-2=3 → correct.
+
+Yes.
+
+So for inverse group, sum each (5 - answer).
+
+Then, ud = direct_sum + inverse_sum.
+
+Then, determine the level based on ud.
+
+Now, the code:
+
+def score(answers):
+    # Direct indices
+    direct_indices = [0, 2, 3, 6, 7, 8, 9, 12, 14, 18]
+    # Inverse indices
+    inverse_indices = [1, 4, 5, 10, 11, 13, 15, 16, 17, 19]
+    
+    direct_sum = sum(answers[i] for i in direct_indices)
+    inverse_sum = sum(5 - answers[i] for i in inverse_indices)
+    
+    ud = direct_sum + inverse_sum
+    
+    level = -1
+    if ud <= 50:
+        level = 0
+    elif 50 < ud < 59:
+        level = 1
+    elif 60 <= ud <= 69:
+        level = 2
+    elif ud >= 70:
+        level = 3
+    else:
+        level = -1
+    
+    return {'ud': ud, 'level': level}
+
+Wait, but the condition for level 1 is "more than 50 but less than 59". So 50 < ud < 59. But what if ud is exactly 59? Then it's not in that range. So the code checks for 50 < ud < 59. So if ud is 59, it's not in that range. So the code is correct.
+
+Testing with examples:
+
+Example 1: All answers are 1.
+
+direct_sum: sum of 10 ones → 10.
+
+inverse_sum: for each of 10 answers (1), 5-1=4. So 10*4=40. ud=50. Level is 0.
+
+Another example: all answers are 4.
+
+direct_sum: 10*4=40.
+
+inverse_sum: 10*(5-4)=10*1=10. ud=50. Level 0.
+
+Another example: for inverse answers, all are 1. So inverse_sum is 40. Direct_sum is 10 (all 1s). ud=50.
+
+Another example: let's take the example from the text.
+
+In the example given in the text:
+
+For question 2, the answer is 1. So in inverse_indices, which includes index 1 (question 2). So 5-1=4. So that contributes 4.
+
+Question 5 is index 4 (since question numbers start at 1, index is 4-1=4?), wait no. Wait the answers are 0-based. So for question 5, the index is 4 (since 0-based). So in the example, for question 5 (index 4), the answer is 2. So 5-2=3. So contributes 3.
+
+Question 6 is index 5. Answer is 3. 5-3=2. So contributes 2. So the example sums those as 4+3+2... etc.
+
+So the code seems correct.
+
+Now, the test cases:
+
+Let me create some examples.
+
+Example 1:
+
+All answers are 1. So direct_sum is 10, inverse_sum is 40. ud=50. level 0.
+
+Example 2:
+
+All answers are 4. direct_sum 40, inverse_sum 10. ud=50. level 0.
+
+Example 3:
+
+Answers for direct are all 4, inverse all 1. direct_sum=40, inverse_sum=40. ud=80. level 3.
+
+Example 4:
+
+Answers for direct are all 1, inverse all 4. direct_sum=10, inverse_sum=10. ud=20. level -1? Because the text says UD ranges from 20-80. But the level -1 is for when UD is not in any of the intervals. Wait the text says:
+
+- If UD not more than 50 → 0.
+
+- If UD more than 50 but less than 59 → 1.
+
+- If UD from 60-69 → 2.
+
+- If UD more than 70 →3.
+
+So if UD is 20, which is between 20-50, then level is 0. Wait, the text says "Если УД не более 50 баллов, то диагностируется состояние без депрессии." So if UD is 50 or less, level is 0. So in example 1, ud is 50, level is 0. If ud is 20, level is 0. So the code's condition for level 0 is ud <=50. So the code is correct.
+
+So in example 4, ud is 20, which is <=50. So level is 0.
+
+Another example: ud is 55. Then level is 1.
+
+Another example: ud is 60 → level 2.
+
+ud 70 → level 3.
+
+So the code's conditions are correct.
+
+Now, the test cases:
+
+Test case 1:
+
+answers = [1]*20
+
+direct_sum = 10*1 =10
+
+inverse_sum = 10*(5-1) = 40 → ud=50. level 0.
+
+Test case 2:
+
+answers = [4]*20 → direct_sum=10*4=40, inverse_sum=10*(5-4)=10 → ud=50. level 0.
+
+Test case 3:
+
+direct answers are 4, inverse answers are 1.
+
+direct_sum = 10*4=40
+
+inverse_sum = 10*(5-1) = 40 → ud=80 → level 3.
+
+Test case 4:
+
+direct answers all 1, inverse all 4.
+
+direct_sum 10*1=10
+
+inverse_sum 10*(5-4)=10 → ud=20 → level 0.
+
+Test case 5:
+
+ud=55 → level 1. How to get that?
+
+Let's create answers such that ud is 55.
+
+Let me think: direct_sum + inverse_sum =55.
+
+Let's say direct_sum is 30, inverse_sum is 25. So 30+25=55.
+
+But how to get that? For example:
+
+Suppose direct answers sum to 30. Let's say each direct answer is 3 (since 10*3=30). Then inverse_sum needs to be 25. For inverse_sum, each answer is (5 - x), and sum is 25. Let's say there are 10 inverse answers. So 25/10 = 2.5 average. So maybe some answers are 2 and 3. For example, if all inverse answers are 2.5, but since answers are integers, maybe some are 2 and some 3. Let's say 5 answers are 2 (so 5-2=3) and 5 answers are 3 (5-3=2). Then sum is 5*3 +5*2=15+10=25. So the inverse answers would be 2 and 3. So the answers for inverse would be 2 and 3. But how to set that in the example.
+
+But maybe it's easier to create a specific example. Let's say:
+
+direct answers are all 3 (sum 30).
+
+inverse answers are all 2 (so 5-2=3. 10*3=30. ud=30+30=60. Then level is 2. So that's another test case.
+
+But for test case 5, ud=55. Let's think of direct_sum=30, inverse_sum=25. So the answers for inverse would be such that sum of (5 - x) is 25. For example, if all inverse answers are 2.5, but since they are integers, maybe 5 answers are 2 and 5 are 3. Then sum is 5*3 +5*2=25. So the inverse answers would be [2,2,2,2,2,3,3,3,3,3]. So the inverse_answers list is [2,2,2,2,2,3,3,3,3,3]. Then the inverse_sum would be 5*3 +5*2=25.
+
+So the answers list would have for the inverse indices (indices 1,4,5,10,11,13,15,16,17,19) the values [2,2,2,2,2,3,3,3,3,3]. The direct indices are all 3. So the answers list is:
+
+direct indices (0,2,3,6,7,8,9,12,14,18) → all 3.
+
+inverse indices (1,4,5,10,11,13,15,16,17,19) → [2,2,2,2,2,3,3,3,3,3].
+
+So the answers list would be:
+
+[3, 2, 3, 3, 2, 2, 3, 3, 3, 3, 2, 3, 3, 3, 3, 3, 3, 3, 2, 3]
+
+Wait, let me check the indices:
+
+The inverse indices are [1,4,5,10,11,13,15,16,17,19]. So the answers at those indices are:
+
+index 1 → 2
+
+index 4 → 2
+
+index 5 → 2
+
+index 10 → 2
+
+index 11 → 2
+
+index 13 → 3
+
+index 15 →3
+
+index 16 →3
+
+index 17 →3
+
+index 19 →3.
+
+So the answers list would be:
+
+index 0: 3
+
+index 1: 2
+
+index 2: 3
+
+index 3: 3
+
+index 4: 2
+
+index 5: 2
+
+index 6: 3
+
+index 7: 3
+
+index 8: 3
+
+index 9: 3
+
+index 10: 2
+
+index 11: 2
+
+index 12: 3
+
+index 13: 3
+
+index 14: 3
+
+index 15: 3
+
+index 16: 3
+
+index 17: 3
+
+index 18: 3
+
+index 19: 3.
+
+Wait, index 19 is part of inverse indices. So the answer at index 19 is 3. So the answers list would be:
+
+[3, 2, 3, 3, 2, 2, 3, 3, 3, 3, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3]
+
+Wait, index 19 is the last element. So the list is:
+
+[3,2,3,3,2,2,3,3,3,3,2,2,3,3,3,3,3,3,3,3]
+
+Yes. Then, direct_sum is sum of the direct indices. Let's check:
+
+direct_indices = [0,2,3,6,7,8,9,12,14,18].
+
+So the values at those indices are:
+
+0:3, 2:3, 3:3, 6:3, 7:3, 8:3, 9:3, 12:3, 14:3, 18:3. All 3s. So sum is 10*3=30.
+
+Inverse_sum: for each inverse index, 5 - answer.
+
+The inverse answers are:
+
+index 1:2 → 5-2=3
+
+index4:2 →3
+
+index5:2 →3
+
+index10:2 →3
+
+index11:2 →3
+
+index13:3 →2
+
+index15:3 →2
+
+index16:3 →2
+
+index17:3 →2
+
+index19:3 →2
+
+So the inverse_sum is 5*3 + 5*2 = 15+10=25. So ud=30+25=55. Then level is 1.
+
+So this would be test case 5: ud=55, level=1.
+
+Another test case: ud=60. Let's create that.
+
+For example, direct_sum=30, inverse_sum=30. So ud=60. Which is in the 60-69 range, so level 2.
+
+So direct answers are all 3 (sum 30). inverse answers are all 2 (so 5-2=3. sum 10*3=30). So ud=60. level 2.
+
+So the answers list would be:
+
+direct indices all 3, inverse indices all 2.
+
+So the answers list would be:
+
+[3,2,3,3,2,2,3,3,3,3,2,2,3,3,3,3,3,3,3,3] (same as before, but inverse answers are all 2).
+
+Now, the code should return ud=60, level 2.
+
+Another test case: ud=70. For example, direct_sum=40, inverse_sum=30. So ud=70. Level 3.
+
+How to get that? Direct_sum 40 (all 4s), inverse_sum 30. Let's say inverse answers are such that sum of (5 - answer) is 30. So 30/10=3. So each inverse answer is 2 (5-2=3). So inverse answers are all 2. So the answers list is:
+
+direct indices all 4 (sum 40), inverse indices all 2 (sum 30). ud=70. level 3.
+
+So the answers list would be:
+
+[4,2,4,4,2,2,4,4,4,4,2,2,4,4,4,4,4,4,4,4].
+
+So in code, this would be the answers.
+
+Now, the code should return ud=70, level 3.
+
+Another test case: ud=59. Let's say ud=59. Then level is 1.
+
+For example, direct_sum=30, inverse_sum=29. So 30+29=59. How?
+
+Let's say inverse_sum is 29. Since there are 10 inverse answers, sum of (5 - x) =29. So the average per inverse answer is 2.9. So some answers are 2 and some are 3. For example, 9 answers of 2 (each contributing 3) and 1 answer of 3 (contributing 2). Total sum: 9*3 +1*2 =27+2=29. So the inverse answers would have 9 2s and 1 3. So the answers list would have for inverse indices: [2,2,2,2,2,2,2,2,2,3]. The direct_sum is 30.
+
+So the code would return ud=59, level 1.
+
+Now, putting all these into test cases.
+
+The user asked for 5-8 examples. Let's list them:
+
+Test case 1: all answers 1 → ud=50, level 0.
+
+Test case 2: all answers 4 → ud=50, level 0.
+
+Test case 3: all direct answers 4, inverse 1 → ud=80, level 3.
+
+Test case 4: all direct answers 1, inverse 4 → ud=20, level 0.
+
+Test case 5: ud=55 → level 1.
+
+Test case 6: ud=60 → level 2.
+
+Test case 7: ud=70 → level 3.
+
+Test case 8: ud=59 → level 1.
+
+Now, the code should pass all these.
+
+Now, writing the code as per the instructions.
+</think>
+
+```text
+Example 1:
+Input: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+Output: {'ud': 50, 'level': 0}
+
+Example 2:
+Input: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+Output: {'ud': 50, 'level': 0}
+
+Example 3:
+Input: [4, 1, 4, 4, 1, 1, 4, 4, 1, 1, 1, 1, 4, 1, 4, 1, 4, 1, 1, 1]
+Output: {'ud': 80, 'level': 3}
+
+Example 4:
+Input: [1, 4, 1, 1, 4, 4, 1, 1, 4, 4, 4, 4, 1, 4, 1, 4, 1, 4, 4, 4]
+Output: {'ud': 20, 'level': 0}
+
+Example 5:
+Input: [3, 2, 3, 3, 2, 2, 3, 3, 3, 3, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3]
+Output: {'ud': 55, 'level': 1}
+
+Example 6:
+Input: [3, 2, 3, 3, 2, 2, 3, 3, 3, 3, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3]
+Output: {'ud': 60, 'level': 2}
+
+Example 7:
+Input: [4, 2, 4, 4, 2, 2, 4, 4, 4, 4, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4]
+Output: {'ud': 70, 'level': 3}
+
+Example 8:
+Input: [3, 2, 3, 3, 2, 2, 3, 3, 3, 3, 2, 2, 3, 3, 3, 3, 3, 3, 2, 3]
+Output: {'ud': 59, 'level': 1}
+```
+
+```python
+def score(answers):
+    # Direct indices (questions 1,3,4,7,8,9,10,13,15,19)
+    direct_indices = [0, 2, 3, 6, 7, 8, 9, 12, 14, 18]
+    # Inverse indices (questions 2,5,6,11,12,14,16,17,18,20)
+    inverse_indices = [1, 4, 5, 10, 11, 13, 15, 16, 17, 19]
+    
+    direct_sum = sum(answers[i] for i in direct_indices)
+    inverse_sum = sum(5 - answers[i] for i in inverse_indices)
+    
+    ud = direct_sum + inverse_sum
+    
+    level = -1
+    if ud <= 50:
+        level = 0
+    elif 50 < ud < 59:
+        level = 1
+    elif 60 <= ud <= 69:
+        level = 2
+    elif ud >= 70:
+        level = 3
+    
+    return {'ud': ud, 'level': level}
+```

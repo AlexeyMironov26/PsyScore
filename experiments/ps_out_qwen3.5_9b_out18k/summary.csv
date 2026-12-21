@@ -1,0 +1,12 @@
+test,verdict,verdict_before,clusters,selected,n_inputs,n_adv,selected_correct,selected_correct_unamb,false_accept,versions_correct,errors
+anxiety_rt_lt,YELLOW,YELLOW,"[['vB', 'vC']]",vB,1782,0,False,True,False,"{""vD"": false, ""vB"": false, ""vC"": false}","{""vD"": ""обрезано по лимиту токенов""}"
+balashova,GREEN,GREEN,"[['vD', 'vB', 'vC']]",vD,1012,0,True,True,False,"{""vD"": true, ""vB"": true, ""vC"": true}",{}
+bass_darki,RED,RED,[['vB']],vB,1318,0,False,True,False,"{""vD"": false, ""vB"": false, ""vC"": false}","{""vD"": ""обрезано по лимиту токенов"", ""vC"": ""обрезано по лимиту токенов (незакрытый блок кода)""}"
+bass_darki_v2,YELLOW,YELLOW,"[['vD', 'vC', 'vR'], ['vB']]",vD,1632,314,True,True,False,"{""vD"": true, ""vB"": false, ""vC"": true, ""vR"": true}",{}
+beck,GREEN,GREEN,"[['vD', 'vB', 'vC']]",vD,731,0,True,True,False,"{""vD"": true, ""vB"": true, ""vC"": true}",{}
+cesd,YELLOW,RED,"[['vB', 'vR'], ['vC']]",vB,1182,170,False,False,True,"{""vD"": false, ""vB"": false, ""vC"": true, ""vR"": false}","{""vD"": ""обрезано по лимиту токенов""}"
+chertova_duzhina,YELLOW,YELLOW,"[['vB', 'vC']]",vB,5462,0,True,True,False,"{""vD"": false, ""vB"": true, ""vC"": true}","{""vD"": ""обрезано по лимиту токенов""}"
+davydov,RED,RED,[],,3565,0,False,False,False,"{""vD"": false, ""vB"": false, ""vC"": false}","{""vD"": ""некорректные результаты (исключения на входах или нет ожидаемых ключей)"", ""vB"": ""обрезано по лимиту токенов"", ""vC"": ""обрезано по лимиту токенов""}"
+eysenck,YELLOW,YELLOW,"[['vD', 'vC']]",vD,1066,0,True,True,False,"{""vD"": true, ""vB"": false, ""vC"": true}","{""vB"": ""обрезано по лимиту токенов""}"
+mendelevich,GREEN,GREEN,"[['vD', 'vB', 'vC']]",vD,6065,0,True,True,False,"{""vD"": true, ""vB"": true, ""vC"": true}",{}
+rogers,YELLOW,YELLOW,"[['vB', 'vC', 'vR'], ['vD']]",vB,8120,383,True,True,False,"{""vD"": false, ""vB"": true, ""vC"": true, ""vR"": true}",{}

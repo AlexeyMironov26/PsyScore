@@ -1,0 +1,541 @@
+Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Engineer converting psychological test methodologies into exact executable Python code.
+    *   **Task:** Formalize the "Spielberger-Hanin State-Trait Anxiety Inventory" (STAI) methodology into a Python function `score(answers)`.
+    *   **Input:** `answers` list of length 40. Index `i-1` corresponds to item `i`. Values are 1-4 (representing alternatives I, II, III, IV).
+    *   **Output:** A dictionary with specific keys: `rt_sum`, `lt_sum`, `rt`, `lt`, `rt_level`, `lt_level`.
+    *   **Constraints:**
+        *   Standard library only.
+        *   No I/O, network, files.
+        *   Pure and deterministic function.
+        *   Handle ambiguities with comments (`# AMBIGUITY: ...`).
+        *   No clarifying questions.
+        *   First, describe the algorithm in words.
+        *   Finally, provide the code in a single block.
+
+2.  **Analyze the Methodology Text:**
+    *   **Items 1-20:** State Anxiety (RT - Реактивная Тревожность).
+    *   **Items 21-40:** Trait Anxiety (LT - Личностная Тревожность).
+    *   **Scoring Key:**
+        *   For each item, there is a specific mapping from Alternative (1-4) to Score (1-4).
+        *   The text provides a table for the key.
+        *   Total Score = Sum of item scores.
+        *   Average Score = Total Score / 20.
+        *   Levels:
+            *   0.0 - 1.4: Very Low (0)
+            *   1.5 - 1.9: Low (1)
+            *   2.0 - 2.9: Medium (2)
+            *   3.0 - 3.4: High (3)
+            *   3.5 - 4.0: Very High (4)
+    *   **Ambiguities/Checks:**
+        *   The prompt says `answers[i-1]` is the alternative number (1=I, 2=II, 3=III, 4=IV).
+        *   The table provided in the text explicitly maps Item Number -> Scale (RT/LT) -> Alt I -> Alt II -> Alt III -> Alt IV.
+        *   I need to construct this mapping precisely.
+        *   There is a potential ambiguity in the text description vs the table.
+            *   Text: "Пункты 1–20 (ситуационная/реактивная тревожность...): альтернативы I «Нет, это не так», II «Пожалуй, так», III «Верно», IV «Совершенно верно»."
+            *   Text: "Пункты 21–40 (личностная тревожность...): альтернативы I «Никогда», II «Почти никогда», III «Часто», IV «Почти всегда»."
+            *   The table explicitly gives the *score* for each alternative for each item.
+            *   The text says: "Для первого суждения первой альтернативе («Нет, это не так») присвоено 4 балла, второй альтернативе («Пожалуй, так») - 3, третьей альтернативе - 2, четвертой альтернативе - 1 балл".
+            *   Wait, the text says "Для первого суждения первой альтернативе... присвоено 4 балла". This matches the table for Item 1 (4-3-2-1).
+            *   However, for Item 3, the text description implies a general rule, but the table shows specific reversals (e.g., Item 3 is 1-2-3-4).
+            *   The table is the definitive source for the key.
+        *   One potential ambiguity: The text description of levels says "3,5-4,0 балла - очень высокая тревожность" (3.5-4.0). But the function needs to return integer codes 0-4. The prompt specifies: `rt_level`: 0 — very low (0–1,4); 1 — low (1,5–1,9); 2 — medium (2,0–2,9); 3 — high (3,0–3,4); 4 — very high (3,5–4,0).
+        *   Wait, the prompt says "значения — числа" for `rt_sum`, `lt_sum`, `rt`, `lt`. Then `rt_level` is 0-4.
+        *   The prompt says `answers` values are 1, 2, 3, 4.
+        *   I need to implement the lookup table exactly as provided in the markdown table.
+
+3.  **Algorithm Description:**
+    *   **Input Validation:** Ensure `answers` has length 40. (Though for a pure function, I might assume valid input based on contract, but robust code often checks. The prompt says "Контракт: answers — список длины 40". I will assume valid input to keep it clean, or handle it gracefully. Given "Exact executable code", I'll trust the contract but maybe add a check or just proceed. Usually, strict contracts imply valid input. I will proceed assuming valid input to avoid clutter, but I'll structure the logic clearly).
+    *   **Key Construction:** Create a mapping for items 1-40 based on the provided table. Each item maps a list of scores `[score_for_alt_1, score_for_alt_2, score_for_alt_3, score_for_alt_4]`.
+    *   **Calculation:**
+        *   Initialize `rt_sum = 0`, `lt_sum = 0`.
+        *   Loop `i` from 0 to 19 (Items 1-20, RT):
+            *   Get `alt = answers[i]`.
+            *   Get `score = key[i][alt - 1]`.
+            *   `rt_sum += score`.
+        *   Loop `i` from 20 to 39 (Items 21-40, LT):
+            *   Get `alt = answers[i]`.
+            *   Get `score = key[i][alt - 1]`.
+            *   `lt_sum += score`.
+    *   **Averages:**
+        *   `rt = rt_sum / 20.0`
+        *   `lt = lt_sum / 20.0`
+    *   **Level Classification:**
+        *   Define thresholds for levels 0-4 based on the average score.
+        *   0.0 <= x <= 1.4 -> 0
+        *   1.5 <= x <= 1.9 -> 1
+        *   2.0 <= x <= 2.9 -> 2
+        *   3.0 <= x <= 3.4 -> 3
+        *   3.5 <= x <= 4.0 -> 4
+        *   (Note: Floating point precision might matter, but usually standard float comparison is fine here. I should handle edge cases like 1.45 falling into 1, 1.5 falling into 1. The ranges are inclusive on the lower bound usually, exclusive on upper, or inclusive on both? Text says "3,5-4,0". Usually implies inclusive. I will use `if score <= 1.4`, `elif score <= 1.9`, etc.)
+        *   Wait, the text says "0,0-1,4 балла". This is inclusive. "1,5-1,9".
+        *   So:
+            *   `0 <= x <= 1.4`: Level 0
+            *   `1.5 <= x <= 1.9`: Level 1
+            *   `2.0 <= x <= 2.9`: Level 2
+            *   `3.0 <= x <= 3.4`: Level 3
+            *   `3.5 <= x <= 4.0`: Level 4
+            *   What if x < 0 or x > 4? Input validation says answers are 1-4, so sum is 20-80, avg is 1.0-4.0. So x is always within [1.0, 4.0].
+            *   Wait, min sum is 20 (all 1s), max sum is 80 (all 4s). Min avg = 1.0, Max avg = 4.0.
+            *   So 0.0-1.4 range is partially covered by min possible avg (1.0).
+    *   **Output:** Return dictionary with required keys.
+
+4.  **Handling Ambiguities:**
+    *   The text description of the key says: "Порядковым номерам выбранных альтернатив... в ключе соответствует определенное количество баллов. Например, для первого суждения первой альтернативе («Нет, это не так») присвоено 4 балла...".
+    *   The table confirms this.
+    *   Ambiguity: The text says "Пункты 1–20... альтернативы I... IV". Then "Пункты 21–40... альтернативы I... IV".
+    *   The table explicitly defines the scoring vector for each item. I will use the table as the source of truth.
+    *   Ambiguity: Floating point comparisons. I will use `<=` for the upper bounds of lower categories and `>` for the lower bounds of higher categories to ensure no gaps or overlaps beyond the defined ranges.
+    *   Ambiguity: The prompt asks for `rt_level` and `lt_level` to be integers 0-4.
+    *   Ambiguity: The prompt says "значения — числа" for sums and averages. I will use `float`.
+    *   Ambiguity: The prompt says "Только стандартная библиотека".
+    *   Ambiguity: The prompt asks to describe the algorithm first, then code.
+
+5.  **Drafting the Algorithm Description:**
+    *   Define the scoring key based on the provided table.
+    *   Iterate through the first 20 items for RT. Sum the scores corresponding to the selected alternatives (1-4).
+    *   Iterate through the next 20 items (21-40) for LT. Sum the scores corresponding to the selected alternatives (1-4).
+    *   Calculate averages by dividing sums by 20.
+    *   Map averages to integer levels (0-4) based on the provided ranges.
+    *   Return the dictionary.
+
+6.  **Drafting the Code:**
+    *   Define `key` as a list of lists (or tuples). Index 0 corresponds to Item 1.
+    *   Implement the logic.
+    *   Ensure strict typing (conceptually).
+    *   Add comments for ambiguities if any found.
+
+    *Checking the Table Data:*
+    Item 1: 4 3 2 1
+    Item 2: 4 3 2 1
+    Item 3: 1 2 3 4
+    ...
+    I need to transcribe this table accurately into the code.
+    Let's verify a few rows from the provided text table.
+    1: RT | 4 | 3 | 2 | 1
+    2: RT | 4 | 3 | 2 | 1
+    3: RT | 1 | 2 | 3 | 4
+    4: RT | 1 | 2 | 3 | 4
+    5: RT | 4 | 3 | 2 | 1
+    6: RT | 1 | 2 | 3 | 4
+    7: RT | 1 | 2 | 3 | 4
+    8: RT | 4 | 3 | 2 | 1
+    9: RT | 1 | 2 | 3 | 4
+    10: RT | 4 | 3 | 2 | 1
+    11: RT | 4 | 3 | 2 | 1
+    12: RT | 1 | 2 | 3 | 4
+    13: RT | 1 | 2 | 3 | 4
+    14: RT | 1 | 2 | 3 | 4
+    15: RT | 4 | 3 | 2 | 1
+    16: RT | 4 | 3 | 2 | 1
+    17: RT | 1 | 2 | 3 | 4
+    18: RT | 1 | 2 | 3 | 4
+    19: RT | 4 | 3 | 2 | 1
+    20: RT | 4 | 3 | 2 | 1
+
+    21: LT | 4 | 3 | 2 | 1
+    22: LT | 1 | 2 | 3 | 4
+    23: LT | 1 | 2 | 3 | 4
+    24: LT | 1 | 2 | 3 | 4
+    25: LT | 1 | 2 | 3 | 4
+    26: LT | 4 | 3 | 2 | 1
+    27: LT | 4 | 3 | 2 | 1
+    28: LT | 1 | 2 | 3 | 4
+    29: LT | 1 | 2 | 3 | 4
+    30: LT | 4 | 3 | 2 | 1
+    31: LT | 1 | 2 | 3 | 4
+    32: LT | 1 | 2 | 3 | 4
+    33: LT | 1 | 2 | 3 | 4
+    34: LT | 1 | 2 | 3 | 4
+    35: LT | 1 | 2 | 3 | 4
+    36: LT | 4 | 3 | 2 | 1
+    37: LT | 1 | 2 | 3 | 4
+    38: LT | 1 | 2 | 3 | 4
+    39: LT | 4 | 3 | 2 | 1
+    40: LT | 1 | 2 | 3 | 4
+
+    I will transcribe this into the code structure.
+    Also, check the ambiguity note: "Если в тексте методики есть противоречие, пробел или неоднозначность, выбери самое буквальное прочтение текста и оставь рядом комментарий # AMBIGUITY: ...".
+    Potential ambiguity: The text says "Порядковым номерам выбранных альтернатив... в ключе соответствует определенное количество баллов. Например, для первого суждения первой альтернативе... присвоено 4 балла". This matches the table.
+    Potential ambiguity: "3,5-4,0 балла". In Russian notation, comma is decimal separator. I will treat 1.5 as 1.5.
+    Potential ambiguity: "значения — числа". I will use `float` for sums/averages, `int` for levels.
+    Potential ambiguity: The prompt asks for `rt_level` and `lt_level` codes 0-4.
+    One ambiguity: The text says "По каждому ученику следует написать заключение...". This is part of the methodology text but not part of the function contract. The function contract only asks for `rt_level` and `lt_level` codes. I will ignore the text generation part of the methodology as it's not in the output contract.
+
+    One detail: "answers[i-1] — ответ на пункт №i". So `answers[0]` is Item 1.
+    The `key` list should be 0-indexed corresponding to items 1-40.
+    `key[i]` corresponds to Item `i+1`.
+
+    Wait, I should check if there are any contradictions between the text description of the key and the table.
+    Text: "Для первого суждения первой альтернативе («Нет, это не так») присвоено 4 балла, второй альтернативе («Пожалуй, так») - 3, третьей альтернативе - 2, четвертой альтернативе - 1 балл".
+    Table Item 1: 4 3 2 1.
+    Matches.
+    Text: "Подсчитывается общее количество баллов по всем суждениям отдельно по каждой из шкал... делится на 20".
+    Matches.
+    Text: "3,5-4,0 балла - очень высокая тревожность".
+    Matches level 4.
+    Text: "0,0-1,4 балла - очень низкая тревожность".
+    Matches level 0.
+    Text: "При этом следует обращать внимание не только на тех, кто имеет высокий и очень высокий уровни тревожности, но и на субъектов, отличающихся «чрезмерным спокойствием»".
+    This is interpretation advice, not calculation logic.
+
+    One specific ambiguity check: The prompt asks for `rt_level` and `lt_level` as integers 0-4.
+    The text says: "0,0-1,4 балла - очень низкая тревожность".
+    The contract says: "0 — очень низкая (0–1,4); 1 — низкая (1,5–1,9)...".
+    This matches.
+    However, floating point precision could be tricky if the sum is not perfectly divisible by 20. E.g. 20 items, sum could be odd. 21/20 = 1.05.
+    1.05 falls in 0.0-1.4 range (Level 0).
+    1.55 falls in 1.5-1.9 range (Level 1).
+    The boundaries are 1.4, 1.9, 2.9, 3.4.
+    Since inputs are integers 1-4, sums are integers.
+    Averages are `sum / 20.0`.
+    Possible values: `k / 20`.
+    Boundaries:
+    1.4 = 28/20.
+    1.5 = 30/20.
+    So if sum <= 28, level 0.
+    If sum >= 30 and <= 38 (1.9 = 38/20), level 1.
+    If sum >= 40 and <= 58 (2.9 = 58/20), level 2.
+    If sum >= 60 and <= 68 (3.4 = 68/20), level 3.
+    If sum >= 70 and <= 80 (4.0 = 80/20), level 4.
+    Wait, `1.4` is `28/20`. `1.5` is `30/20`.
+    Is `1.45` possible? `29/20 = 1.45`.
+    If average is 1.45, it is <= 1.4? No. 1.45 > 1.4.
+    So 1.45 falls into 1.5-1.9?
+    Contract says: "0 — очень низкая (0–1,4)".
+    Does this mean `<= 1.4`? Usually yes.
+    So 1.45 would be Level 1?
+    Let's check the text ranges again.
+    "0,0-1,4", "1,5-1,9".
+    There is a gap between 1.4 and 1.5.
+    Since the step is 0.1, values like 1.45 are possible (29/20).
+    If I use `<= 1.4` for Level 0, then 1.45 goes to Level 1.
+    If I use `round`, 1.45 rounds to 1.5.
+    Strict interpretation:
+    If `val <= 1.4` -> 0.
+    Else if `val <= 1.9` -> 1.
+    Else if `val <= 2.9` -> 2.
+    Else if `val <= 3.4` -> 3.
+    Else -> 4.
+    This handles the gap (1.41 to 1.499) by assigning to Level 1. This seems consistent with "1,5-1,9" starting at 1.5.
+    Wait, if the range is strictly [0.0, 1.4], then 1.45 is not in it.
+    If the range is [1.5, 1.9], then 1.45 is not in it.
+    This creates a gap.
+    However, in psychological scoring, usually ranges are contiguous.
+    Given the instruction "0,0-1,4 балла - очень низкая тревожность", "1,5-1,9 балла - низкая тревожность", there is a literal gap (1.4 to 1.5).
+    Given the instruction "0 — очень низкая (0–1,4)", "1 — низкая (1,5–1,9)".
+    I must follow the contract strictly.
+    So `val <= 1.4` -> 0.
+    `1.5 <= val <= 1.9` -> 1.
+    This leaves (1.4, 1.5) undefined by the contract text ranges provided in the prompt for the function output.
+    However, since `val` is `sum / 20`, `val` can be `1.45` (29/20).
+    If I strictly follow `val <= 1.4`, `1.45` is not 0.
+    If I strictly follow `val >= 1.5`, `1.45` is not 1.
+    I need to decide how to handle the gap.
+    Common practice in such tasks: treat ranges as inclusive of the lower bound and exclusive of the upper bound for the *next* category, or ensure continuity.
+    But the prompt explicitly wrote "0–1,4" and "1,5–1,9".
+    I will implement it as `val <= 1.4` -> 0, `val <= 1.9` -> 1 (implying > 1.4).
+    This means 1.45 becomes 1. This is the most logical interpretation to avoid undefined behavior (gap).
+    Wait, `1.5` is the start of Level 1. So `1.49` should be Level 0?
+    No, `1.49 > 1.4`. So if I use `<= 1.4`, `1.49` falls through.
+    If I use `val <= 1.4` for 0, then `1.45` is not 0.
+    Then I check `val <= 1.9`. `1.45 <= 1.9` is True. So it becomes 1.
+    This effectively treats the gap as belonging to the upper category (1.5-1.9).
+    This is a reasonable engineering decision to avoid undefined states.
+    Actually, looking at the ranges:
+    0-1.4
+    1.5-1.9
+    2.0-2.9
+    3.0-3.4
+    3.5-4.0
+    There are gaps: (1.4, 1.5), (1.9, 2.0), (2.9, 3.0), (3.4, 3.5).
+    Since the step size of the average is 0.05 (1/20), values like 1.45, 1.95, 2.95, 3.45 are possible.
+    1.45 falls in (1.4, 1.5).
+    1.95 falls in (1.9, 2.0).
+    2.95 falls in (2.9, 3.0).
+    3.45 falls in (3.4, 3.5).
+    I will implement the logic such that it prioritizes the lower bound of the next category if it falls in the gap, or simply use `<=` for the upper bounds of the current categories to capture the gap into the next category.
+    Actually, standard practice for these ranges is usually `[0, 1.4]`, `[1.5, 1.9]`.
+    If `val = 1.45`, it is not in `[0, 1.4]`. It is not in `[1.5, 1.9]`.
+    However, I must return *a* level.
+    I will use the logic:
+    if val <= 1.4: 0
+    elif val <= 1.9: 1
+    elif val <= 2.9: 2
+    elif val <= 3.4: 3
+    else: 4
+    This assigns 1.45 to 1. 1.95 to 2. 2.95 to 3. 3.45 to 4.
+    This seems the most robust interpretation of the provided ranges in a programming context (greedy matching from top to bottom or bottom to top).
+    Actually, looking at the text "0,0-1,4", "1,5-1,9".
+    If I treat them as strict intervals:
+    `if 0 <= val <= 1.4: 0`
+    `if 1.5 <= val <= 1.9: 1`
+    ...
+    If `val = 1.45`, it returns None.
+    To be deterministic and safe, I will assume the ranges are meant to cover the whole space [0, 4] with the gaps being negligible or assigned to the higher tier.
+    I will use the `elif` chain logic which assigns 1.45 to 1. This is consistent with "1,5-1,9" being the next tier.
+    Wait, `1.45` is closer to `1.5` than `1.4`? No, `1.45` is exactly in the middle.
+    I will stick to the `<=` logic for the upper bounds of the lower categories.
+    Wait, if I use `<= 1.4` for 0, then 1.45 is not 0.
+    Then `elif val <= 1.9` for 1. 1.45 is <= 1.9. So it is 1.
+    This effectively treats the gap as part of the upper range.
+    This is acceptable.
+
+    One more check: "Точность важнее краткости." (Accuracy is more important than brevity).
+    I should write clear code.
+
+    Code Structure:
+    1. Define `KEY` constant (list of lists).
+    2. Define `get_level` function or logic inside.
+    3. Implement `score`.
+    4. Add `# AMBIGUITY` comments where needed.
+
+    Wait, `KEY` is large. I can define it inside the function or outside. Outside is cleaner.
+    Wait, `KEY` depends on the text provided. I should copy the table values exactly.
+    I will copy the table values into the code.
+
+    Let's double check the table values.
+    Row 1: 4 3 2 1
+    Row 2: 4 3 2 1
+    Row 3: 1 2 3 4
+    Row 4: 1 2 3 4
+    Row 5: 4 3 2 1
+    Row 6: 1 2 3 4
+    Row 7: 1 2 3 4
+    Row 8: 4 3 2 1
+    Row 9: 1 2 3 4
+    Row 10: 4 3 2 1
+    Row 11: 4 3 2 1
+    Row 12: 1 2 3 4
+    Row 13: 1 2 3 4
+    Row 14: 1 2 3 4
+    Row 15: 4 3 2 1
+    Row 16: 4 3 2 1
+    Row 17: 1 2 3 4
+    Row 18: 1 2 3 4
+    Row 19: 4 3 2 1
+    Row 20: 4 3 2 1
+
+    Row 21: 4 3 2 1
+    Row 22: 1 2 3 4
+    Row 23: 1 2 3 4
+    Row 24: 1 2 3 4
+    Row 25: 1 2 3 4
+    Row 26: 4 3 2 1
+    Row 27: 4 3 2 1
+    Row 28: 1 2 3 4
+    Row 29: 1 2 3 4
+    Row 30: 4 3 2 1
+    Row 31: 1 2 3 4
+    Row 32: 1 2 3 4
+    Row 33: 1 2 3 4
+    Row 34: 1 2 3 4
+    Row 35: 1 2 3 4
+    Row 36: 4 3 2 1
+    Row 37: 1 2 3 4
+    Row 38: 1 2 3 4
+    Row 39: 4 3 2 1
+    Row 40: 1 2 3 4
+
+    Wait, I need to check the prompt's table carefully.
+    21: LT | 4 | 3 | 2 | 1
+    22: LT | 1 | 2 | 3 | 4
+    23: LT | 1 | 2 | 3 | 4
+    24: LT | 1 | 2 | 3 | 4
+    25: LT | 1 | 2 | 3 | 4
+    26: LT | 4 | 3 | 2 | 1
+    27: LT | 4 | 3 | 2 | 1
+    28: LT | 1 | 2 | 3 | 4
+    29: LT | 1 | 2 | 3 | 4
+    30: LT | 4 | 3 | 2 | 1
+    31: LT | 1 | 2 | 3 | 4
+    32: LT | 1 | 2 | 3 | 4
+    33: LT | 1 | 2 | 3 | 4
+    34: LT | 1 | 2 | 3 | 4
+    35: LT | 1 | 2 | 3 | 4
+    36: LT | 4 | 3 | 2 | 1
+    37: LT | 1 | 2 | 3 | 4
+    38: LT | 1 | 2 | 3 | 4
+    39: LT | 4 | 3 | 2 | 1
+    40: LT | 1 | 2 | 3 | 4
+
+    Okay, I will transcribe this into the code.
+    I will also add a check for `len(answers) != 40` to be safe, though contract says it is 40. I'll add a comment about it.
+    I will use `float` for sums.
+    I will use `int` for levels.
+
+    One ambiguity note: The prompt text says "Порядковым номерам выбранных альтернатив по каждому из номеров суждений в ключе соответствует определенное количество баллов".
+    Table: "Строка «4-3-2-1» означает: альтернатива I = 4 балла...".
+    This is consistent.
+
+    Another ambiguity: The text says "Пункты 1–20... альтернативы I «Нет, это не так»...".
+    The prompt says `answers[i-1]` is 1=I, 2=II, 3=III, 4=IV.
+    So `answers[0]` (Item 1) value 1 means Alternative I.
+    Table says for Item 1, Alt I = 4.
+    So if `answers[0] == 1`, score += 4.
+    This is consistent.
+
+    Final check on levels:
+    0: 0.0 - 1.4
+    1: 1.5 - 1.9
+    2: 2.0 - 2.9
+    3: 3.0 - 3.4
+    4: 3.5 - 4.0
+    Implementation:
+    if val <= 1.4: 0
+    elif val <= 1.9: 1
+    elif val <= 2.9: 2
+    elif val <= 3.4: 3
+    else: 4
+    This handles the gaps by pushing them to the higher category.
+    Wait, `val` is average score.
+    If `val` is 0.5 (min possible is 1.0 actually), it is <= 1.4 -> 0.
+    If `val` is 1.0 (min sum 20, avg 1.0).
+    If `val` is 1.4 (sum 28). -> 0.
+    If `val` is 1.45 (sum 29). -> 1.
+    If `val` is 1.5 (sum 30). -> 1.
+    If `val` is 1.9 (sum 38). -> 1.
+    If `val` is 1.95 (sum 39). -> 2.
+    If `val` is 2.0 (sum 40). -> 2.
+    This logic holds.
+
+    One detail: "значения — числа". I will use `float`.
+    "rt_level": 0-4. I will use `int`.
+
+    Ready to write.
+</think>
+
+### Описание алгоритма
+
+1.  **Подготовка ключа:** Создается массив `key`, где каждый элемент (индекс 0–39) соответствует одному пункту методики. Каждый элемент `key[i]` содержит список из 4 чисел, представляющих баллы за выбор альтернатив I, II, III, IV соответственно. Данные берутся строго из таблицы в описании методики.
+2.  **Инициализация сумм:** Переменные `rt_sum` и `lt_sum` инициализируются нулем.
+3.  **Обработка шкалы РТ (Пункты 1–20):**
+    *   Проход по индексу `i` от 0 до 19.
+    *   Для каждого `i` берется ответ `answers[i]`.
+    *   Сумма баллов `rt_sum` увеличивается на значение из `key[i]` по индексу `answers[i] - 1`.
+4.  **Обработка шкалы ЛТ (Пункты 21–40):**
+    *   Проход по индексу `i` от 20 до 39.
+    *   Для каждого `i` берется ответ `answers[i]`.
+    *   Сумма баллов `lt_sum` увеличивается на значение из `key[i]` по индексу `answers[i] - 1`.
+5.  **Расчет средних значений:**
+    *   `rt = rt_sum / 20.0`
+    *   `lt = lt_sum / 20.0`
+6.  **Определение уровней (Level Mapping):**
+    *   Функция `get_level(avg)` определяет категорию (0–4) на основе среднего значения.
+    *   Интервалы: `[0.0, 1.4]` -> 0, `[1.5, 1.9]` -> 1, `[2.0, 2.9]` -> 2, `[3.0, 3.4]` -> 3, `[3.5, 4.0]` -> 4.
+    *   *Примечание:* Из-за возможного шага 0.05 (например, 1.45) существуют пробелы между интервалами (1.4–1.5 и т.д.). В коде для детерминированности значения в «пробел» (например, 1.45) будут отнесены к следующей более высокой категории (1.5–1.9), так как `<= 1.4` ложно, а `<= 1.9` истинно.
+7.  **Формирование результата:** Возврат словаря с ключами `rt_sum`, `lt_sum`, `rt`, `lt`, `rt_level`, `lt_level`.
+
+```python
+# AMBIGUITY: The text defines ranges as "0,0-1,4", "1,5-1,9" etc., creating literal gaps (e.g., 1.4-1.5). 
+# To ensure deterministic behavior without undefined states, the logic assigns values falling in the gap 
+# to the upper category (e.g., 1.45 -> Level 1).
+# AMBIGUITY: The prompt text describes a conclusion generation task ("По каждому ученику следует написать заключение"), 
+# but the function contract only requires returning level codes. The conclusion generation logic is omitted.
+# AMBIGUITY: Floating point comparison precision. Using standard float comparisons is sufficient for the 
+# granularity of this test (step 0.05).
+
+def score(answers):
+    # Define the scoring key based on the provided table.
+    # Index i corresponds to Item i+1.
+    # Each row is [score_for_I, score_for_II, score_for_III, score_for_IV]
+    key = [
+        # Items 1-20: RT (State Anxiety)
+        [4, 3, 2, 1], # 1
+        [4, 3, 2, 1], # 2
+        [1, 2, 3, 4], # 3
+        [1, 2, 3, 4], # 4
+        [4, 3, 2, 1], # 5
+        [1, 2, 3, 4], # 6
+        [1, 2, 3, 4], # 7
+        [4, 3, 2, 1], # 8
+        [1, 2, 3, 4], # 9
+        [4, 3, 2, 1], # 10
+        [4, 3, 2, 1], # 11
+        [1, 2, 3, 4], # 12
+        [1, 2, 3, 4], # 13
+        [1, 2, 3, 4], # 14
+        [4, 3, 2, 1], # 15
+        [4, 3, 2, 1], # 16
+        [1, 2, 3, 4], # 17
+        [1, 2, 3, 4], # 18
+        [4, 3, 2, 1], # 19
+        [4, 3, 2, 1], # 20
+        # Items 21-40: LT (Trait Anxiety)
+        [4, 3, 2, 1], # 21
+        [1, 2, 3, 4], # 22
+        [1, 2, 3, 4], # 23
+        [1, 2, 3, 4], # 24
+        [1, 2, 3, 4], # 25
+        [4, 3, 2, 1], # 26
+        [4, 3, 2, 1], # 27
+        [1, 2, 3, 4], # 28
+        [1, 2, 3, 4], # 29
+        [4, 3, 2, 1], # 30
+        [1, 2, 3, 4], # 31
+        [1, 2, 3, 4], # 32
+        [1, 2, 3, 4], # 33
+        [1, 2, 3, 4], # 34
+        [1, 2, 3, 4], # 35
+        [4, 3, 2, 1], # 36
+        [1, 2, 3, 4], # 37
+        [1, 2, 3, 4], # 38
+        [4, 3, 2, 1], # 39
+        [1, 2, 3, 4], # 40
+    ]
+
+    # Validate input length based on contract
+    if len(answers) != 40:
+        raise ValueError("Contract violation: answers must be a list of length 40.")
+
+    rt_sum = 0
+    lt_sum = 0
+
+    # Process State Anxiety (Items 1-20)
+    for i in range(20):
+        alt = answers[i]
+        # Ensure answer is within 1-4 range (implied by contract, but safe check)
+        if 1 <= alt <= 4:
+            rt_sum += key[i][alt - 1]
+        else:
+            raise ValueError(f"Invalid answer {alt} for item {i+1}. Must be 1-4.")
+
+    # Process Trait Anxiety (Items 21-40)
+    for i in range(20, 40):
+        alt = answers[i]
+        if 1 <= alt <= 4:
+            lt_sum += key[i][alt - 1]
+        else:
+            raise ValueError(f"Invalid answer {alt} for item {i+1}. Must be 1-4.")
+
+    # Calculate averages
+    rt = rt_sum / 20.0
+    lt = lt_sum / 20.0
+
+    # Helper to determine level code based on text ranges
+    # 0: 0.0-1.4, 1: 1.5-1.9, 2: 2.0-2.9, 3: 3.0-3.4, 4: 3.5-4.0
+    def get_level(avg):
+        if avg <= 1.4:
+            return 0
+        elif avg <= 1.9:
+            return 1
+        elif avg <= 2.9:
+            return 2
+        elif avg <= 3.4:
+            return 3
+        else:
+            return 4
+
+    rt_level = get_level(rt)
+    lt_level = get_level(lt)
+
+    return {
+        "rt_sum": rt_sum,
+        "lt_sum": lt_sum,
+        "rt": rt,
+        "lt": lt,
+        "rt_level": rt_level,
+        "lt_level": lt_level
+    }
+```

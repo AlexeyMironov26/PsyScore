@@ -1,0 +1,87 @@
+{
+ "test": "anxiety_rt_lt",
+ "title": "Самооценка тревожности Спилбергера–Ханина (РТ и ЛТ, 40 пунктов 1–4)",
+ "verdict": "RED",
+ "verdict_before_repair": "RED",
+ "versions": [
+  "vD",
+  "vB",
+  "vC",
+  "vR"
+ ],
+ "clusters": [
+  [
+   "vD"
+  ],
+  [
+   "vB"
+  ],
+  [
+   "vC"
+  ],
+  [
+   "vR"
+  ]
+ ],
+ "selected": "vD",
+ "n_inputs": 2363,
+ "n_adversarial": 581,
+ "repaired": true,
+ "model": "Qwen/Qwen3-14B-AWQ",
+ "date": "2026-12-19",
+ "seconds": 2407,
+ "checks": [
+  [
+   "Код выполняется без ошибок на всех входах",
+   true
+  ],
+  [
+   "Результат содержит все ожидаемые ключи",
+   true
+  ],
+  [
+   "Детерминизм: повторный запуск даёт то же",
+   true
+  ],
+  [
+   "Нет обрезки ответов по лимиту токенов",
+   true
+  ],
+  [
+   "Согласие версий: vD | vB | vC | vR",
+   false
+  ]
+ ],
+ "errors": {},
+ "truncated": [],
+ "orig_ok": 3,
+ "gold_eval": {
+  "versions_correct": {
+   "vD": false,
+   "vB": false,
+   "vC": true,
+   "vR": false
+  },
+  "versions_correct_unamb": {
+   "vD": true,
+   "vB": true,
+   "vC": true,
+   "vR": true
+  },
+  "selected_correct": false,
+  "selected_correct_unamb": true
+ },
+ "false_accept": false,
+ "cases": [
+  0,
+  454,
+  1602,
+  4,
+  51,
+  2165,
+  1635,
+  1870,
+  2064,
+  2274
+ ]
+}

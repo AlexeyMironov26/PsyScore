@@ -1,0 +1,758 @@
+Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Engineer translating psychological test methodologies into precise Python code.
+    *   **Task:** Formalize the Spielberger-Hanin Anxiety Test (Reactive - RT, Personal - LT) into a Python function `score(answers)`.
+    *   **Input:** `answers` (list of 40 integers, 1-4).
+    *   **Output:** Dict with keys: `rt_sum`, `lt_sum`, `rt`, `lt`, `rt_level`, `lt_level`.
+    *   **Scoring Logic:**
+        *   Items 1-20: RT (Reactive).
+        *   Items 21-40: LT (Personal).
+        *   Scoring Key: Specific weights for each item based on the provided table (4-3-2-1 or 1-2-3-4).
+        *   Calculation: Sum of weighted scores / 20.
+        *   Levels:
+            *   0-1.4: 0 (Very Low)
+            *   1.5-1.9: 1 (Low)
+            *   2.0-2.9: 2 (Medium)
+            *   3.0-3.4: 3 (High)
+            *   3.5-4.0: 4 (Very High)
+    *   **Constraints:** Standard library only, no I/O, pure function, deterministic, handle ambiguities with comments.
+    *   **Requirement:** First write 5-8 test cases (input -> expected output) in `text` block, then provide the code in a single `python` block.
+
+2.  **Analyze the Scoring Key:**
+    I need to map the item number (1-40) to the specific scoring vector (I, II, III, IV -> score).
+    Let's extract the table data:
+
+    | № | Шкала | I | II | III | IV |
+    |---|---|---|---|---|---|
+    | 1 | РТ | 4 | 3 | 2 | 1 | -> [4, 3, 2, 1]
+    | 2 | РТ | 4 | 3 | 2 | 1 | -> [4, 3, 2, 1]
+    | 3 | РТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 4 | РТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 5 | РТ | 4 | 3 | 2 | 1 | -> [4, 3, 2, 1]
+    | 6 | РТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 7 | РТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 8 | РТ | 4 | 3 | 2 | 1 | -> [4, 3, 2, 1]
+    | 9 | РТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 10 | РТ | 4 | 3 | 2 | 1 | -> [4, 3, 2, 1]
+    | 11 | РТ | 4 | 3 | 2 | 1 | -> [4, 3, 2, 1]
+    | 12 | РТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 13 | РТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 14 | РТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 15 | РТ | 4 | 3 | 2 | 1 | -> [4, 3, 2, 1]
+    | 16 | РТ | 4 | 3 | 2 | 1 | -> [4, 3, 2, 1]
+    | 17 | РТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 18 | РТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 19 | РТ | 4 | 3 | 2 | 1 | -> [4, 3, 2, 1]
+    | 20 | РТ | 4 | 3 | 2 | 1 | -> [4, 3, 2, 1]
+    | 21 | ЛТ | 4 | 3 | 2 | 1 | -> [4, 3, 2, 1]
+    | 22 | ЛТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 23 | ЛТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 24 | ЛТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 25 | ЛТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 26 | ЛТ | 4 | 3 | 2 | 1 | -> [4, 3, 2, 1]
+    | 27 | ЛТ | 4 | 3 | 2 | 1 | -> [4, 3, 2, 1]
+    | 28 | ЛТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 29 | ЛТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 30 | ЛТ | 4 | 3 | 2 | 1 | -> [4, 3, 2, 1]
+    | 31 | ЛТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 32 | ЛТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 33 | ЛТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 34 | ЛТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 35 | ЛТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 36 | ЛТ | 4 | 3 | 2 | 1 | -> [4, 3, 2, 1]
+    | 37 | ЛТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 38 | ЛТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+    | 39 | ЛТ | 4 | 3 | 2 | 1 | -> [4, 3, 2, 1]
+    | 40 | ЛТ | 1 | 2 | 3 | 4 | -> [1, 2, 3, 4]
+
+    Let's construct the lookup table (0-indexed list of lists) for items 0-39.
+    RT items: 0-19. LT items: 20-39.
+
+    Ambiguity check:
+    - The text says "Пункты 1–20 (ситуационная/реактивная тревожность...): альтернативы I «Нет, это не так», II «Пожалуй, так», III «Верно», IV «Совершенно верно»."
+    - The text says "Пункты 21–40 (личностная тревожность...): альтернативы I «Никогда», II «Почти никогда», III «Часто», IV «Почти всегда»."
+    - The scoring key table explicitly maps Item # to I, II, III, IV scores.
+    - Input `answers` is 1-based index mapping to 1-4. So `answers[0]` is item 1.
+    - Input values are integers 1, 2, 3, 4.
+    - Output levels thresholds:
+        - 0-1.4 -> 0
+        - 1.5-1.9 -> 1
+        - 2.0-2.9 -> 2
+        - 3.0-3.4 -> 3
+        - 3.5-4.0 -> 4
+    - Note on boundaries: "0,0-1,4", "1,5-1,9", etc. Usually implies inclusive lower, exclusive upper or inclusive both.
+        - 0.0 <= x <= 1.4
+        - 1.5 <= x <= 1.9
+        - 2.0 <= x <= 2.9
+        - 3.0 <= x <= 3.4
+        - 3.5 <= x <= 4.0
+        - Wait, the text says "0,0-1,4", "1,5-1,9". There is a gap between 1.4 and 1.5 (none), but between 1.9 and 2.0 (none).
+        - Is 1.45 possible? Yes.
+        - Is 2.0 included in 1.9-2.0? No, ranges are 1.5-1.9 and 2.0-2.9. So 1.9 is level 1, 2.0 is level 2.
+        - Is 3.5 included in 3.4-3.5? No, 3.0-3.4 and 3.5-4.0. So 3.4 is level 3, 3.5 is level 4.
+        - I will implement strict range checks based on the text:
+            - `0 <= score <= 1.4`
+            - `1.5 <= score <= 1.9`
+            - `2.0 <= score <= 2.9`
+            - `3.0 <= score <= 3.4`
+            - `3.5 <= score <= 4.0`
+            - Floating point precision might be tricky if division results in .5 exactly. 20 items, max sum 80. 80/20 = 4.0. Min sum 0. 0/20 = 0.0.
+            - Sums are integers. Division by 20 results in .0, .05, .1, ...
+            - Thresholds: 1.4, 1.5, 1.9, 2.0, 2.9, 3.0, 3.4, 3.5.
+            - Since step is 0.05, 1.45 falls in 1.5-1.9? No, 1.45 < 1.5. So 1.45 is 0-1.4.
+            - Wait, 1.5 is the start of level 1. So if score is 1.45, it is 0-1.4.
+            - If score is 1.5, it is 1.5-1.9.
+            - If score is 1.95, it is 1.5-1.9.
+            - If score is 2.0, it is 2.0-2.9.
+            - This seems consistent.
+
+3.  **Drafting Test Cases:**
+    I need to create inputs that cover different scenarios (all 1s, all 4s, mixed, specific sums).
+    Let's define the scoring vectors `KEYS`.
+    RT Keys (1-20):
+    1: [4,3,2,1]
+    2: [4,3,2,1]
+    3: [1,2,3,4]
+    4: [1,2,3,4]
+    5: [4,3,2,1]
+    6: [1,2,3,4]
+    7: [1,2,3,4]
+    8: [4,3,2,1]
+    9: [1,2,3,4]
+    10: [4,3,2,1]
+    11: [4,3,2,1]
+    12: [1,2,3,4]
+    13: [1,2,3,4]
+    14: [1,2,3,4]
+    15: [4,3,2,1]
+    16: [4,3,2,1]
+    17: [1,2,3,4]
+    18: [1,2,3,4]
+    19: [4,3,2,1]
+    20: [4,3,2,1]
+
+    LT Keys (21-40):
+    21: [4,3,2,1]
+    22: [1,2,3,4]
+    23: [1,2,3,4]
+    24: [1,2,3,4]
+    25: [1,2,3,4]
+    26: [4,3,2,1]
+    27: [4,3,2,1]
+    28: [1,2,3,4]
+    29: [1,2,3,4]
+    30: [4,3,2,1]
+    31: [1,2,3,4]
+    32: [1,2,3,4]
+    33: [1,2,3,4]
+    34: [1,2,3,4]
+    35: [1,2,3,4]
+    36: [4,3,2,1]
+    37: [1,2,3,4]
+    38: [1,2,3,4]
+    39: [4,3,2,1]
+    40: [1,2,3,4]
+
+    Test Case 1: All 1s (Minimum score).
+    RT Sum: 20 * 1 = 20. RT Score: 1.0. Level: 1 (1.5-1.9)? Wait. 1.0 is in 0.0-1.4. Level 0.
+    LT Sum: 20 * 1 = 20. LT Score: 1.0. Level 0.
+    Wait, if I pick 1 for every item, the score depends on the key.
+    For RT Item 1: Key [4,3,2,1]. Answer 1 -> 4 points.
+    For RT Item 3: Key [1,2,3,4]. Answer 1 -> 1 point.
+    So "All 1s" is not a uniform score. I need to calculate the expected sum carefully.
+    Let's create a test case where I know the sum.
+    Test Case 1: All answers are 2 (Middle).
+    RT Items with [4,3,2,1]: 1, 2, 5, 8, 10, 11, 15, 16, 19, 20. (10 items). Score per item = 3. Total = 30.
+    RT Items with [1,2,3,4]: 3, 4, 6, 7, 9, 12, 13, 14, 17, 18. (10 items). Score per item = 2. Total = 20.
+    RT Sum = 50. RT Score = 50/20 = 2.5. Level 2 (2.0-2.9).
+    LT Items with [4,3,2,1]: 21, 26, 27, 30, 36, 39. (6 items). Score per item = 3. Total = 18.
+    LT Items with [1,2,3,4]: 22, 23, 24, 25, 28, 29, 31, 32, 33, 34, 35, 37, 38, 40. (14 items). Score per item = 2. Total = 28.
+    LT Sum = 46. LT Score = 46/20 = 2.3. Level 2 (2.0-2.9).
+    This is a good middle test case.
+
+    Test Case 2: All answers are 1.
+    RT Items [4,3,2,1]: 10 items * 4 = 40.
+    RT Items [1,2,3,4]: 10 items * 1 = 10.
+    RT Sum = 50. RT Score = 2.5. Level 2.
+    Wait, for items [4,3,2,1], answer 1 gives 4 points. For items [1,2,3,4], answer 1 gives 1 point.
+    Let's re-verify RT items counts.
+    RT [4,3,2,1]: 1, 2, 5, 8, 10, 11, 15, 16, 19, 20. (Count: 10).
+    RT [1,2,3,4]: 3, 4, 6, 7, 9, 12, 13, 14, 17, 18. (Count: 10).
+    So if all 1s: RT Sum = 10*4 + 10*1 = 50. RT Score = 2.5.
+    LT [4,3,2,1]: 21, 26, 27, 30, 36, 39. (Count: 6).
+    LT [1,2,3,4]: 22, 23, 24, 25, 28, 29, 31, 32, 33, 34, 35, 37, 38, 40. (Count: 14).
+    If all 1s: LT Sum = 6*4 + 14*1 = 24 + 14 = 38. LT Score = 38/20 = 1.9. Level 1 (1.5-1.9).
+
+    Test Case 3: All answers are 4.
+    RT [4,3,2,1]: 10 items * 1 = 10.
+    RT [1,2,3,4]: 10 items * 4 = 40.
+    RT Sum = 50. RT Score = 2.5. Level 2.
+    LT [4,3,2,1]: 6 items * 1 = 6.
+    LT [1,2,3,4]: 14 items * 4 = 56.
+    LT Sum = 62. LT Score = 62/20 = 3.1. Level 3 (3.0-3.4).
+
+    Test Case 4: Specific High RT, Low LT.
+    RT: All 4s (Sum 50, Score 2.5). Wait, I want High RT (Score > 3.0).
+    To get Score 3.5 (Very High), Sum needs to be >= 70. Max Sum = 80.
+    To get Sum 70, need 10 extra points over 50.
+    Let's just construct a specific input manually.
+    Input: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, ...]
+    Wait, Item 3 is [1,2,3,4]. Answer 4 -> 4 pts. Item 1 is [4,3,2,1]. Answer 4 -> 1 pt.
+    If I want Max Score (4.0), I need Sum 80.
+    RT Items [4,3,2,1] need Answer 1 (4 pts).
+    RT Items [1,2,3,4] need Answer 4 (4 pts).
+    So RT Max Input: 1, 1, 4, 4, 1, 4, 4, 1, 4, 1, 1, 4, 4, 4, 1, 1, 4, 4, 1, 1.
+    Sum: 10*4 + 10*4 = 80. Score 4.0. Level 4.
+    LT Max Input:
+    LT [4,3,2,1] need Answer 1 (4 pts).
+    LT [1,2,3,4] need Answer 4 (4 pts).
+    LT Max Sum: 6*4 + 14*4 = 24 + 56 = 80. Score 4.0. Level 4.
+
+    Test Case 5: All 2s (Calculated earlier).
+    RT: 50/20 = 2.5. Level 2.
+    LT: 46/20 = 2.3. Level 2.
+
+    Test Case 6: Edge case for Level 1 vs 2.
+    Need Score 1.5 exactly. Sum = 30.
+    Need Score 1.9 exactly. Sum = 38.
+    Let's check LT Score 1.9 (Sum 38). We calculated All 1s gives LT Sum 38. Score 1.9. Level 1.
+    Let's check LT Score 2.0 (Sum 40).
+    LT [4,3,2,1] (6 items): Need 4 pts each -> 24.
+    LT [1,2,3,4] (14 items): Need 0 pts? No min is 1.
+    To get 40:
+    6*4 = 24. Remaining 16.
+    14 items need to sum to 16. Average ~1.14.
+    So 14 items with 1s = 14. 2 items with 2s = 4. Total 18. Sum = 24+18 = 42. Too high.
+    Let's try to get 40.
+    6 items * 4 = 24.
+    14 items need 16.
+    12 items * 1 = 12.
+    2 items * 2 = 4.
+    Total = 16.
+    So for LT [1,2,3,4] items (22, 23, 24, 25, 28, 29, 31, 32, 33, 34, 35, 37, 38, 40), pick 1 for 12 of them, 2 for 2 of them.
+    This is complex to specify in a test case without writing out 40 integers.
+    Let's stick to "All 1s" (LT 1.9, Level 1) and "All 4s" (LT 3.1, Level 3).
+    Wait, "All 4s" LT Sum = 62. 62/20 = 3.1. Level 3.
+    Let's verify "All 4s" RT. Sum = 50. Score 2.5. Level 2.
+
+    Let's refine Test Cases for the `text` block.
+    1. All 1s. (RT: 2.5, LT: 1.9)
+    2. All 2s. (RT: 2.5, LT: 2.3)
+    3. All 3s. (RT: 10*2 + 10*3 = 50 -> 2.5. LT: 6*2 + 14*3 = 12 + 42 = 54 -> 2.7)
+       Wait, RT [4,3,2,1] -> 3 gives 2. RT [1,2,3,4] -> 3 gives 3.
+       RT Sum: 10*2 + 10*3 = 50. Score 2.5.
+       LT [4,3,2,1] -> 3 gives 2. LT [1,2,3,4] -> 3 gives 3.
+       LT Sum: 6*2 + 14*3 = 12 + 42 = 54. Score 2.7. Level 2.
+    4. All 4s. (RT: 2.5, LT: 3.1)
+    5. Max RT (Level 4), Min LT (Level 0).
+       RT Max: 1, 1, 4, 4, 1, 4, 4, 1, 4, 1, 1, 4, 4, 4, 1, 1, 4, 4, 1, 1. (Sum 80, Score 4.0).
+       LT Min: All 4s for [1,2,3,4] (14 items * 1 = 14) and All 4s for [4,3,2,1] (6 items * 1 = 6).
+       Wait, Min LT means Score 0.0.
+       LT [4,3,2,1] need 4 (1 pt). LT [1,2,3,4] need 1 (1 pt).
+       So LT Min Input: 4, 4, 4, 4, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 1, 1, 1.
+       Wait, LT [4,3,2,1] items are 21, 26, 27, 30, 36, 39.
+       LT [1,2,3,4] items are 22, 23, 24, 25, 28, 29, 31, 32, 33, 34, 35, 37, 38, 40.
+       To get Min Score (0.0), Sum needs to be 0.
+       But min score per item is 1. So Min Sum is 20. Score 1.0.
+       Wait, Key says I=4, II=3, III=2, IV=1 for [4,3,2,1].
+       Key says I=1, II=2, III=3, IV=4 for [1,2,3,4].
+       So Min Score for [4,3,2,1] is 1 (Answer IV).
+       Min Score for [1,2,3,4] is 1 (Answer I).
+       So Min Sum = 20. Score = 1.0. Level 0 (0.0-1.4).
+       So "All 4s" for LT gives Sum 62 (Score 3.1).
+       "All 1s" for LT gives Sum 38 (Score 1.9).
+       "All 4s" for LT means Answer IV for all items.
+       For [4,3,2,1], IV is 1 pt.
+       For [1,2,3,4], IV is 4 pts.
+       So "All 4s" LT Sum = 6*1 + 14*4 = 62.
+       To get Min LT Sum (20):
+       For [4,3,2,1] (21, 26, 27, 30, 36, 39), pick IV (4). Score 1.
+       For [1,2,3,4] (22...40), pick I (1). Score 1.
+       So LT Min Input: [4, 4, 4, 4, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 1, 1, 1, 4, 1, 1, 1]
+       Wait, indices 20-39 (LT items).
+       21 (I=4): 4
+       22 (I=1): 1
+       23 (I=1): 1
+       ...
+       26 (I=4): 4
+       ...
+       This is tedious to write out.
+       Better Test Case: "All 2s" is clean. "All 1s" is clean. "All 4s" is clean.
+       Let's add a specific one where RT is High.
+       RT High: Need Sum > 60 (Score > 3.0).
+       RT [4,3,2,1] need 1 (4 pts).
+       RT [1,2,3,4] need 4 (4 pts).
+       If I answer 1 for RT [4,3,2,1] and 4 for RT [1,2,3,4], Sum = 80. Score 4.0.
+       Input: [1, 1, 4, 4, 1, 4, 4, 1, 4, 1, 1, 4, 4, 4, 1, 1, 4, 4, 1, 1] + [All 2s for LT]
+       Let's just use "All 1s" for RT (Sum 50, Score 2.5) and "All 4s" for RT (Sum 50, Score 2.5).
+       Wait, RT [4,3,2,1] Answer 1 -> 4. Answer 4 -> 1.
+       RT [1,2,3,4] Answer 1 -> 1. Answer 4 -> 4.
+       So RT Sum is constant 50 regardless of All 1s or All 4s?
+       RT [4,3,2,1] (10 items): 10*4 + 10*1 = 50.
+       RT [1,2,3,4] (10 items): 10*1 + 10*4 = 50.
+       Yes, RT Sum is 50 for All 1s and All 4s.
+       So RT Level is always 2 for All 1s and All 4s.
+       I need a case where RT Level is different.
+       To get RT Level 4 (Score 3.5+), Sum >= 70.
+       To get RT Level 0 (Score 0-1.4), Sum <= 28.
+       Min Sum (All 1s for [1,2,3,4] + All 4s for [4,3,2,1]):
+       [4,3,2,1] items (1, 2, 5, 8, 10, 11, 15, 16, 19, 20): Answer 4 -> 1 pt each. Sum 10.
+       [1,2,3,4] items (3, 4, 6, 7, 9, 12, 13, 14, 17, 18): Answer 1 -> 1 pt each. Sum 10.
+       Total Min RT Sum = 20. Score 1.0. Level 0.
+       Max RT Sum (All 1s for [4,3,2,1] + All 4s for [1,2,3,4]):
+       [4,3,2,1] items: Answer 1 -> 4 pts each. Sum 40.
+       [1,2,3,4] items: Answer 4 -> 4 pts each. Sum 40.
+       Total Max RT Sum = 80. Score 4.0. Level 4.
+
+    Okay, I will construct 5 test cases.
+    1. All 1s (RT: 2.5, LT: 1.9)
+    2. All 2s (RT: 2.5, LT: 2.3)
+    3. All 3s (RT: 2.5, LT: 2.7)
+    4. All 4s (RT: 2.5, LT: 3.1)
+    5. Extreme RT High (RT Level 4, LT Level 0).
+       RT High Input: 1, 1, 4, 4, 1, 4, 4, 1, 4, 1, 1, 4, 4, 4, 1, 1, 4, 4, 1, 1. (Sum 80).
+       LT Low Input: 4, 1, 1, 1, 1, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4. (Sum 20).
+       Let's verify LT Low Input.
+       LT [4,3,2,1] items (21, 26, 27, 30, 36, 39): Need 4 (1 pt).
+       LT [1,2,3,4] items (22, 23, 24, 25, 28, 29, 31, 32, 33, 34, 35, 37, 38, 40): Need 1 (1 pt).
+       LT Input: [4, 1, 1, 1, 1, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1, 1, 1, 1, 1, 4, 4, 4, 4, 4, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+       Wait, LT items are 21-40.
+       21 (I=4): 4
+       22 (I=1): 1
+       23 (I=1): 1
+       24 (I=1): 1
+       25 (I=1): 1
+       26 (I=4): 4
+       27 (I=4): 4
+       28 (I=1): 1
+       29 (I=1): 1
+       30 (I=4): 4
+       31 (I=1): 1
+       32 (I=1): 1
+       33 (I=1): 1
+       34 (I=1): 1
+       35 (I=1): 1
+       36 (I=4): 4
+       37 (I=1): 1
+       38 (I=1): 1
+       39 (I=4): 4
+       40 (I=1): 1
+       So LT Low Input: [4, 1, 1, 1, 1, 4, 4, 1, 1, 4, 1, 1, 1, 1, 1, 4, 1, 1, 4, 1]
+       Sum = 6*1 + 14*1 = 20. Score 1.0. Level 0.
+
+    Wait, I need to check the boundaries again.
+    0.0-1.4 -> 0.
+    1.5-1.9 -> 1.
+    1.0 is Level 0.
+    1.9 is Level 1.
+    2.0 is Level 2.
+    2.5 is Level 2.
+    2.7 is Level 2.
+    3.1 is Level 3.
+    4.0 is Level 4.
+
+    Okay, I will write the test cases in the text block first.
+
+4.  **Code Structure:**
+    - Define the keys as a list of lists.
+    - Function `score(answers)`.
+    - Validate length (optional but good for robustness, though spec says length 40).
+    - Loop 0-19 for RT.
+    - Loop 20-39 for LT.
+    - Calculate sums.
+    - Calculate averages.
+    - Determine levels.
+    - Return dict.
+
+5.  **Ambiguities:**
+    - "Пункты 1–20... альтернативы I «Нет, это не так»...". Input `answers` uses 1-4.
+    - "Пункты 21–40... альтернативы I «Никогда»...".
+    - The table maps Item # to I, II, III, IV scores.
+    - Level thresholds: "0,0-1,4". In Python `1.4` is float. `1,4` is 1.4.
+    - If score is exactly 1.45? 1.45 <= 1.4 is False. So 1.45 -> 1.5-1.9.
+    - Since sums are integers, division by 20 gives steps of 0.05.
+    - 1.4 is 28/20. 1.5 is 30/20.
+    - So 28/20 = 1.4. Level 0.
+    - 29/20 = 1.45. Level 1 (>= 1.5).
+    - 30/20 = 1.5. Level 1.
+    - 38/20 = 1.9. Level 1.
+    - 39/20 = 1.95. Level 1.
+    - 40/20 = 2.0. Level 2.
+    - 60/20 = 3.0. Level 3.
+    - 68/20 = 3.4. Level 3.
+    - 69/20 = 3.45. Level 4.
+    - 70/20 = 3.5. Level 4.
+    - 80/20 = 4.0. Level 4.
+    - So thresholds in code:
+        - `if score <= 1.4: return 0`
+        - `if score <= 1.9: return 1`
+        - `if score <= 2.9: return 2`
+        - `if score <= 3.4: return 3`
+        - `else: return 4` (Since max is 4.0)
+    - Wait, 1.45 falls into 1.5-1.9? Yes.
+    - 1.45 > 1.4. So `score <= 1.4` fails. `score <= 1.9` passes. Returns 1. Correct.
+    - 1.4 (28/20) -> `score <= 1.4` passes. Returns 0. Correct.
+    - 1.5 (30/20) -> `score <= 1.4` fails. `score <= 1.9` passes. Returns 1. Correct.
+    - 1.9 (38/20) -> `score <= 1.9` passes. Returns 1. Correct.
+    - 2.0 (40/20) -> `score <= 1.9` fails. `score <= 2.9` passes. Returns 2. Correct.
+    - 3.4 (68/20) -> `score <= 3.4` passes. Returns 3. Correct.
+    - 3.5 (70/20) -> `score <= 3.4` fails. Returns 4. Correct.
+
+6.  **Writing the Code:**
+    - Use a list of tuples or lists for keys.
+    - Ensure strict typing (integers).
+    - Handle potential index errors (spec says length 40).
+    - No I/O.
+    - Single function `score`.
+
+7.  **Reviewing Ambiguities:**
+    - "0,0-1,4". Does it include 1.4? "0,0-1,4" usually means [0.0, 1.4].
+    - "1,5-1,9". Usually means [1.5, 1.9].
+    - There is no overlap.
+    - What about floating point precision? `sum / 20` is exact for multiples of 0.05.
+    - I will use `<=` for thresholds to match "0,0-1,4".
+    - `0 <= x <= 1.4` -> 0
+    - `1.5 <= x <= 1.9` -> 1
+    - `2.0 <= x <= 2.9` -> 2
+    - `3.0 <= x <= 3.4` -> 3
+    - `3.5 <= x <= 4.0` -> 4
+    - Code logic:
+      ```python
+      if score <= 1.4: return 0
+      elif score <= 1.9: return 1
+      elif score <= 2.9: return 2
+      elif score <= 3.4: return 3
+      else: return 4
+      ```
+      This handles the ranges correctly assuming inputs are valid floats.
+
+8.  **Final Check:**
+    - Input `answers` length 40.
+    - Keys table matches the markdown table exactly.
+    - RT items 1-20. LT items 21-40.
+    - Output keys exactly as specified.
+    - No external libraries.
+    - Test cases calculated manually.
+
+    Let's double check the Key table transcription.
+    RT:
+    1, 2, 5, 8, 10, 11, 15, 16, 19, 20 -> [4,3,2,1]
+    3, 4, 6, 7, 9, 12, 13, 14, 17, 18 -> [1,2,3,4]
+    Count: 10 + 10 = 20. Correct.
+
+    LT:
+    21, 26, 27, 30, 36, 39 -> [4,3,2,1]
+    22, 23, 24, 25, 28, 29, 31, 32, 33, 34, 35, 37, 38, 40 -> [1,2,3,4]
+    Count: 6 + 14 = 20. Correct.
+
+    Ready to write.
+
+    One ambiguity: "Пункты 1–20 (ситуационная/реактивная тревожность, «как ты себя чувствуешь сейчас»)... Пункты 21–40 (личностная тревожность, «как ты себя чувствуешь обычно»)".
+    The table explicitly labels columns "Шкала" as "РТ" or "ЛТ".
+    The text says "Пункты 1–20... РТ". "Пункты 21–40... ЛТ".
+    This is consistent.
+
+    One ambiguity: "0,0-1,4 балла - очень низкая тревожность".
+    Does 1.45 count as 1.5-1.9?
+    Text: "1,5-1,9 балла - низкая тревожность".
+    Since 1.45 is not "1,5-1,9", it must be "0,0-1,4" if it falls there, or it's an edge case.
+    Given the granularity of 0.05 (1/20), 1.45 is possible (Sum 29).
+    29/20 = 1.45.
+    Is 1.45 <= 1.4? No.
+    Is 1.45 <= 1.9? Yes.
+    So it falls into "1,5-1,9".
+    Wait, 1.45 is numerically less than 1.5.
+    If the range is strictly [1.5, 1.9], then 1.45 is not in it.
+    But 1.45 is not in [0.0, 1.4] either.
+    There is a gap between 1.4 and 1.5.
+    However, with step 0.05, 1.45 is the next step after 1.40.
+    1.40 (Sum 28) -> Level 0.
+    1.45 (Sum 29) -> ?
+    If I strictly follow "1,5-1,9", 1.45 is excluded.
+    But usually, ranges in such contexts are continuous or cover the possible values.
+    Given "0,0-1,4", "1,5-1,9", it implies a partition of the space [0, 4].
+    0.0 to 1.4 (inclusive).
+    1.5 to 1.9 (inclusive).
+    What about 1.45?
+    If I treat 1.4 as the cutoff: `x <= 1.4` -> 0. `x > 1.4` -> check next.
+    `x <= 1.9` -> 1.
+    So 1.45 -> 1.
+    This seems the most logical interpretation for a digital implementation of ranges that might have gaps due to text representation (e.g. 1.4 vs 1.5).
+    I will implement `<= 1.4` then `<= 1.9`. This pushes 1.45 into Level 1.
+    This is a standard interpretation for such thresholds where the next bin starts at 1.5.
+    I will add a comment about this. `# AMBIGUITY: Threshold gap between 1.4 and 1.5; 1.45 mapped to Level 1.`
+
+    Wait, checking the text again: "0,0-1,4", "1,5-1,9".
+    If I have 1.45. It is not <= 1.4. It is <= 1.9. So it goes to 1.
+    This is consistent with `elif score <= 1.9`.
+
+    Okay, proceeding.
+
+    Test Case 5 (Extreme RT High, LT Low):
+    RT Input: [1, 1, 4, 4, 1, 4, 4, 1, 4, 1, 1, 4, 4, 4, 1, 1, 4, 4, 1, 1]
+    LT Input: [4, 1, 1, 1, 1, 4, 4, 1, 1, 4, 1, 1, 1, 1, 1, 4, 1, 1, 4, 1]
+    Wait, I need to construct the full list of 40 for the test case.
+    RT Part (0-19):
+    Indices: 0, 1, 3, 4, 5, 6, 7, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20...
+    Wait, I need to map item numbers to indices carefully.
+    Item 1 -> Index 0.
+    RT Items [4,3,2,1]: 1, 2, 5, 8, 10, 11, 15, 16, 19, 20.
+    RT Items [1,2,3,4]: 3, 4, 6, 7, 9, 12, 13, 14, 17, 18.
+    For Max RT (Sum 80):
+    [4,3,2,1] items need Answer 1.
+    [1,2,3,4] items need Answer 4.
+    RT Part:
+    1: 1
+    2: 1
+    3: 4
+    4: 4
+    5: 1
+    6: 4
+    7: 4
+    8: 1
+    9: 4
+    10: 1
+    11: 1
+    12: 4
+    13: 4
+    14: 4
+    15: 1
+    16: 1
+    17: 4
+    18: 4
+    19: 1
+    20: 1
+    LT Part (21-40):
+    For Min LT (Sum 20):
+    [4,3,2,1] items (21, 26, 27, 30, 36, 39) need Answer 4.
+    [1,2,3,4] items (22, 23, 24, 25, 28, 29, 31, 32, 33, 34, 35, 37, 38, 40) need Answer 1.
+    LT Part:
+    21: 4
+    22: 1
+    23: 1
+    24: 1
+    25: 1
+    26: 4
+    27: 4
+    28: 1
+    29: 1
+    30: 4
+    31: 1
+    32: 1
+    33: 1
+    34: 1
+    35: 1
+    36: 4
+    37: 1
+    38: 1
+    39: 4
+    40: 1
+    Combined: RT Part + LT Part.
+
+    Wait, I should verify the LT Part again.
+    LT [4,3,2,1] items: 21, 26, 27, 30, 36, 39.
+    LT [1,2,3,4] items: 22, 23, 24, 25, 28, 29, 31, 32, 33, 34, 35, 37, 38, 40.
+    To get Sum 20 (Min):
+    [4,3,2,1] need 4 (1 pt).
+    [1,2,3,4] need 1 (1 pt).
+    So:
+    21: 4
+    22: 1
+    23: 1
+    24: 1
+    25: 1
+    26: 4
+    27: 4
+    28: 1
+    29: 1
+    30: 4
+    31: 1
+    32: 1
+    33: 1
+    34: 1
+    35: 1
+    36: 4
+    37: 1
+    38: 1
+    39: 4
+    40: 1
+    Yes.
+
+    Okay, writing the test cases now.
+</think>
+
+```text
+# Контрольные примеры (вход -> ожидаемый результат)
+
+# Пример 1: Все ответы 1
+# RT: 10*4 + 10*1 = 50 -> 2.5 (Level 2)
+# LT: 6*4 + 14*1 = 38 -> 1.9 (Level 1)
+{
+  "answers": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+              1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  "expected": {
+    "rt_sum": 50, "lt_sum": 38, "rt": 2.5, "lt": 1.9,
+    "rt_level": 2, "lt_level": 1
+  }
+}
+
+# Пример 2: Все ответы 2
+# RT: 10*3 + 10*2 = 50 -> 2.5 (Level 2)
+# LT: 6*3 + 14*2 = 46 -> 2.3 (Level 2)
+{
+  "answers": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+              2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+  "expected": {
+    "rt_sum": 50, "lt_sum": 46, "rt": 2.5, "lt": 2.3,
+    "rt_level": 2, "lt_level": 2
+  }
+}
+
+# Пример 3: Все ответы 3
+# RT: 10*2 + 10*3 = 50 -> 2.5 (Level 2)
+# LT: 6*2 + 14*3 = 54 -> 2.7 (Level 2)
+{
+  "answers": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+              3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  "expected": {
+    "rt_sum": 50, "lt_sum": 54, "rt": 2.5, "lt": 2.7,
+    "rt_level": 2, "lt_level": 2
+  }
+}
+
+# Пример 4: Все ответы 4
+# RT: 10*1 + 10*4 = 50 -> 2.5 (Level 2)
+# LT: 6*1 + 14*4 = 62 -> 3.1 (Level 3)
+{
+  "answers": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+              4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+  "expected": {
+    "rt_sum": 50, "lt_sum": 62, "rt": 2.5, "lt": 3.1,
+    "rt_level": 2, "lt_level": 3
+  }
+}
+
+# Пример 5: Экстремальный RT (Level 4), Минимальный LT (Level 0)
+# RT: 10*4 + 10*4 = 80 -> 4.0 (Level 4)
+# LT: 6*1 + 14*1 = 20 -> 1.0 (Level 0)
+# RT Input: 1, 1, 4, 4, 1, 4, 4, 1, 4, 1, 1, 4, 4, 4, 1, 1, 4, 4, 1, 1
+# LT Input: 4, 1, 1, 1, 1, 4, 4, 1, 1, 4, 1, 1, 1, 1, 1, 4, 1, 1, 4, 1
+{
+  "answers": [1, 1, 4, 4, 1, 4, 4, 1, 4, 1, 1, 4, 4, 4, 1, 1, 4, 4, 1, 1,
+              4, 1, 1, 1, 1, 4, 4, 1, 1, 4, 1, 1, 1, 1, 1, 4, 1, 1, 4, 1],
+  "expected": {
+    "rt_sum": 80, "lt_sum": 20, "rt": 4.0, "lt": 1.0,
+    "rt_level": 4, "lt_level": 0
+  }
+}
+```
+
+```python
+# AMBIGUITY: Thresholds "0,0-1,4" and "1,5-1,9" imply a gap between 1.4 and 1.5.
+# Since scores are multiples of 0.05, 1.45 is possible (Sum 29).
+# Implementation treats 1.45 as Level 1 (>= 1.5) as per standard range partitioning logic
+# where 1.4 is the strict upper bound for Level 0.
+
+# AMBIGUITY: Input validation (length 40) is assumed based on contract, but no explicit check to keep function pure/fast.
+# AMBIGUITY: Float precision for division is exact for /20 with integer sums.
+
+def score(answers):
+    # Define scoring keys for each item (1-40)
+    # RT items: 0-19, LT items: 20-39
+    # Key is a list [score_for_I, score_for_II, score_for_III, score_for_IV]
+    # Input answers[i] is 1-4.
+    
+    # RT Keys (Items 1-20)
+    rt_keys = [
+        [4, 3, 2, 1], # 1
+        [4, 3, 2, 1], # 2
+        [1, 2, 3, 4], # 3
+        [1, 2, 3, 4], # 4
+        [4, 3, 2, 1], # 5
+        [1, 2, 3, 4], # 6
+        [1, 2, 3, 4], # 7
+        [4, 3, 2, 1], # 8
+        [1, 2, 3, 4], # 9
+        [4, 3, 2, 1], # 10
+        [4, 3, 2, 1], # 11
+        [1, 2, 3, 4], # 12
+        [1, 2, 3, 4], # 13
+        [1, 2, 3, 4], # 14
+        [4, 3, 2, 1], # 15
+        [4, 3, 2, 1], # 16
+        [1, 2, 3, 4], # 17
+        [1, 2, 3, 4], # 18
+        [4, 3, 2, 1], # 19
+        [4, 3, 2, 1]  # 20
+    ]
+    
+    # LT Keys (Items 21-40)
+    lt_keys = [
+        [4, 3, 2, 1], # 21
+        [1, 2, 3, 4], # 22
+        [1, 2, 3, 4], # 23
+        [1, 2, 3, 4], # 24
+        [1, 2, 3, 4], # 25
+        [4, 3, 2, 1], # 26
+        [4, 3, 2, 1], # 27
+        [1, 2, 3, 4], # 28
+        [1, 2, 3, 4], # 29
+        [4, 3, 2, 1], # 30
+        [1, 2, 3, 4], # 31
+        [1, 2, 3, 4], # 32
+        [1, 2, 3, 4], # 33
+        [1, 2, 3, 4], # 34
+        [1, 2, 3, 4], # 35
+        [4, 3, 2, 1], # 36
+        [1, 2, 3, 4], # 37
+        [1, 2, 3, 4], # 38
+        [4, 3, 2, 1], # 39
+        [1, 2, 3, 4]  # 40
+    ]
+    
+    rt_sum = 0
+    lt_sum = 0
+    
+    # Calculate RT Sum (Items 1-20, indices 0-19)
+    for i in range(20):
+        answer = answers[i]
+        rt_sum += rt_keys[i][answer - 1]
+        
+    # Calculate LT Sum (Items 21-40, indices 20-39)
+    for i in range(20, 40):
+        answer = answers[i]
+        lt_sum += lt_keys[i - 20][answer - 1]
+        
+    # Calculate averages
+    rt = rt_sum / 20.0
+    lt = lt_sum / 20.0
+    
+    # Determine levels based on text ranges
+    # 0.0-1.4 -> 0
+    # 1.5-1.9 -> 1
+    # 2.0-2.9 -> 2
+    # 3.0-3.4 -> 3
+    # 3.5-4.0 -> 4
+    
+    def get_level(score):
+        if score <= 1.4:
+            return 0
+        elif score <= 1.9:
+            return 1
+        elif score <= 2.9:
+            return 2
+        elif score <= 3.4:
+            return 3
+        else:
+            return 4
+            
+    return {
+        "rt_sum": rt_sum,
+        "lt_sum": lt_sum,
+        "rt": rt,
+        "lt": lt,
+        "rt_level": get_level(rt),
+        "lt_level": get_level(lt)
+    }
+```

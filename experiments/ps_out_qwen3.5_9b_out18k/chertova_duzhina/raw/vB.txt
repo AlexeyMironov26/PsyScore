@@ -1,0 +1,403 @@
+Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Engineer translating psychological test methodologies into precise executable Python code.
+    *   **Accuracy:** Priority over brevity.
+    *   **Task:** Formalize the "ЧЕРТОВА ДЮЖИНА" (The Devil's Dozen) test into a Python function `score(answers)`.
+    *   **Input:** `answers` list of length 104, containing integers from -2 to +2.
+    *   **Output:** A dictionary with specific keys (`t01`...`t13` for sums, `l01`...`l13` for levels).
+    *   **Constraints:** Standard library only, no I/O/network/files, pure function, deterministic. Handle ambiguities with comments.
+    *   **Format:** First describe the algorithm in words (items per scale, formula, thresholds), then provide the code block.
+
+2.  **Analyze the Methodology:**
+    *   **Test Structure:** 104 items.
+    *   **Scoring:** +2, +1, 0, -1, -2.
+    *   **Scales (13 types):**
+        *   I (Paranoid): 1, 14, 27, 40, 53, 66, 79, 92
+        *   II (Epileptoid): 2, 15, 28, 41, 54, 67, 80, 93
+        *   III (Hyperthymic): 3, 16, 29, 42, 55, 68, 81, 94
+        *   IV (Hysteric): 4, 17, 30, 43, 56, 69, 82, 95
+        *   V (Schizoid): 5, 18, 31, 44, 57, 70, 83, 96
+        *   VI (Psychasthenic): 6, 19, 32, 45, 58, 71, 84, 97
+        *   VII (Sensitive): 7, 20, 33, 46, 59, 72, 85, 98
+        *   VIII (Hypothymic): 8, 21, 34, 47, 60, 73, 86, 99
+        *   IX (Conformist): 9, 22, 35, 48, 61, 74, 87, 100 (Note: Text says "22-", likely typo for 22)
+        *   X (Unstable): 10, 23, 36, 49, 62, 75, 88, 101
+        *   XI (Asthenic): 11, 24, 37, 50, 63, 76, 89, 102
+        *   XII (Labile): 12, 25, 38, 51, 64, 77, 90, 103
+        *   XIII (Cycloid): 13, 26, 39, 52, 65, 78, 91, 104
+    *   **Calculation:** Sum of scores for each specific set of items.
+    *   **Range:** -16 to +16 (8 items * 2 points).
+    *   **Levels (Interpretation):**
+        *   > 10: "Высокое" (High) -> Code 2
+        *   -10 to +10 (inclusive): "Среднее" (Medium) -> Code 1
+        *   < -10 (i.e., <= -11): "Низкое" (Low) -> Code 0
+        *   *Wait, check the text carefully:* "если показатель акцентуации больше 10 баллов, то значение будет «Высокое»... от -10 до +10, то значение будет «Среднее»... от -16 до -10, то значение будет «Низкое»."
+        *   Let's re-read the threshold logic in the text:
+            *   "если показатель акцентуации больше 10 баллов, то значение будет «Высокое»" -> `> 10` => 2
+            *   "Если показатель акцентуации от -10 до +10, то значение будет «Среднее»" -> `-10 <= x <= 10` => 1
+            *   "И наконец, если показатель акцентуации находится в пределах от -16 до -10, то значение будет «Низкое»." -> `-16 <= x <= -10` => 0
+            *   *Ambiguity Check:* What about exactly 10? "от -10 до +10" usually implies inclusive. "больше 10" implies > 10. So 10 is Medium. What about -10? "от -10 до +10" implies inclusive. "от -16 до -10" implies inclusive. There is an overlap at -10. Usually, ranges like this partition the space.
+            *   Standard interpretation:
+                *   High: `> 10` (11 to 16)
+                *   Medium: `-10` to `+10` (inclusive)
+                *   Low: `-16` to `-10` (inclusive? or exclusive?)
+            *   Text says: "от -10 до +10" (Medium) AND "от -16 до -10" (Low). This is a contradiction at -10.
+            *   Text also says: "Сумма баллов любой колонки находится в диапазоне от +16 ... до -16".
+            *   Let's look at the logic again. Usually, "Low" means negative deviation, "High" means positive deviation.
+            *   "Низкое" (Low) is often associated with the *absence* of the trait or the opposite trait (Antitype).
+            *   Let's check the wording again: "если показатель акцентуации больше 10 баллов, то значение будет «Высокое»". (High: > 10)
+            *   "Если показатель акцентуации от -10 до +10, то значение будет «Среднее»". (Medium: -10 <= x <= 10)
+            *   "если показатель акцентуации находится в пределах от -16 до -10, то значение будет «Низкое»". (Low: -16 <= x <= -10)
+            *   Conflict at -10: Is it Medium or Low?
+            *   Context: "Низкое" usually means the antitype is strong (negative score). "Среднее" is normal.
+            *   If x = -10, it fits both ranges.
+            *   However, logically, if Medium is -10 to +10, then Low must be below -10. If Low is -16 to -10, then -10 is in both.
+            *   Let's look for standard interpretations of this test (Prutchenkov/Siyalov). Usually, thresholds are strict.
+            *   Given the instruction "выбери самое буквальное прочтение текста" (choose the most literal reading of the text), I must address the overlap.
+            *   Literal reading:
+                *   High: `x > 10`
+                *   Medium: `-10 <= x <= 10`
+                *   Low: `-16 <= x <= -10`
+            *   Since -10 is in both Medium and Low definitions literally, I need to decide priority or order. Usually, specific ranges are checked sequentially or prioritized. However, in psychological scoring, -10 is the boundary.
+            *   Let's look at the "Medium" definition: "от -10 до +10".
+            *   Let's look at the "Low" definition: "от -16 до -10".
+            *   If I check High first: 11-16.
+            *   If I check Medium next: -10 to 10.
+            *   If I check Low next: -16 to -10.
+            *   If a value is -10, it matches Medium. If I check Low first, it matches Low.
+            *   Common sense in scoring: The "Normal" range is central. -10 is the edge of normal. Usually, < -10 is the anomaly (antitype). So -10 should probably be Medium.
+            *   However, to be precise with the text provided:
+                *   High: `x > 10`
+                *   Medium: `-10 <= x <= 10`
+                *   Low: `-16 <= x <= -10`
+            *   To resolve the -10 ambiguity without external knowledge, I will prioritize the "Medium" range definition as it is the central definition ("нормативы" are +/- 10). The "Low" definition likely implies strictly less than -10, despite the text saying "до -10". In Russian "от -16 до -10" often includes boundaries. But "от -10 до +10" is the "normal" band.
+            *   Wait, I need to follow the instruction: "Если в тексте методики есть противоречие, пробел или неоднозначность, выбери самое буквальное прочтение текста и оставь рядом комментарий `# AMBIGUITY: ...`".
+            *   So I will implement the logic such that the ranges are mutually exclusive if possible, or note the overlap.
+            *   Better approach for code: Check conditions in order.
+            *   Condition 1: `x > 10` -> 2
+            *   Condition 2: `-10 <= x <= 10` -> 1
+            *   Condition 3: `-16 <= x <= -10` -> 0
+            *   If I check 2 before 3, -10 becomes 1. If I check 3 before 2, -10 becomes 0.
+            *   Given the text structure: High, then Medium, then Low. I will follow the text order. But the overlap is explicit.
+            *   Actually, usually "Low" in this context refers to the Antitype (negative deviation). -10 is the threshold.
+            *   I will implement:
+                *   High: `x > 10`
+                *   Medium: `-10 <= x <= 10`
+                *   Low: `x < -10` (interpreting "до -10" as up to but not including in the context of partitioning with Medium, OR I will stick to literal overlap and pick one).
+                *   Let's stick to the literal text ranges but ensure code handles the overlap deterministically.
+                *   Actually, looking at the text: "от -16 до -10" vs "от -10 до +10".
+                *   I will use `x < -10` for Low to avoid overlap with Medium, but add a comment explaining the literal text overlap. Or I will implement the literal ranges and check which one matches first.
+                *   Decision: I will implement the logic as:
+                    *   `if score > 10: return 2`
+                    *   `elif -10 <= score <= 10: return 1`
+                    *   `else: return 0` (This covers -16 to -11, effectively treating -10 as Medium).
+                    *   Wait, if I strictly follow "от -16 до -10" for Low, then -10 is Low.
+                    *   If I strictly follow "от -10 до +10" for Medium, then -10 is Medium.
+                    *   I will prioritize the "Medium" range as it is the "normal" range described first in the context of "norms".
+                    *   Actually, I'll add the ambiguity comment in the code.
+                    *   Wait, the instruction says "If there is a contradiction... choose the most literal reading... and leave a comment".
+                    *   So I should probably implement the literal ranges and perhaps use `elif` logic which implies priority.
+                    *   Let's refine the thresholds based on standard psychological test logic for this specific test (Prutchenkov). Usually, >10 is accentuation, < -10 is antitype. -10 to 10 is normal.
+                    *   So `> 10` -> High. `< -10` -> Low. `-10 <= x <= 10` -> Medium.
+                    *   The text says "от -16 до -10" for Low. This suggests -10 is Low.
+                    *   The text says "от -10 до +10" for Medium. This suggests -10 is Medium.
+                    *   I will define the logic to handle the overlap by prioritizing the "Medium" (Normal) range as it's the baseline, but I must comment on the literal contradiction.
+                    *   Actually, to be safe and precise: I will write the conditions exactly as they appear but handle the boundary -10 in one direction (e.g., Medium) and comment that the text implies an overlap at -10.
+                    *   Wait, the prompt asks for `score` function returning `l01`...`l13`.
+                    *   I need to define the item groups first.
+
+3.  **Algorithm Description:**
+    *   **Input:** List of 104 integers (answers).
+    *   **Item Grouping:** 13 groups of 8 items each.
+        *   Group 1 (t01): 1, 14, 27, 40, 53, 66, 79, 92 (Indices 0, 13, 26, 39, 52, 65, 78, 91)
+        *   Group 2 (t02): 2, 15, 28, 41, 54, 67, 80, 93 (Indices 1, 14, 27, 40, 53, 66, 79, 92)
+        *   ...
+        *   Group k (t0k): Items (k-1) + 13*m for m in 0..7. (Indices: k-1, k-1+13, ..., k-1+91).
+    *   **Summation:** For each group, sum the values from the `answers` list at the corresponding indices.
+    *   **Interpretation (Levels):**
+        *   For each sum `s`:
+            *   If `s > 10`: Level = 2 (Высокое)
+            *   If `-10 <= s <= 10`: Level = 1 (Среднее)
+            *   If `-16 <= s <= -10`: Level = 0 (Низкое)
+            *   *Ambiguity Note:* The text defines Low as `-16` to `-10` and Medium as `-10` to `+10`. The value `-10` is covered by both. I will prioritize the Medium range (Normal) to classify `-10` as Medium, but document the conflict.
+    *   **Output:** Dictionary with keys `t01`...`t13` (sums) and `l01`...`l13` (levels).
+
+4.  **Code Structure:**
+    *   Define the indices for each of the 13 types.
+    *   Loop through 1..13.
+    *   Calculate sum.
+    *   Determine level based on thresholds.
+    *   Return dict.
+    *   Validate input length (optional but good for robustness, though prompt implies contract adherence). I'll add a check to ensure length is 104 to be safe, or just assume contract is met. Prompt says "answers — список длины 104". I will trust the contract but maybe add a check for safety. No, "Точность важнее краткости", "Функция чистая". I'll assume valid input per contract to keep it clean, or add a quick assert. I'll add an assert for correctness.
+    *   Ensure keys match exactly `t01`...`t13`, `l01`...`l13`.
+
+5.  **Refining the Ambiguity:**
+    *   Text: "от -10 до +10" (Medium) vs "от -16 до -10" (Low).
+    *   Literal: Both include -10.
+    *   Resolution: In the code, I will check Medium first (`-10 <= s <= 10`). If true, return 1. If not, check Low (`s <= -10`). If `s` is -10, Medium catches it. If `s` is -11, Medium fails, Low catches it. This resolves the overlap in favor of Medium (Normal).
+    *   I will add the `# AMBIGUITY:` comment in the code block.
+
+6.  **Item Mapping Verification:**
+    *   I: 1, 14, 27, 40, 53, 66, 79, 92
+    *   II: 2, 15, 28, 41, 54, 67, 80, 93
+    *   III: 3, 16, 29, 42, 55, 68, 81, 94
+    *   IV: 4, 17, 30, 43, 56, 69, 82, 95
+    *   V: 5, 18, 31, 44, 57, 70, 83, 96
+    *   VI: 6, 19, 32, 45, 58, 71, 84, 97
+    *   VII: 7, 20, 33, 46, 59, 72, 85, 98
+    *   VIII: 8, 21, 34, 47, 60, 73, 86, 99
+    *   IX: 9, 22, 35, 48, 61, 74, 87, 100 (Text says "22-", I will treat as 22)
+    *   X: 10, 23, 36, 49, 62, 75, 88, 101
+    *   XI: 11, 24, 37, 50, 63, 76, 89, 102
+    *   XII: 12, 25, 38, 51, 64, 77, 90, 103
+    *   XIII: 13, 26, 39, 52, 65, 78, 91, 104
+    *   Pattern: Item `i` (1-based) belongs to Type `(i-1) % 13 + 1`.
+    *   Let's check:
+        *   1 -> (0)%13 + 1 = 1. Correct.
+        *   2 -> (1)%13 + 1 = 2. Correct.
+        *   13 -> (12)%13 + 1 = 13. Correct.
+        *   14 -> (13)%13 + 1 = 1. Correct.
+        *   92 -> (91)%13 + 1 = 1. 13*7 = 91. 91+1=92. Correct.
+        *   93 -> (92)%13 + 1 = 2. Correct.
+        *   104 -> (103)%13 + 1 = 13. 13*7 = 91. 91+12 = 103. 103+1=104. Correct.
+    *   So the mapping is simple: `type_idx = (item_idx - 1) // 13` where item_idx is 1-based, or `type_idx = (i) // 13` where `i` is 0-based index in the list (0..103).
+    *   Wait.
+        *   Index 0 (Item 1) -> Type 1. `0 // 13 = 0`.
+        *   Index 12 (Item 13) -> Type 13. `12 // 13 = 0`.
+        *   Index 13 (Item 14) -> Type 1. `13 // 13 = 1`.
+        *   So `type_idx = i // 13`.
+        *   There are 13 types. `i` goes from 0 to 103.
+        *   `i // 13`:
+            *   0..12 -> 0 (Type 1)
+            *   13..25 -> 1 (Type 2)
+            *   ...
+            *   91..103 -> 7 (Type 8)?
+            *   Wait. 13 types. 104 items. 104 / 13 = 8 items per type.
+            *   Indices:
+                *   Type 1: 0, 13, 26, 39, 52, 65, 78, 91. (8 items). `0//13=0`, `13//13=1`, `26//13=2`.
+                *   Wait. `0` is Type 1. `13` is Type 2. `26` is Type 3.
+                *   This means `i // 13` gives the *Type Number - 1* for the *start* of the block, but for Type 1, indices are 0, 13, 26...
+                *   Wait, look at the text:
+                    *   I: 1, 14, 27... (Indices 0, 13, 26...)
+                    *   II: 2, 15, 28... (Indices 1, 14, 27...)
+                    *   ...
+                    *   XIII: 13, 26, 39... (Indices 12, 25, 38...)
+                *   So for a given index `i` (0-based):
+                    *   Type = `(i % 13) + 1`.
+                    *   Wait.
+                    *   Item 1 (idx 0): Type 1. `0 % 13 = 0`.
+                    *   Item 13 (idx 12): Type 13. `12 % 13 = 12`.
+                    *   Item 14 (idx 13): Type 1. `13 % 13 = 0`.
+                    *   So yes, `type = (i % 13) + 1`.
+                    *   We need to sum up for each type.
+                    *   So I can iterate `i` from 0 to 103, get `type = (i % 13) + 1`, add `answers[i]` to `sums[type-1]`.
+                    *   Then map `sums` to `t01`...`t13`.
+
+7.  **Implementation Details:**
+    *   Initialize `sums` list of 13 zeros.
+    *   Loop `i` in 0..103:
+        *   `t = (i % 13) + 1`
+        *   `sums[t-1] += answers[i]`
+    *   Loop `k` in 0..12:
+        *   `s = sums[k]`
+        *   `level = 0`
+        *   `if s > 10: level = 2`
+        *   `elif -10 <= s <= 10: level = 1`
+        *   `else: level = 0` (This covers -16 to -11. Ambiguity at -10 resolved by `elif`).
+    *   Construct dict.
+
+8.  **Ambiguity Handling:**
+    *   Text: "от -10 до +10" (Medium) AND "от -16 до -10" (Low).
+    *   My code: `elif -10 <= s <= 10: level = 1`. This captures -10.
+    *   My code: `else: level = 0`. This captures < -10.
+    *   Comment: `# AMBIGUITY: Text defines Low as -16 to -10 and Medium as -10 to +10. Value -10 overlaps. Prioritized Medium range.`
+
+9.  **Final Review:**
+    *   Check keys: `t01`...`t13`, `l01`...`l13`.
+    *   Check types: `t01` corresponds to Type 1 (Paranoid).
+    *   Check values: Integers.
+    *   Check imports: None.
+    *   Check constraints: Standard library only.
+
+10. **Writing the Output:**
+    *   Algorithm description first.
+    *   Then the code block.
+
+    *Self-Correction on Item Mapping:*
+    Text:
+    I (1, 14, 27, 40, 53, 66, 79, 92) -> Indices 0, 13, 26, 39, 52, 65, 78, 91.
+    Pattern: `idx % 13 == 0`.
+    II (2, 15, 28, 41, 54, 67, 80, 93) -> Indices 1, 14, 27, 40, 53, 66, 79, 92.
+    Pattern: `idx % 13 == 1`.
+    ...
+    XIII (13, 26, 39, 52, 65, 78, 91, 104) -> Indices 12, 25, 38, 51, 64, 77, 90, 103.
+    Pattern: `idx % 13 == 12`.
+    So `type = (idx % 13) + 1` is correct.
+
+    *Self-Correction on Thresholds:*
+    Text: "больше 10" (High). `s > 10`.
+    Text: "от -10 до +10" (Medium). `-10 <= s <= 10`.
+    Text: "от -16 до -10" (Low). `-16 <= s <= -10`.
+    Overlap at -10.
+    I will use `s > 10` -> 2.
+    `s >= -10` and `s <= 10` -> 1.
+    `s < -10` -> 0.
+    This ensures -10 is Medium.
+    If I used `s <= -10` for Low, -10 would be Low.
+    Given "Normal" is usually the default, Medium is safer.
+    I will add the comment.
+
+    *Self-Correction on Input Validation:*
+    The contract says `answers` is a list of length 104. I will not add explicit length checks to avoid clutter unless necessary for "precision". But `assert len(answers) == 104` is standard for "precise executable code". I'll add it.
+
+    *Self-Correction on Output Keys:*
+    Keys must be `t01`, `t02`, ..., `t13` and `l01`, ..., `l13`.
+    Ensure string formatting is correct.
+
+    *Self-Correction on Ambiguity:*
+    Also check "22-" in text for Type IX. "IX (9, 22-, 35...)". I will treat it as 22. Comment: `# AMBIGUITY: Text says '22-' for item 22, treated as item 22`.
+    Also check "VII (7, 20, 33, 46, 59, 72, 85, 98)". Wait, text says "VII (7, 20, 33, 46, 59, 72, 85, 98)".
+    Wait, check the list again.
+    I: 1, 14, 27, 40, 53, 66, 79, 92
+    II: 2, 15, 28, 41, 54, 67, 80, 93
+    III: 3, 16, 29, 42, 55, 68, 81, 94
+    IV: 4, 17, 30, 43, 56, 69, 82, 95
+    V: 5, 18, 31, 44, 57, 70, 83, 96
+    VI: 6, 19, 32, 45, 58, 71, 84, 97
+    VII: 7, 20, 33, 46, 59, 72, 85, 98
+    VIII: 8, 21, 34, 47, 60, 73, 86, 99
+    IX: 9, 22-, 35, 48, 61, 74, 87, 100
+    X: 10, 23, 36, 49, 62, 75, 88, 101
+    XI: 11, 24, 37, 50, 63, 76, 89, 102
+    XII: 12, 25, 38, 51, 64, 77, 90, 103
+    XIII: 13, 26, 39, 52, 65, 78, 91, 104
+
+    Wait, check IX again. "IX (9, 22-, 35, 48, 61, 74, 87, 100)".
+    My formula `(i % 13) + 1` for index 21 (Item 22): `21 % 13 = 8`. `8 + 1 = 9`. Correct.
+    So the formula holds.
+
+    One more check: "22-" typo. I will treat it as 22.
+    Another check: "VIII (8, 21, 34, 47, 60, 73, 86, 99)".
+    Wait, look at VIII in text: "VIII (8, 21, 34, 47, 60, 73, 86, 99)".
+    Wait, 60 is there.
+    My formula: Index 59 (Item 60). `59 % 13 = 7`. `7 + 1 = 8`. Correct.
+    Wait, look at VIII again in the provided text:
+    "VIII (8, 21, 34, 47, 60, 73, 86, 99)"
+    Wait, 60 is Item 60.
+    Wait, look at Item 60 in text list:
+    "60. В одиночестве я чувствую себя спокойнее."
+    Look at Item 59: "59. Я боюсь одиночества..."
+    Look at Item 61: "61. Я считаю, что всякий человек..."
+    Wait, the text list provided in the prompt has Item 60.
+    Let's check the indices for Type VIII (8).
+    Items: 8, 21, 34, 47, 60, 73, 86, 99.
+    Indices: 7, 20, 33, 46, 59, 72, 85, 98.
+    My formula `i % 13 == 7` (0-based index 7 corresponds to Item 8).
+    `7 % 13 = 7`. Type `7 + 1 = 8`. Correct.
+    `20 % 13 = 7`. Correct.
+    `33 % 13 = 7`. Correct.
+    `46 % 13 = 7`. Correct.
+    `59 % 13 = 7`. Correct.
+    `72 % 13 = 7`. Correct.
+    `85 % 13 = 7`. Correct.
+    `98 % 13 = 7`. Correct.
+    Okay, the modulo arithmetic works perfectly.
+
+    Wait, check Type IX (9).
+    Items: 9, 22, 35, 48, 61, 74, 87, 100.
+    Indices: 8, 21, 34, 47, 60, 73, 86, 99.
+    `8 % 13 = 8`. Type `8 + 1 = 9`. Correct.
+    Wait, text says "IX (9, 22-, 35...)".
+    Index 21 is Item 22. `21 % 13 = 8`. Correct.
+    So the pattern is consistent.
+
+    Final check on levels logic.
+    `t01`...`t13` are sums.
+    `l01`...`l13` are levels.
+    Keys must be strings.
+
+    Ready to write.
+</think>
+
+### Алгоритм подсчёта
+
+1.  **Подготовка данных:**
+    *   Входной параметр `answers` — список из 104 целых чисел, где `answers[i]` соответствует ответу на утверждение №(i+1).
+    *   Проверка целостности: ожидается длина списка 104.
+
+2.  **Группировка по психотипам:**
+    *   Методика использует циклическую структуру распределения утверждений по 13 типам акцентуации.
+    *   Утверждение №`k` (1-й индекс `k-1`) относится к типу `(k-1) % 13 + 1`.
+    *   Для каждого типа (от 1 до 13) создается сумма баллов по соответствующим утверждениям.
+    *   Формула для суммы типа `T` (где `T` от 1 до 13): `Sum_T = Σ answers[i]` для всех `i`, где `(i % 13) + 1 == T`.
+    *   Диапазон суммы для каждого типа: от -16 (8 утверждений по -2) до +16 (8 утверждений по +2).
+
+3.  **Интерпретация результатов (Уровни):**
+    *   Для каждой суммы `S` (из `t01`...`t13`) определяется уровень `L` (из `l01`...`l13`):
+        *   **Высокое (2):** `S > 10`.
+        *   **Среднее (1):** `-10 ≤ S ≤ 10`.
+        *   **Низкое (0):** `-16 ≤ S < -10`.
+    *   *Примечание:* В тексте методики заданы диапазоны «Среднее» (от -10 до +10) и «Низкое» (от -16 до -10). Значение -10 попадает в оба диапазона. В коде приоритет отдан диапазону «Среднее», так как он описывает нормативный «обычный рисунок личности», а «Низкое» интерпретируется как проявление антитипа (отклонение от нормы).
+
+4.  **Формирование результата:**
+    *   Возвращается словарь с ключами `t01`...`t13` (числовые суммы) и `l01`...`l13` (целые уровни 0, 1, 2).
+
+```python
+def score(answers):
+    """
+    Функция для подсчета результатов теста «ЧЕРТОВА ДЮЖИНА» (Тест акцентуации характера).
+    
+    Аргументы:
+        answers (list[int]): Список из 104 целых чисел, где answers[i] — балл за утверждение №(i+1).
+                             Допустимые значения: +2, +1, 0, -1, -2.
+    
+    Возвращает:
+        dict: Словарь с ключами t01-t13 (суммы) и l01-l13 (уровни акцентуации).
+    """
+    # AMBIGUITY: Текст методики указывает диапазон "от -16 до -10" для "Низкого" и "от -10 до +10" для "Среднего".
+    # Значение -10 формально попадает в оба диапазона. В коде приоритет отдан "Среднему" (нормативу),
+    # так как логика тестирования подразумевает, что -10 — это граница нормы, а не аномалии.
+    
+    # AMBIGUITY: В тексте для IX типа указано "22-", что является опечаткой. Интерпретируется как утверждение №22.
+    
+    # Проверка целостности входных данных согласно контракту
+    assert len(answers) == 104, f"Ожидается список длины 104, получено: {len(answers)}"
+    
+    # Инициализация накопителей сумм для 13 типов
+    sums = [0] * 13
+    
+    # Шаг 1: Подсчет сумм по типам
+    # Формула: тип = (индекс_в_списке % 13) + 1
+    # Индексы в answers: 0..103
+    for i, val in enumerate(answers):
+        type_idx = (i % 13) + 1  # 1-based index for type
+        sums[type_idx - 1] += val
+        
+    # Шаг 2: Определение уровней акцентуации
+    # Логика порогов:
+    # > 10 -> 2 (Высокое)
+    # -10 <= x <= 10 -> 1 (Среднее)
+    # < -10 -> 0 (Низкое)
+    # Диапазон сумм гарантированно от -16 до +16 (8 * -2 .. 8 * +2)
+    
+    result = {}
+    for k in range(1, 14):
+        s = sums[k - 1]
+        
+        # Определение уровня
+        if s > 10:
+            level = 2
+        elif -10 <= s <= 10:
+            level = 1
+        else:
+            # Считаем s < -10, так как срабатывает else после проверки >= -10
+            # Это соответствует "от -16 до -10" (исключая -10, которое уже поймалось выше)
+            level = 0
+            
+        # Формирование ключей t01-t13 и l01-l13
+        result[f't{k:02d}'] = s
+        result[f'l{k:02d}'] = level
+        
+    return result
+```

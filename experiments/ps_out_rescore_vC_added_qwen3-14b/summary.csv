@@ -1,0 +1,12 @@
+test,verdict,verdict_before,clusters,selected,n_inputs,n_adv,selected_correct,selected_correct_unamb,false_accept,versions_correct,errors
+anxiety_rt_lt,RED,RED,"[['vD'], ['vB'], ['vC'], ['vR']]",vD,2363,581,False,True,False,"{""vD"": false, ""vB"": false, ""vC"": true, ""vR"": false}",{}
+balashova,GREEN,GREEN,"[['vD', 'vB', 'vC']]",vD,1012,0,True,True,False,"{""vD"": true, ""vB"": false, ""vC"": false}",{}
+bass_darki,RED,RED,"[['vD'], ['vB'], ['vC'], ['vR']]",vD,1800,482,False,False,False,"{""vD"": false, ""vB"": false, ""vC"": false, ""vR"": false}",{}
+bass_darki_v2,GREEN,GREEN,"[['vD', 'vB', 'vC']]",vD,1318,0,True,True,False,"{""vD"": true, ""vB"": true, ""vC"": true}",{}
+beck,GREEN,GREEN,"[['vD', 'vB', 'vC']]",vD,731,0,True,True,False,"{""vD"": true, ""vB"": true, ""vC"": true}",{}
+cesd,RED,YELLOW,"[['vD', 'vR'], ['vB', 'vC']]",vD,1356,344,False,False,False,"{""vD"": false, ""vB"": false, ""vC"": false, ""vR"": false}",{}
+chertova_duzhina,RED,RED,[['vB']],vB,5462,0,True,True,False,"{""vD"": false, ""vB"": true, ""vC"": false, ""vR"": false}","{""vD"": ""некорректные результаты (исключения на входах или нет ожидаемых ключей)"", ""vC"": ""некорректные результаты (исключения на входах или нет ожидаемых ключей)"", ""vR"": ""некорректные результаты (исключения на входах или нет ожидаемых ключей)""}"
+davydov,RED,RED,"[['vD'], ['vB'], ['vC'], ['vR']]",vD,4109,544,False,False,False,"{""vD"": false, ""vB"": false, ""vC"": false, ""vR"": true}",{}
+eysenck,GREEN,GREEN,"[['vD', 'vB', 'vC']]",vD,1066,0,True,True,False,"{""vD"": true, ""vB"": true, ""vC"": true}",{}
+mendelevich,GREEN,GREEN,"[['vD', 'vB', 'vC']]",vD,6065,0,True,True,False,"{""vD"": true, ""vB"": true, ""vC"": true}",{}
+rogers,YELLOW,YELLOW,"[['vB', 'vC', 'vR'], ['vD']]",vB,8111,374,False,False,True,"{""vD"": false, ""vB"": false, ""vC"": false, ""vR"": false}",{}

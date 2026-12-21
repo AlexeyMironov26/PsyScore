@@ -1,0 +1,196 @@
+<think>
+Okay, let's tackle this problem. The user wants me to create a Python function called `score(answers)` that processes the responses from the "Chertova Dyuzhina" (The Devil's Dozen) personality test. The function needs to compute the scores for each of the 13 psychotypes based on the given answer list and then determine the level of each psychotype.
+
+First, I need to understand how the test works. From the method description, each psychotype is associated with specific question numbers. The key lists the ranges for each psychotype. For example, psychotype I includes questions 1, 14, 27, 40, 53, 66, 79, 92. So, each psychotype has 8 questions spaced 13 apart. That makes sense because 13 questions per column, but since there are 13 psychotypes, each column has 8 questions (since 104 / 13 = 8).
+
+Wait, the key says for each psychotype, the numbers are like (1,14,27,...). Let me check the example given. For example, psychotype I is (1,14,27,40,53,66,79,92). Let's see: 1 +13=14, 14+13=27, etc. So each psychotype's questions are 1 + k*13, where k ranges from 0 to 7 (since 1 + 7*13 = 92). So for each psychotype, the indices in the answers list (which is 0-based) would be 0, 13, 26, 39, 52, 65, 78, 91. Wait, because the first question is 1 (index 0 in 0-based), then 14 (index 13), 27 (index 26), etc. So for each psychotype, the indices are 0 + k*13 for k from 0 to 7. So the list of indices for each psychotype is [0, 13, 26, 39, 52, 65, 78, 91].
+
+Wait, but the key lists for psychotype I: 1,14,27,40,53,66,79,92. So the 1st question is 1, then 14, 27, etc. So in 0-based index, these are 0, 13, 26, 39, 52, 65, 78, 91. So for each psychotype, the indices are [i*13 for i in range(8)] starting from the first index.
+
+So, for psychotype I, the indices are 0,13,26,39,52,65,78,91. Similarly for others. So I need to create a list of lists where each sublist contains the indices for each psychotype.
+
+Wait, the key lists for each psychotype:
+
+I: 1,14,27,40,53,66,79,92 → indices 0,13,26,39,52,65,78,91
+II: 2,15,28,41,54,67,80,93 → indices 1,14,27,40,53,66,79,92
+Wait, no. Wait the first question is 1 (index 0), then 14 (index 13), etc. So for psychotype II, the first question is 2 (index 1), then 15 (index 14), 28 (index 27), 41 (index 40), 54 (index 53), 67 (index 66), 80 (index 79), 93 (index 92). So the indices for II are [1,14,27,40,53,66,79,92].
+
+Similarly, for III: 3,16,29,42,55,68,81,94 → indices 2,15,28,41,54,67,80,93.
+
+So each psychotype's indices are starting from (psychotype number -1) as the first index, then adding 13 each time. For example, psychotype I (1) starts at 0, psychotype II (2) starts at 1, etc.
+
+So the general approach is for each psychotype from 1 to 13, the indices are [(i-1) + k*13 for k in 0..7], where i is the psychotype number. Wait, no. Wait for psychotype I, which is 1, the starting index is 0 (question 1), then adding 13 each time. For psychotype II, starting index is 1 (question 2), adding 13 each time. So for each psychotype number p (from 1 to 13), the indices are [ (p-1) + k*13 for k in 0 to 7 ].
+
+Wait, let's check for p=1: (1-1) + 0*13 = 0, which is correct. For p=2: 1 + 0*13=1, then 1+13=14, etc. So yes, that formula gives the correct indices.
+
+So, for each of the 13 psychotypes, the indices are [(p-1) + k*13 for k in 0 to 7], where p ranges from 1 to 13.
+
+Once I have the indices for each psychotype, I can sum the corresponding answers (each answer is a score from -2 to +2) to get the total for each psychotype.
+
+Then, for each psychotype's total, determine the level: 'Высокое' (high) if sum > 10, 'Среднее' (medium) if between -10 and +10, 'Низкое' (low) if < -10.
+
+So the steps are:
+
+1. For each psychotype (from 1 to 13), collect the indices of the questions that belong to it.
+2. Sum the answers at those indices.
+3. Assign the level based on the sum.
+
+Now, implementing this in Python.
+
+First, create a list of lists where each sublist contains the indices for each psychotype. For example, for psychotype 1 (t01), the indices are [0,13,26,39,52,65,78,91].
+
+Wait, for p in 1 to 13:
+
+indices = [ (p-1) + k*13 for k in range(8) ]
+
+So for p=1: (0) + 0*13=0, then 0+13=13, etc. So the list is [0,13,26,39,52,65,78,91].
+
+Yes.
+
+So in code, we can generate these indices programmatically.
+
+Then, for each of these indices, sum the answers[i] for i in indices.
+
+Once we have the sums, then for each sum, determine the level.
+
+Now, the function needs to return a dictionary with keys t01 to t13 for the sums, and l01 to l13 for the levels.
+
+So the code steps:
+
+- Check that answers is a list of 104 elements.
+- For each psychotype in 1-13:
+   - Generate the indices as [(p-1) + k*13 for k in 0-7]
+   - Sum the answers at those indices
+- Assign the level based on the sum.
+
+But wait, the problem says that answers is a list of length 104, and answers[i-1] is the answer to question i. So the indices in the answers list are 0-based, corresponding to question numbers 1 to 104.
+
+So the code:
+
+def score(answers):
+    # Check that answers is of length 104, but the problem says it's guaranteed.
+
+    # Initialize the result dictionary
+    result = {}
+
+    # For each psychotype from 1 to 13
+    for p in range(1, 14):
+        # Generate the indices for this psychotype
+        indices = [ (p-1) + k*13 for k in range(8) ]
+        # Sum the answers at these indices
+        total = sum(answers[i] for i in indices)
+        # Assign the key tXX where XX is the psychotype number
+        key_t = f't{p:02d}'
+        result[key_t] = total
+
+    # Now compute the levels for each psychotype
+    for p in range(1, 14):
+        key_t = f't{p:02d}'
+        total = result[key_t]
+        # Determine the level
+        if total > 10:
+            level = 2
+        elif -10 <= total <= 10:
+            level = 1
+        else:
+            level = 0
+        # Assign the key lXX
+        key_l = f'l{p:02d}'
+        result[key_l] = level
+
+    return result
+
+Wait, but the problem says the function returns a dict with exactly the keys t01 to t13 and l01 to l13. So for p from 1 to 13, the keys are t01, t02, ..., t13, and l01 to l13.
+
+Yes, the code above uses f't{p:02d}' which for p=1 gives 't01', p=2 gives 't02', etc. Similarly for the l keys.
+
+Now, checking the example given in the method description:
+
+In the example, the sums for the psychotypes are +6, +2, +15, +8, -5, -7, -10, -13, +10, +5, +1, +4, +9.
+
+So for psychotype III (t03), the sum is +15, which is higher than 10, so level 2. For psychotype VIII (t08), sum is -13, which is less than -10, so level 0. Others would be determined accordingly.
+
+This seems correct.
+
+Now, potential edge cases: what if the answers list has elements that are not integers? But the problem says that answers is a list of integers (since the user says answers[i-1] is the score, which can be +2, +1, 0, -1, -2). So the code doesn't need to handle that.
+
+Another thing: the problem mentions that the answer list is of length 104. The code assumes that, but the function doesn't check for that. However, the problem says that the function is to be written as per the contract, and the user says that the function is to be pure and deterministic, without input validation. So no need to handle that.
+
+Now, the code seems correct. Let me test with the example given.
+
+In the example, the sums are:
+
+t01: +6 → l01: 1 (since between -10 and 10)
+t02: +2 → l02: 1
+t03: +15 → l03: 2
+t04: +8 → l04: 1
+t05: -5 → l05: 1
+t06: -7 → l06: 1
+t07: -10 → l07: 1 (since between -10 and 10)
+t08: -13 → l08: 0
+t09: +10 → l09: 1 (since 10 is included in the 'medium' range)
+t10: +5 → l10: 1
+t11: +1 → l11: 1
+t12: +4 → l12: 1
+t13: +9 → l13: 1
+
+Wait, according to the problem's description, the level is:
+
+- 'Высокое' (2) if sum >10
+- 'Среднее' (1) if between -10 and +10 (inclusive)
+- 'Низкое' (0) if < -10
+
+So for sum=10, it's in the 'medium' range (since it's between -10 and +10). So the code's condition for level 1 is if -10 <= total <= 10. So for total=10, it's included. So the code is correct.
+
+In the example, t09 is +10, which would be level 1. Similarly, t07 is -10, which is also level 1.
+
+So the code seems correct.
+
+Therefore, the code should be as written above.
+</think>
+
+### Алгоритм подсчёта:
+
+1. **Индексация психотипов**:
+   - Для каждого психотипа (от I до XIII) вычисляются индексы вопросов: `[(p-1) + k*13]` для `k = 0...7`, где `p` — порядковый номер психотипа (1–13).
+   - Например, для психотипа I (p=1): индексы `[0, 13, 26, 39, 52, 65, 78, 91]`.
+
+2. **Суммирование баллов**:
+   - Для каждого психотипа суммируются баллы, соответствующие индексам вопросов.
+   - Диапазон суммы: от -16 до +16.
+
+3. **Определение уровня акцентуации**:
+   - Если сумма > 10 → уровень `2` ("Высокое").
+   - Если сумма в диапазоне [-10, 10] → уровень `1` ("Среднее").
+   - Если сумма < -10 → уровень `0` ("Низкое").
+
+---
+
+### Код
+
+```python
+def score(answers):
+    result = {}
+    
+    # Вычисление сумм для каждого психотипа
+    for p in range(1, 14):
+        indices = [(p - 1) + k * 13 for k in range(8)]
+        total = sum(answers[i] for i in indices)
+        key_t = f't{p:02d}'
+        result[key_t] = total
+    
+    # Определение уровня акцентуации
+    for p in range(1, 14):
+        key_t = f't{p:02d}'
+        total = result[key_t]
+        if total > 10:
+            level = 2
+        elif -10 <= total <= 10:
+            level = 1
+        else:
+            level = 0
+        key_l = f'l{p:02d}'
+        result[key_l] = level
+    
+    return result
+```

@@ -1,0 +1,87 @@
+{
+ "test": "davydov",
+ "title": "Давыдов, Хломов. Диспозиции насильственного экстремизма (66 пунктов, Лайкерт 1–5)",
+ "verdict": "RED",
+ "verdict_before_repair": "RED",
+ "versions": [
+  "vD",
+  "vB",
+  "vC",
+  "vR"
+ ],
+ "clusters": [
+  [
+   "vD"
+  ],
+  [
+   "vB"
+  ],
+  [
+   "vC"
+  ],
+  [
+   "vR"
+  ]
+ ],
+ "selected": "vD",
+ "n_inputs": 4109,
+ "n_adversarial": 544,
+ "repaired": true,
+ "model": "Qwen/Qwen3-14B-AWQ",
+ "date": "2026-12-20",
+ "seconds": 2154,
+ "checks": [
+  [
+   "Код выполняется без ошибок на всех входах",
+   true
+  ],
+  [
+   "Результат содержит все ожидаемые ключи",
+   true
+  ],
+  [
+   "Детерминизм: повторный запуск даёт то же",
+   true
+  ],
+  [
+   "Нет обрезки ответов по лимиту токенов",
+   true
+  ],
+  [
+   "Согласие версий: vD | vB | vC | vR",
+   false
+  ]
+ ],
+ "errors": {},
+ "truncated": [],
+ "orig_ok": 3,
+ "gold_eval": {
+  "versions_correct": {
+   "vD": false,
+   "vB": false,
+   "vC": false,
+   "vR": true
+  },
+  "versions_correct_unamb": {
+   "vD": false,
+   "vB": false,
+   "vC": false,
+   "vR": true
+  },
+  "selected_correct": false,
+  "selected_correct_unamb": false
+ },
+ "false_accept": false,
+ "cases": [
+  0,
+  124,
+  3,
+  4,
+  70,
+  301,
+  305,
+  614,
+  640,
+  644
+ ]
+}

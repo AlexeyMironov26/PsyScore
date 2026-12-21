@@ -1,0 +1,619 @@
+<think>
+Okay, let's tackle this problem. The user wants me to create a Python function called `score(answers)` that processes a list of 116 answers (each being 1-5) and calculates four scores based on different scales: narcotic, alcohol, fanatic, and computer addiction. Then, it assigns levels to each based on the scores.
+
+First, I need to parse the method description carefully. The key steps are:
+
+1. **Identify which questions are direct and which are reverse for each scale.**
+   - For each scale (narcotic, alcohol, fanatic, computer), there are specific lists of question numbers. For each of these, some are direct (answered as-is), others are reverse (scores are inverted: 5 becomes 1, 4 becomes 2, etc.)
+
+2. **Process the answers according to the scales.**
+   - For each question in the scale's list, check if it's a direct or reverse question. Apply the appropriate scoring.
+
+3. **Sum the scores for each scale.**
+   - For each scale, sum all the processed scores.
+
+4. **Determine the levels based on the sum.**
+   - Each scale has thresholds for different levels (e.g., narcotic: <98 is 0, >=98 is 1, etc.)
+
+Let me start by listing the scales and their respective question numbers and whether they are direct or reverse.
+
+**Narcotic Scale:**
+- Direct: [1,3,4,16,19,24,26,48,50,52,54,59,76,79,80,89,91,96,97,100,107,110,116]
+- Reverse: [2,12,29,30,41,45,53,61,65,67,69,72,77,78,81,86,112,114]
+
+**Alcohol Scale:**
+- Direct: [3,5,14,15,16,17,19,20,24,26,30,43,48,76,79,84,91,95,97,100,107,112,113,116]
+- Reverse: [21,29,38,41,44,64,65,67,75,77,81]
+
+**Fanatic Scale:**
+- Direct: [4,14,33,41,47,48,58,60,62,70,71,85,86,93,94,95,100,103,112,116]
+- Reverse: [64]
+
+**Computer Scale:**
+- Direct: [1,21,22,23,37,47,48,56,60,75,78,80,81,93,94,99,101,105,109,110,116]
+- Reverse: [14]
+
+Wait, the computer scale's reverse is [14], which is a single question. But in the method description, the computer scale's reverse questions are listed as [14].
+
+Now, for each of these, I need to loop through the answers, check if the question number is in the direct or reverse list, then apply the scoring.
+
+But the answer list is 1-based (answers[i-1] is for question i). So for question 1, index 0 in the list.
+
+So, for each scale, I need to loop through the question numbers in their direct and reverse lists, and for each, get the answer, apply the scoring, and sum.
+
+Let's outline the steps for each scale:
+
+**Narcotic:**
+- For each question in direct list: add the answer value (1-5) as is.
+- For each question in reverse list: compute 6 - answer (since 5 becomes 1, 4 becomes 2, etc.)
+
+Same for other scales.
+
+Once all the scores are summed for each scale, then assign the level based on the thresholds.
+
+Now, the thresholds:
+
+- **Narcotic levels:**
+  - 0: <98
+  - 1: >=98 and <107
+  - 2: >=107 and <116
+  - 3: >=116
+
+Wait, the method says:
+
+| Признаки тенденции | Признаки повышенной склонности | Признаки высокой вероятности |
+|---|---|---|
+| 98 баллов | 107 баллов | 116 баллов |
+
+So, the levels are:
+- 0: <98
+- 1: >=98 and <107
+- 2: >=107 and <116
+- 3: >=116
+
+Similarly for others:
+
+**Alcohol levels:**
+- 0: <99
+- 1: >=99 and <105
+- 2: >=105 and <111
+- 3: >=111
+
+**Fanatic levels:**
+- 0: <50
+- 1: >=50 and <63
+- 2: >=63 and <76
+- 3: >=76
+
+**Computer levels:**
+- 0: <48
+- 1: >=48 and <60
+- 2: >=60 and <77
+- 3: >=77
+
+Now, I need to code this.
+
+So, the function `score(answers)` will take a list of 116 integers (each 1-5), and return a dictionary with the four scores and their levels.
+
+Let me structure the code:
+
+First, define the scales with their direct and reverse questions.
+
+Then, for each scale, loop through the questions, calculate the score.
+
+For example:
+
+narcotic_direct = [1,3,4,16,19,24,26,48,50,52,54,59,76,79,80,89,91,96,97,100,107,110,116]
+narcotic_reverse = [2,12,29,30,41,45,53,61,65,67,69,72,77,78,81,86,112,114]
+
+Similarly for others.
+
+Then, for each question in the direct list, add the answer value (answers[i-1]) to the narcotic score.
+
+For each in reverse list, add (6 - answers[i-1]).
+
+Same for other scales.
+
+Once all scores are calculated, assign the levels based on thresholds.
+
+Now, let's code this.
+
+But first, need to make sure that the question numbers are correctly mapped to the indexes in the answers list. For example, question 1 is answers[0], question 2 is answers[1], etc.
+
+Now, the code steps:
+
+Initialize the four scores to 0.
+
+For each question in each scale's direct list, add the answer.
+
+For each in reverse list, add (6 - answer).
+
+Then, assign the levels.
+
+Now, let's code this.
+
+But first, the code needs to have the four scales' question lists.
+
+So:
+
+narcotic_direct = [1,3,4,16,19,24,26,48,50,52,54,59,76,79,80,89,91,96,97,100,107,110,116]
+narcotic_reverse = [2,12,29,30,41,45,53,61,65,67,69,72,77,78,81,86,112,114]
+
+alcohol_direct = [3,5,14,15,16,17,19,20,24,26,30,43,48,76,79,84,91,95,97,100,107,112,113,116]
+alcohol_reverse = [21,29,38,41,44,64,65,67,75,77,81]
+
+fanatic_direct = [4,14,33,41,47,48,58,60,62,70,71,85,86,93,94,95,100,103,112,116]
+fanatic_reverse = [64]
+
+computer_direct = [1,21,22,23,37,47,48,56,60,75,78,80,81,93,94,99,101,105,109,110,116]
+computer_reverse = [14]
+
+Now, for each of these, loop through the questions, get the answer, and add to the score.
+
+For example, for the narcotic score:
+
+narc_score = 0
+for q in narcotic_direct:
+    narc_score += answers[q-1]
+for q in narcotic_reverse:
+    narc_score += 6 - answers[q-1]
+
+Same for others.
+
+Once all scores are calculated, assign the levels.
+
+For example:
+
+narco_level = 0
+if narc_score >= 116:
+    narco_level = 3
+elif narc_score >= 107:
+    narco_level = 2
+elif narc_score >= 98:
+    narco_level = 1
+else:
+    narco_level = 0
+
+Similarly for others.
+
+Now, testing this with sample inputs.
+
+The user wants me to create 5-8 test cases manually.
+
+Let me think of simple examples.
+
+For example, a case where all answers are 1 (minimum) for all questions in the scales.
+
+But that would be tedious. Alternatively, create a case where for a particular scale, all answers are 5 (max) for direct questions and 1 for reverse, leading to max possible score.
+
+But perhaps the user expects some basic test cases.
+
+Let me create a few:
+
+Example 1: All answers are 1 (minimum). So all scores would be 0 for all scales. Levels 0.
+
+But maybe that's too trivial.
+
+Another example: For the narcotic scale, if all direct questions are 5, and reverse are 1, then:
+
+Each direct question contributes 5, reverse contributes 6 - 1 = 5. So for each question in the scale, the contribution is 5.
+
+But the number of questions in the narcotic scale is len(narcotic_direct) + len(narcotic_reverse) = 23 + 18 = 41 questions? Wait, no. Let's check:
+
+narcotic_direct has 23 questions? Let me count:
+
+narcotic_direct = [1,3,4,16,19,24,26,48,50,52,54,59,76,79,80,89,91,96,97,100,107,110,116] → 23 items.
+
+narcotic_reverse = [2,12,29,30,41,45,53,61,65,67,69,72,77,78,81,86,112,114] → 18 items.
+
+Total 41 questions. So if all are 5 for direct and 1 for reverse, then each contributes 5 (direct) and 5 (reverse). So total 41 *5 = 205, which is the maximum for narcotic.
+
+Similarly for other scales.
+
+But this is a test case for maximum.
+
+But for the purpose of the example, maybe create a case where all answers are 5, then check if the scores are maximum.
+
+But the user wants manual examples. Let me think of a few.
+
+Example 1: All answers are 1.
+
+Then, for each scale:
+
+narc_score = sum of 1 for each direct question (23 *1) + sum of (6-1)=5 for each reverse (18 *5) → 23 + 90 = 113. But wait, that's for all answers 1. But in reality, the reverse questions would have 6 - answer. So for answer 1, 6-1=5. So yes, that's correct. So the narc_score would be 23*1 + 18*5 = 23 + 90 = 113. Which is above 98, so level 1 (>=98), but less than 107, so level 1.
+
+But this is just an example.
+
+Another example: For the computer scale, if all answers are 5 for direct questions and 1 for reverse (question 14). So the direct questions are 21 questions (computer_direct has 21 items?), let's count:
+
+computer_direct = [1,21,22,23,37,47,48,56,60,75,78,80,81,93,94,99,101,105,109,110,116] → 21 items.
+
+reverse is [14], so for answer 14, 6-1=5. So total is 21*5 +5 = 110, which is the maximum.
+
+So for that case, computer_score is 110, which is >=77, so level 3.
+
+But again, this is a test case.
+
+But perhaps the user expects more straightforward examples, like all answers are 3 (neutral), leading to some middle scores.
+
+But perhaps the user just wants the code to be correct, and the examples are just for testing.
+
+Now, the code.
+
+But first, I need to make sure that the code correctly handles the scales.
+
+Now, code:
+
+def score(answers):
+    # Define the scales
+    # Narcotic
+    narc_direct = [1,3,4,16,19,24,26,48,50,52,54,59,76,79,80,89,91,96,97,100,107,110,116]
+    narc_reverse = [2,12,29,30,41,45,53,61,65,67,69,72,77,78,81,86,112,114]
+    # Alcohol
+    alco_direct = [3,5,14,15,16,17,19,20,24,26,30,43,48,76,79,84,91,95,97,100,107,112,113,116]
+    alco_reverse = [21,29,38,41,44,64,65,67,75,77,81]
+    # Fanatic
+    fan_direct = [4,14,33,41,47,48,58,60,62,70,71,85,86,93,94,95,100,103,112,116]
+    fan_reverse = [64]
+    # Computer
+    comp_direct = [1,21,22,23,37,47,48,56,60,75,78,80,81,93,94,99,101,105,109,110,116]
+    comp_reverse = [14]
+
+    # Calculate scores
+    narc_score = 0
+    for q in narc_direct:
+        narc_score += answers[q-1]
+    for q in narc_reverse:
+        narc_score += 6 - answers[q-1]
+
+    alco_score = 0
+    for q in alco_direct:
+        alco_score += answers[q-1]
+    for q in alco_reverse:
+        alco_score += 6 - answers[q-1]
+
+    fan_score = 0
+    for q in fan_direct:
+        fan_score += answers[q-1]
+    for q in fan_reverse:
+        fan_score += 6 - answers[q-1]
+
+    comp_score = 0
+    for q in comp_direct:
+        comp_score += answers[q-1]
+    for q in comp_reverse:
+        comp_score += 6 - answers[q-1]
+
+    # Determine levels
+    # Narcotic
+    if narc_score >= 116:
+        narc_level = 3
+    elif narc_score >= 107:
+        narc_level = 2
+    elif narc_score >= 98:
+        narc_level = 1
+    else:
+        narc_level = 0
+
+    # Alcohol
+    if alco_score >= 111:
+        alco_level = 3
+    elif alco_score >= 105:
+        alco_level = 2
+    elif alco_score >= 99:
+        alco_level = 1
+    else:
+        alco_level = 0
+
+    # Fanatic
+    if fan_score >= 76:
+        fan_level = 3
+    elif fan_score >= 63:
+        fan_level = 2
+    elif fan_score >= 50:
+        fan_level = 1
+    else:
+        fan_level = 0
+
+    # Computer
+    if comp_score >= 77:
+        comp_level = 3
+    elif comp_score >= 60:
+        comp_level = 2
+    elif comp_score >= 48:
+        comp_level = 1
+    else:
+        comp_level = 0
+
+    return {
+        'narco': narc_score,
+        'alcohol': alco_score,
+        'fanatic': fan_score,
+        'computer': comp_score,
+        'narco_level': narc_level,
+        'alcohol_level': alco_level,
+        'fanatic_level': fan_level,
+        'computer_level': comp_level
+    }
+
+Now, test cases:
+
+Example 1: All answers are 1 (minimum). For narcotic:
+
+narc_score = sum of 1 for each direct (23 *1) + sum of 5 for reverse (18 *5) = 23 + 90 = 113. Which is between 98 and 107, so level 1.
+
+But wait, the code for narc_level checks:
+
+if >=116 → 3
+elif >=107 → 2
+elif >=98 → 1
+else 0
+
+So 113 is >=98 and <107 → level 1.
+
+Similarly for others.
+
+Another example: All answers are 5.
+
+For narcotic, each direct question contributes 5, reverse contributes 6-5=1. So:
+
+narc_score = 23*5 + 18*1 = 115 + 18 = 133? Wait, no:
+
+Wait, for each direct question, answer is 5, so added as 5. For reverse questions, answer is 5, so 6-5=1. So total:
+
+narc_score = 23*5 + 18*1 = 115 + 18 = 133? But the maximum is 205. Wait, that can't be right. Wait, the maximum for narcotic is 205. So maybe my calculation is wrong.
+
+Wait, the maximum for narcotic is 205. How?
+
+Each direct question contributes 5 (max), each reverse contributes 5 (if answer is 1). So for all answers 1, the reverse contributes 5 each. So for 23 direct and 18 reverse, total 23*5 + 18*5 = 41*5=205. Which is correct.
+
+Ah, I see. If all answers are 1, then for reverse questions, 6-1=5. So for each of the 18 reverse questions, it's 5. So 23*5 + 18*5 = 41*5=205.
+
+So if all answers are 1, the narc_score is 205, which is >=116 → level 3.
+
+So that's a test case.
+
+So, let's create some test cases:
+
+Test Case 1:
+Input: [1] * 116
+Expected:
+narc_score = 205 → level 3
+alco_score = 175 (max for alcohol) → level 3
+fan_score = 105 (max for fanatic) → level 3
+comp_score = 110 (max for computer) → level 3
+
+But need to check the other scales.
+
+For alcohol scale, the maximum is 175. Let's see:
+
+alco_direct has 24 questions (count the list), and alco_reverse has 11.
+
+If all answers are 1, then:
+
+alco_score = 24*5 (direct) + 11*5 (reverse) = 35*5=175.
+
+Yes. So for all answers 1, all scales are at max.
+
+Another test case: all answers are 3 (neutral).
+
+For each question, direct contributes 3, reverse contributes 6-3=3. So all scales will have sum = (number of questions) *3.
+
+For narcotic: 41 *3 = 123 → level 2 (since 123 >=107).
+
+For alcohol: 24 + 11 = 35 questions → 35*3=105 → level 2 (>=105).
+
+For fanatic: 20 direct + 1 reverse = 21 questions → 21*3=63 → level 2.
+
+For computer: 21 direct + 1 reverse = 22 questions → 22*3=66 → level 2 (>=60).
+
+So the expected levels would be:
+
+narc_level: 2
+
+alco_level: 2
+
+fan_level: 2
+
+comp_level: 2
+
+Another test case: all answers are 5.
+
+But for the reverse questions, the score is 6-5=1. So for each scale, the score would be:
+
+narcotic: 23*5 (direct) + 18*1 (reverse) = 115 + 18 = 133 → level 2 (133 is >=107, <116).
+
+alcohol: 24*5 (direct) + 11*1 (reverse) = 120 + 11 = 131 → level 2 (131 >=105, <111).
+
+fanatic: 20*5 (direct) + 1*1 (reverse) = 100 +1 = 101 → level 3 (>=76).
+
+computer: 21*5 (direct) + 1*1 (reverse) = 105 +1 = 106 → level 3 (>=77).
+
+So in this case, the levels would be:
+
+narc: 2
+
+alco: 2
+
+fan: 3
+
+comp: 3
+
+Another test case: all answers are 5 except for the reverse questions, which are 5. Then for reverse, 6-5=1. So same as above.
+
+But maybe this is getting too complex. The user probably wants a few simple test cases.
+
+Let me create a few:
+
+Example 1:
+Input: [1] * 116
+Expected:
+narco: 205, level 3
+alcohol: 175, level 3
+fanatic: 105, level 3
+computer: 110, level 3
+
+Example 2:
+Input: [5] * 116
+Expected:
+narc: 23*5 + 18*1 = 115 + 18 = 133 → level 2
+alco: 24*5 + 11*1 = 120 + 11 = 131 → level 2
+fan: 20*5 + 1*1 = 100 +1 = 101 → level 3
+comp: 21*5 + 1*1 = 105 +1 = 106 → level 3
+
+Example 3:
+Input: [3] * 116
+Expected:
+narco: 41*3 = 123 → level 2
+alco: 35*3=105 → level 2
+fan: 21*3=63 → level 2
+comp: 22*3=66 → level 2
+
+Example 4:
+Input: [1] * 116, but for the computer scale, the reverse question (14) is 5. So:
+
+comp_score = (21 direct *1) + (reverse 14: 6-5=1) → 21*1 +1 = 22. Which is less than 48, so level 0.
+
+But this is a specific case.
+
+But the user might not need all these examples. The code should handle the general case.
+
+Now, the code seems to be correct. Now, I need to write the code as per the instructions.
+</think>
+
+```text
+Test Cases:
+
+Example 1:
+Input: [1] * 116
+Expected:
+{
+  'narco': 205, 'alcohol': 175, 'fanatic': 105, 'computer': 110,
+  'narco_level': 3, 'alcohol_level': 3, 'fanatic_level': 3, 'computer_level': 3
+}
+
+Example 2:
+Input: [5] * 116
+Expected:
+{
+  'narco': 133, 'alcohol': 131, 'fanatic': 101, 'computer': 106,
+  'narco_level': 2, 'alcohol_level': 2, 'fanatic_level': 3, 'computer_level': 3
+}
+
+Example 3:
+Input: [3] * 116
+Expected:
+{
+  'narco': 123, 'alcohol': 105, 'fanatic': 63, 'computer': 66,
+  'narco_level': 2, 'alcohol_level': 2, 'fanatic_level': 2, 'computer_level': 2
+}
+
+Example 4:
+Input: [1] * 116 but answers[13] = 5 (reverse question 14)
+Expected:
+{
+  'computer': 21*1 + (6-5) = 22, 'computer_level': 0
+}
+
+Example 5:
+Input: [5] for all direct questions and [1] for all reverse questions
+Expected:
+{
+  'narco': 205, 'alcohol': 175, 'fanatic': 105, 'computer': 110,
+  'narco_level': 3, 'alcohol_level': 3, 'fanatic_level': 3, 'computer_level': 3
+}
+```
+
+```python
+def score(answers):
+    # Define the scales
+    # Narcotic
+    narc_direct = [1,3,4,16,19,24,26,48,50,52,54,59,76,79,80,89,91,96,97,100,107,110,116]
+    narc_reverse = [2,12,29,30,41,45,53,61,65,67,69,72,77,78,81,86,112,114]
+    # Alcohol
+    alco_direct = [3,5,14,15,16,17,19,20,24,26,30,43,48,76,79,84,91,95,97,100,107,112,113,116]
+    alco_reverse = [21,29,38,41,44,64,65,67,75,77,81]
+    # Fanatic
+    fan_direct = [4,14,33,41,47,48,58,60,62,70,71,85,86,93,94,95,100,103,112,116]
+    fan_reverse = [64]
+    # Computer
+    comp_direct = [1,21,22,23,37,47,48,56,60,75,78,80,81,93,94,99,101,105,109,110,116]
+    comp_reverse = [14]
+
+    # Calculate scores
+    narc_score = 0
+    for q in narc_direct:
+        narc_score += answers[q-1]
+    for q in narc_reverse:
+        narc_score += 6 - answers[q-1]
+
+    alco_score = 0
+    for q in alco_direct:
+        alco_score += answers[q-1]
+    for q in alco_reverse:
+        alco_score += 6 - answers[q-1]
+
+    fan_score = 0
+    for q in fan_direct:
+        fan_score += answers[q-1]
+    for q in fan_reverse:
+        fan_score += 6 - answers[q-1]
+
+    comp_score = 0
+    for q in comp_direct:
+        comp_score += answers[q-1]
+    for q in comp_reverse:
+        comp_score += 6 - answers[q-1]
+
+    # Determine levels
+    # Narcotic
+    if narc_score >= 116:
+        narc_level = 3
+    elif narc_score >= 107:
+        narc_level = 2
+    elif narc_score >= 98:
+        narc_level = 1
+    else:
+        narc_level = 0
+
+    # Alcohol
+    if alco_score >= 111:
+        alco_level = 3
+    elif alco_score >= 105:
+        alco_level = 2
+    elif alco_score >= 99:
+        alco_level = 1
+    else:
+        alco_level = 0
+
+    # Fanatic
+    if fan_score >= 76:
+        fan_level = 3
+    elif fan_score >= 63:
+        fan_level = 2
+    elif fan_score >= 50:
+        fan_level = 1
+    else:
+        fan_level = 0
+
+    # Computer
+    if comp_score >= 77:
+        comp_level = 3
+    elif comp_score >= 60:
+        comp_level = 2
+    elif comp_score >= 48:
+        comp_level = 1
+    else:
+        comp_level = 0
+
+    return {
+        'narco': narc_score,
+        'alcohol': alco_score,
+        'fanatic': fan_score,
+        'computer': comp_score,
+        'narco_level': narc_level,
+        'alcohol_level': alco_level,
+        'fanatic_level': fan_level,
+        'computer_level': comp_level
+    }
+```

@@ -1,0 +1,80 @@
+{
+ "test": "chertova_duzhina",
+ "title": "Чёртова дюжина (акцентуации характера, 104 пункта −2…+2, 13 шкал)",
+ "verdict": "YELLOW",
+ "verdict_before_repair": "YELLOW",
+ "versions": [
+  "vD",
+  "vB",
+  "vC"
+ ],
+ "clusters": [
+  [
+   "vB",
+   "vC"
+  ]
+ ],
+ "selected": "vB",
+ "n_inputs": 5462,
+ "n_adversarial": 0,
+ "repaired": false,
+ "model": "Qwen/Qwen3.5-9B",
+ "date": "2026-12-19",
+ "seconds": 1425,
+ "checks": [
+  [
+   "Код выполняется без ошибок на всех входах",
+   true
+  ],
+  [
+   "Результат содержит все ожидаемые ключи",
+   true
+  ],
+  [
+   "Детерминизм: повторный запуск даёт то же",
+   true
+  ],
+  [
+   "Нет обрезки ответов по лимиту токенов",
+   false
+  ],
+  [
+   "Согласие версий: vB+vC",
+   false
+  ]
+ ],
+ "errors": {
+  "vD": "обрезано по лимиту токенов"
+ },
+ "truncated": [
+  "vD"
+ ],
+ "orig_ok": 2,
+ "gold_eval": {
+  "versions_correct": {
+   "vD": false,
+   "vB": true,
+   "vC": true
+  },
+  "versions_correct_unamb": {
+   "vD": false,
+   "vB": true,
+   "vC": true
+  },
+  "selected_correct": true,
+  "selected_correct_unamb": true
+ },
+ "false_accept": false,
+ "cases": [
+  0,
+  301,
+  3796,
+  2177,
+  294,
+  1118,
+  62,
+  3014,
+  3639,
+  2340
+ ]
+}

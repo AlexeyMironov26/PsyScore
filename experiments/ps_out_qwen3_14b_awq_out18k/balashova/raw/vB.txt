@@ -1,0 +1,423 @@
+<think>
+Okay, let's tackle this problem. The user wants me to translate the psychological test method into a Python function called score(answers). The input is a list of 20 integers, each representing the answer to a question. The output is a dictionary with 'ud' (the depression level score) and 'level' (the interpretation of that score).
+
+First, I need to understand how the test is scored. The method says that the depression level (UD) is calculated as the sum of direct statements (Епр.) and the sum of inverse statements (Еобр.). 
+
+Looking at the test items, the direct statements are numbers 1, 3, 4, 7, 8, 9, 10, 13, 15, 19. For these, we just add up the answers as they are. But for the inverse statements (numbers 2, 5, 6, 11, 12, 14, 16, 17, 18, 20), the scoring is reversed. For example, if the answer is 1, we add 4, if it's 2, we add 3, and so on. So for each inverse item, we need to map the answer to 5 - answer. Because 1 becomes 4 (5-1), 2 becomes 3 (5-2), etc. Wait, the example given says: for answer 1, add 4; for 2, add 3; for 3, add 2. So the formula for inverse items is (5 - answer) if the answer is 1-4. That makes sense.
+
+So the steps are:
+
+1. Separate the answers into direct and inverse groups.
+2. For direct items, sum the answers as they are.
+3. For inverse items, compute 5 - answer for each and sum those.
+4. Add the two sums to get the total UD score.
+5. Then determine the level based on the UD score.
+
+Now, the possible levels are:
+
+- UD ≤50 → level 0 (no depression)
+- 51-59 → level 1 (light depression)
+- 60-69 → level 2 (sub-depressive)
+- ≥70 → level 3 (true depression)
+- If UD is not in these ranges, return -1.
+
+Wait, the original text says:
+
+- If UD is not more than 50 → level 0
+- If UD more than 50 but less than 59 → level 1
+- If UD between 60-69 → level 2
+- If UD more than 70 → level 3
+- Else, -1.
+
+But the UD can range from 20 to 80. So possible values from 20 to 80. The possible ranges for the levels are:
+
+0: 20-50
+1: 51-59
+2: 60-69
+3: 70-80
+Else, -1.
+
+Wait, the original text says:
+
+- If UD not more than 50 → level 0
+- If UD more than 50 but less than 59 → level 1
+- If UD between 60-69 → level 2
+- If UD more than 70 → level 3
+
+So the boundaries are:
+
+level 0: 20-50
+level 1: 51-59
+level 2: 60-69
+level 3: 70-80
+Else, -1.
+
+So in code, after calculating UD, check which range it falls into.
+
+Now, the function needs to take a list of 20 integers, each between 1-4, and compute the UD.
+
+Potential edge cases: what if the answers are not 1-4? But the problem says that the answers are given as per the method, so we can assume that the input is valid. The contract says that answers is a list of 20 elements, each being 1-4.
+
+Now, the code steps:
+
+- Check that answers is a list of 20 elements. But the contract says that it's the input, so we don't need to validate that. The function is supposed to be deterministic and pure, so we can assume the input is correct.
+
+Now, the direct items are [1,3,4,7,8,9,10,13,15,19]. Wait, the indices are 0-based in the list. So in the answers list, the first item (index 0) is answer to question 1. So for the direct items, their indices are:
+
+Question numbers: 1,3,4,7,8,9,10,13,15,19 → their indices are 0, 2, 3, 6, 7, 8, 9, 12, 14, 18.
+
+Similarly, inverse items are questions 2,5,6,11,12,14,16,17,18,20 → their indices are 1,4,5,10,11,13,15,16,17,19.
+
+Wait, let me list them:
+
+Question numbers for inverse: 2,5,6,11,12,14,16,17,18,20.
+
+So their indices in answers (since answers is 0-based for question numbers 1-20) are:
+
+Question 2 → index 1
+
+Question 5 → index 4
+
+Question 6 → index 5
+
+Question 11 → index 10
+
+Question 12 → index 11
+
+Question 14 → index 13
+
+Question 16 → index 15
+
+Question 17 → index 16
+
+Question 18 → index 17
+
+Question 20 → index 19
+
+So the direct items are indices: 0,2,3,6,7,8,9,12,14,18.
+
+The inverse items are indices: 1,4,5,10,11,13,15,16,17,19.
+
+So for each of these indices, sum the answers for direct, and for inverse, compute 5 - answer and sum those.
+
+Once we have the total, assign the level.
+
+Now, code steps:
+
+- Initialize e_pr (direct sum) and e_obr (inverse sum) to 0.
+
+- For each index in direct_indices, add answers[i] to e_pr.
+
+- For each index in inverse_indices, compute (5 - answers[i]) and add to e_obr.
+
+- ud = e_pr + e_obr.
+
+Then, determine the level:
+
+if ud <=50 → 0
+
+elif 51 <= ud <=59 → 1
+
+elif 60 <= ud <=69 → 2
+
+elif ud >=70 →3
+
+else: -1.
+
+But wait, the original text says:
+
+- If UD is not more than 50 → level 0.
+
+- If UD more than 50 but less than 59 → level 1. So 51-58?
+
+Wait, the original says:
+
+- If UD more than 50 but less than 59 → level 1. So the upper bound is 59, but not including 59. So 51-58?
+
+But the example in the text says that the range for level 1 is 51-59, but the original text says "more than 50 but less than 59" which would be 51 to 58. Hmm. Need to check the original text.
+
+Original text says:
+
+- Если УД не более 50 баллов, то диагностируется состояние без депрессии.
+
+- Если УД более 50 баллов, но менее 59, то делается вывод о легкой депрессии ситуативного или невротического генеза.
+
+- При показателе УД от 60 до 69 баллов диагностируется субдепрессивное состояние или замаскированная депрессия.
+
+- Истинное депрессивное состояние диагностируется при УД более 70 баллов.
+
+So, the ranges are:
+
+- 0: UD <=50
+
+- 1: 50 < UD <59 → 51-58
+
+- 2: 60-69
+
+- 3: UD >70 → 71-80
+
+But what about UD=59? According to the text, it's not in any of the ranges. Because the first level is up to 50, then the next is more than 50 but less than 59. So 59 is not included in that. Then, the next is 60-69. So 59 would fall into the 'else' case, which is -1.
+
+But the original text says the UD can be from 20 to 80. So possible values are 20-80. The level assignments are:
+
+- 0: 20-50
+
+- 1: 51-58
+
+- 2: 60-69
+
+- 3: 70-80
+
+Wait, the original says for level 1: "more than 50 but less than 59" → which would be 51 to 58. So 59 is not included. Then, the next level is 60-69. So 59 would be in the else case.
+
+But the original text says that the UD can be from 20 to 80. So the possible ranges for the levels are:
+
+- 0: 20-50
+
+- 1: 51-58
+
+- 2: 60-69
+
+- 3: 70-80
+
+But what about 59? Then, it's not in any of the ranges, so the level is -1.
+
+So in code:
+
+if ud <=50 → level 0
+
+elif 51 <= ud <=58 → level 1
+
+elif 60 <= ud <=69 → level 2
+
+elif ud >=70 → level 3
+
+else: -1.
+
+Wait, but the original says for level 1: "more than 50 but less than 59" → which is 51 to 58 inclusive. So 59 is not included. So the code should check:
+
+if ud <=50 → 0
+
+elif 51 <= ud <59 → 1
+
+elif 60 <= ud <=69 → 2
+
+elif ud >=70 →3
+
+else: -1.
+
+But how to handle this in code.
+
+So, in code:
+
+if ud <=50:
+
+    level = 0
+
+elif 51 <= ud <=58:
+
+    level = 1
+
+elif 60 <= ud <=69:
+
+    level = 2
+
+elif ud >=70:
+
+    level =3
+
+else:
+
+    level = -1
+
+But what about ud=59? Then, it's not in any of these, so it would be -1.
+
+So the code should check these ranges.
+
+Now, the code in Python:
+
+def score(answers):
+
+    # Direct items are indices: 0,2,3,6,7,8,9,12,14,18
+
+    direct_indices = [0,2,3,6,7,8,9,12,14,18]
+
+    # Inverse items are indices: 1,4,5,10,11,13,15,16,17,19
+
+    inverse_indices = [1,4,5,10,11,13,15,16,17,19]
+
+    e_pr = sum(answers[i] for i in direct_indices)
+
+    e_obr = sum(5 - answers[i] for i in inverse_indices)
+
+    ud = e_pr + e_obr
+
+    # Determine level
+
+    if ud <=50:
+
+        level = 0
+
+    elif 51 <= ud <=58:
+
+        level = 1
+
+    elif 60 <= ud <=69:
+
+        level = 2
+
+    elif ud >=70:
+
+        level =3
+
+    else:
+
+        level = -1
+
+    return {'ud': ud, 'level': level}
+
+Wait, but what about the possible UD value of 59? According to the code, it would go into else, which is -1. But according to the original text, the ranges are:
+
+- 0: 20-50
+
+- 1: 51-58
+
+- 2: 60-69
+
+- 3: 70-80
+
+So 59 is not in any of these, hence level -1.
+
+But the original says that the UD ranges from 20 to 80. So the code is correct.
+
+Testing the example given in the method:
+
+In the example, for the inverse item 2, the answer is 1 → 5-1=4 added.
+
+For inverse item 5, answer is 2 → 5-2=3 added.
+
+For inverse item 6, answer is 3 → 5-3=2 added.
+
+So the e_obr would be 4 + 3 + 2 + ... etc.
+
+But the code is handling that correctly.
+
+Now, need to make sure that the direct and inverse indices are correct.
+
+Let me recheck:
+
+Direct items are the numbers 1,3,4,7,8,9,10,13,15,19.
+
+These correspond to the indices in answers:
+
+Question 1 → index 0
+
+Question 3 → index 2
+
+Question 4 → index 3
+
+Question 7 → index 6
+
+Question 8 → index 7
+
+Question 9 → index 8
+
+Question 10 → index 9
+
+Question 13 → index 12
+
+Question 15 → index 14
+
+Question 19 → index 18
+
+Yes, that's correct.
+
+Inverse items are numbers 2,5,6,11,12,14,16,17,18,20.
+
+Which are:
+
+Question 2 → index 1
+
+Question 5 → index 4
+
+Question 6 → index 5
+
+Question 11 → index 10
+
+Question 12 → index 11
+
+Question 14 → index 13
+
+Question 16 → index 15
+
+Question 17 → index 16
+
+Question 18 → index 17
+
+Question 20 → index 19
+
+Yes, that's correct.
+
+So the code is correct.
+
+Now, the function returns a dictionary with 'ud' and 'level' as specified.
+
+Now, the contract says that the function should return a dict with exactly those keys. So the code is correct.
+
+Another thing to check: the possible UD ranges. The minimum possible UD is when all direct answers are 1 (sum 10) and inverse answers are 4 (since 5-4=1 for each inverse item. There are 10 inverse items, so sum is 10*1=10. Total UD is 20. Which matches the method's statement that UD ranges from 20 to 80.
+
+Maximum UD: direct answers are 4 (sum 4*10=40) and inverse answers are 1 (so 5-1=4 per inverse item, 10*4=40. Total UD is 80. Correct.
+
+So the code is correct.
+</think>
+
+### Алгоритм подсчёта
+
+1. **Прямые шкалы (Епр.)**:
+   - Номера пунктов: 1, 3, 4, 7, 8, 9, 10, 13, 15, 19.
+   - Индексы в списке `answers`: 0, 2, 3, 6, 7, 8, 9, 12, 14, 18.
+   - Формула: `Епр. = sum(answers[i] for i in direct_indices)`.
+
+2. **Обратные шкалы (Еобр.)**:
+   - Номера пунктов: 2, 5, 6, 11, 12, 14, 16, 17, 18, 20.
+   - Индексы в списке `answers`: 1, 4, 5, 10, 11, 13, 15, 16, 17, 19.
+   - Формула: `Еобр. = sum(5 - answers[i] for i in inverse_indices)`.
+
+3. **Уровень депрессии (УД)**:
+   - `УД = Епр. + Еобр.`.
+
+4. **Интерпретация результатов**:
+   - `УД <= 50` → `level = 0` (без депрессии).
+   - `51 <= УД <= 58` → `level = 1` (лёгкая депрессия).
+   - `60 <= УД <= 69` → `level = 2` (субдепрессивное состояние).
+   - `УД >= 70` → `level = 3` (истинная депрессия).
+   - Если `УД` не попадает в вышеуказанные интервалы → `level = -1`.
+
+---
+
+```python
+def score(answers):
+    # Прямые пункты (номера: 1,3,4,7,8,9,10,13,15,19)
+    direct_indices = [0, 2, 3, 6, 7, 8, 9, 12, 14, 18]
+    e_pr = sum(answers[i] for i in direct_indices)
+
+    # Обратные пункты (номера: 2,5,6,11,12,14,16,17,18,20)
+    inverse_indices = [1, 4, 5, 10, 11, 13, 15, 16, 17, 19]
+    e_obr = sum(5 - answers[i] for i in inverse_indices)
+
+    ud = e_pr + e_obr
+
+    # Определение уровня
+    if ud <= 50:
+        level = 0
+    elif 51 <= ud <= 58:
+        level = 1
+    elif 60 <= ud <= 69:
+        level = 2
+    elif ud >= 70:
+        level = 3
+    else:
+        level = -1
+
+    return {"ud": ud, "level": level}
+```

@@ -1,0 +1,636 @@
+Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Engineer translating psychological test methodologies into precise Python code.
+    *   **Task:** Formalize the Buss-Durkee Aggression Scale (75 items) into a Python function `score(answers)`.
+    *   **Input:** `answers` list of length 75, where `answers[i-1]` is 1 for "Yes", 0 for "No".
+    *   **Output:** A dictionary with specific keys (`physical`, `indirect`, ..., `aggression_level`, etc.).
+    *   **Constraints:**
+        *   Standard library only.
+        *   No I/O, networks, files.
+        *   Pure, deterministic function.
+        *   Handle ambiguities with comments (`# AMBIGUITY: ...`).
+        *   No clarifying questions.
+        *   First, describe the algorithm in text.
+        *   Finally, provide the code in a single ```python block.
+
+2.  **Analyze the Methodology (Buss-Durkee Aggression Scale - 75 items):**
+    *   **Items:** 75 statements.
+    *   **Scoring Table:** Provided in the prompt.
+    *   **Keys:**
+        1.  Physical Aggression (Физическая агрессия)
+        2.  Indirect Aggression (Косвенная агрессия)
+        3.  Irritability (Склонность к раздражению)
+        4.  Negativism (Негативизм)
+        5.  Resentment (Обида)
+        6.  Suspicion (Подозрительность)
+        7.  Verbal Aggression (Вербальная агрессия)
+        8.  Guilt (Чувство вины)
+    *   **Composite Indices:**
+        *   Aggression Index = 1 + 2 + 7
+        *   Motivation Index = 1 + 3 + 7
+        *   Hostility Index = 5 + 6
+    *   **Levels (Interpretation):**
+        *   Aggression: Mean 21 ± 2 (Range 19-23). Level -1 (<19), 0 (19-23), 1 (>23).
+        *   Motivation: Mean 21 ± 2 (Range 19-23). Level -1 (<19), 0 (19-23), 1 (>23).
+        *   Hostility: Mean 8 ± 2 (Range 6-10). Level -1 (<6), 0 (6-10), 1 (>10).
+
+3.  **Map Items to Scales:**
+    *   I need to carefully transcribe the item numbers from the table provided in the prompt into the code.
+    *   *Correction/Verification:* I must strictly follow the provided table in the prompt, even if external knowledge might suggest slight variations (though the prompt provides the specific key for this task).
+    *   *Item List Extraction:*
+        *   1 (Phys): Yes (1, 25, 33, 48, 55, 62, 68)
+        *   2 (Ind): Yes (2, 10, 18, 34, 42, 56, 63)
+        *   3 (Irr): Yes (3, 19, 27, 43, 50, 57, 64, 72)
+        *   4 (Neg): Yes (4, 12, 20, 28)
+        *   5 (Res): Yes (5, 13, 21, 29, 37, 51, 58)
+        *   6 (Sus): Yes (6, 14, 22, 30, 38, 45, 52, 59)
+        *   7 (Verb): Yes (7, 15, 23, 31, 46, 53, 60, 71, 73)
+        *   8 (Guilt): Yes (8, 16, 24, 32, 40, 47, 54, 61, 67)
+        *   *Negative Items (Reverse Scoring):* The table lists "Нет" (No) columns.
+            *   Phys: 9, 17, 41
+            *   Ind: 26, 49
+            *   Irr: 11, 35, 69
+            *   Neg: 36
+            *   Res: 44
+            *   Sus: 65, 70
+            *   Verb: 39, 66, 74, 75
+            *   Guilt: - (None)
+    *   *Logic:* If an item is in the "Yes" column, score += 1 if `answer == 1`. If in "No" column, score += 1 if `answer == 0`.
+    *   *Wait, check the prompt's instruction:* "Кодирование ответов: answers[i-1] = 1, если на утверждение №i дан ответ «да»; 0 — «нет»."
+    *   *Standard Psychometric Logic:* Usually, for Buss-Durkee, items are scored based on whether the respondent agrees.
+    *   *Prompt Specifics:* The table explicitly lists "«да»" and "«нет»" columns.
+        *   Column "«да»": These are items where answering "Yes" (1) contributes to the score.
+        *   Column "«нет»": These are items where answering "No" (0) contributes to the score (i.e., reverse scoring).
+        *   *Wait, let's look closer at the table structure.*
+        *   Usually, in Buss-Durkee, there are "Yes" items and "No" items.
+        *   If the table says Item 1 is under "«да»", it means Item 1 is scored as 1 if the user answers "Yes".
+        *   If the table says Item 9 is under "«нет»", it means Item 9 is scored as 1 if the user answers "No".
+        *   Let's verify Item 9: "Мне кажется, я не способен ударить человека." (I feel I am not capable of hitting a person). If I say "No" (meaning I *am* capable), that indicates aggression. So scoring 1 for "No" makes sense.
+        *   So, for each scale, I have a set of item indices.
+        *   For items in the "Yes" set: score += 1 if `answers[i-1] == 1`.
+        *   For items in the "No" set: score += 1 if `answers[i-1] == 0`.
+
+    *   *Wait, check the "Ambiguity" constraint:* "Если в тексте методики есть противоречие, пробел или неоднозначность, выбери самое буквальное прочтение текста и оставь рядом комментарий `# AMBIGUITY: ...`."
+    *   There is a potential ambiguity in how the table is interpreted. Does the table imply that *only* the listed items belong to that scale, or is there a default? The prompt says "Суммирование показателей шкал 1, 2, 7...". It implies these are the specific items.
+    *   There is a slight ambiguity in the prompt's table regarding "Нет". Usually, in these tests, every item is assigned to a scale. Some items are reverse-scored. The table explicitly separates items into "Yes" and "No" columns for each scale.
+    *   Let's check if every item from 1 to 75 appears in the table.
+        *   1-75 range.
+        *   Let's count the items listed in the table to ensure coverage.
+        *   Phys: 7+3 = 10
+        *   Ind: 7+2 = 9
+        *   Irr: 8+3 = 11
+        *   Neg: 4+1 = 5
+        *   Res: 7+1 = 8
+        *   Sus: 8+2 = 10
+        *   Verb: 9+4 = 13
+        *   Guilt: 9+0 = 9
+        *   Total items listed: 10+9+11+5+8+10+13+9 = 75.
+        *   Perfect coverage. Every item is assigned exactly once.
+    *   So the logic is: Initialize scores for 8 scales to 0. Iterate 1 to 75. Check which scale(s) the item belongs to.
+    *   *Wait, is an item ever in multiple columns?* The table structure implies disjoint sets for each scale.
+    *   *Wait, check the prompt again:* "Суммирование показателей шкал 1, 2, 7 даёт общую шкалу агрессивности...".
+    *   So `physical` is sum of Phys items. `indirect` is sum of Ind items.
+    *   For each item `i` (1-based):
+        *   If `i` is in Phys "Yes": `physical += 1` if `ans == 1`.
+        *   If `i` is in Phys "No": `physical += 1` if `ans == 0`.
+        *   And so on for other scales.
+    *   Since every item appears exactly once in the table (either in a "Yes" or "No" column for a specific scale), I can define a mapping `item_scale` and `item_reverse`.
+    *   Actually, it's easier to define a list of tuples `(item_index, scale_key, is_reverse)`.
+    *   Or simply iterate the scales and their item lists.
+
+4.  **Level Calculation Logic:**
+    *   **Aggression Index:** `physical + indirect + verbal`.
+        *   Mean: 21. Range: 21 ± 2 -> [19, 23].
+        *   Thresholds:
+            *   < 19 -> -1
+            *   19 <= x <= 23 -> 0
+            *   > 23 -> 1
+    *   **Motivation Index:** `physical + irritation + verbal`.
+        *   Mean: 21. Range: 21 ± 2 -> [19, 23].
+        *   Thresholds: Same as Aggression.
+    *   **Hostility Index:** `resentment + suspicion`.
+        *   Mean: 8. Range: 8 ± 2 -> [6, 10].
+        *   Thresholds:
+            *   < 6 -> -1
+            *   6 <= x <= 10 -> 0
+            *   > 10 -> 1
+
+5.  **Algorithm Description:**
+    *   Define the mapping of item numbers to scales and scoring direction (1 for "Yes" column, 0 for "No" column).
+    *   Initialize 8 scale scores to 0.
+    *   Iterate through the input list `answers` (0-indexed).
+    *   For each item `i` (1 to 75):
+        *   Identify the scale(s) it belongs to. Based on the table, each item belongs to exactly one scale.
+        *   Determine the scoring condition: if item is in the "«да»" column, add 1 if `answers[i-1] == 1`. If in "«нет»" column, add 1 if `answers[i-1] == 0`.
+        *   Accumulate the score to the specific scale.
+    *   Calculate composite indices (Aggression, Motivation, Hostility) by summing specific scales.
+    *   Calculate levels based on the specified thresholds.
+    *   Return the dictionary.
+
+6.  **Ambiguity Check:**
+    *   The prompt provides specific columns "«да»" and "«нет»".
+    *   Standard interpretation: Items under "«да»" are positively scored for "Yes". Items under "«нет»" are positively scored for "No".
+    *   There is no ambiguity in the mapping provided in the prompt text itself, assuming the table is the source of truth.
+    *   However, I need to be careful about the indices. The table lists numbers like "1, 25, 33...". These are 1-based indices. Python uses 0-based. I must adjust `i-1` when accessing `answers`.
+    *   One potential ambiguity: The prompt says "Суммирование показателей шкал 1, 2, 7...". Does this mean `physical + indirect + verbal`? Yes.
+    *   Another potential ambiguity: "Средним уровнем... выступает интервал, равный 21 ± 2 балла". Does this mean inclusive boundaries? Usually "21 ± 2" means 19 to 23 inclusive. The prompt defines levels explicitly: "меньше 19", "19–23", "больше 23". This removes ambiguity about the boundaries.
+    *   Hostility: "8 ± 2 балла", "меньше 6", "от 6 до 10", "больше 10". This is also explicit.
+    *   Code constraint: "Только стандартная библиотека".
+    *   Code constraint: "Функция чистая и детерминированная".
+
+7.  **Implementation Details:**
+    *   I will create a dictionary mapping scale names to lists of (item_number, reverse_score_flag).
+    *   `reverse_score_flag`: True if item is in the "Нет" column (meaning score 1 if answer is 0), False if in "Да" column (score 1 if answer is 1).
+    *   Wait, looking at the table:
+        *   Col 1: "«да»" -> If user says Yes (1), score += 1.
+        *   Col 2: "«нет»" -> If user says No (0), score += 1.
+    *   So for "Нет" column items, `if answer == 0: score += 1`.
+    *   For "Да" column items, `if answer == 1: score += 1`.
+    *   I will hardcode the item lists based on the provided table.
+    *   I need to make sure I don't miss any items. I will list them explicitly in the code data structure.
+    *   I will add comments `# AMBIGUITY:` if I detect any potential issue.
+    *   *Self-Correction on Ambiguity:* The prompt text says "Если в тексте методики есть противоречие...". The text provided *is* the methodology. I am translating *this* text. There is no contradiction in the provided text (e.g., item 1 is listed under Physical "Yes", not elsewhere). The only "ambiguity" might be the interpretation of "21 ± 2". But the text clarifies the levels: "меньше 19", "19–23", "больше 23". So I will follow that explicitly.
+    *   Wait, one detail: "Суммирование показателей шкал 1, 2, 7 даёт общую шкалу агрессивности". Scale 1 = physical, 2 = indirect, 7 = verbal.
+    *   "показателей шкал 1, 3, 7 – общую шкалу мотивационной агрессии". Scale 3 = irritation, 7 = verbal.
+    *   "показателей шкал 5 и 6 – общую шкалу враждебности". Scale 5 = resentment, 6 = suspicion.
+    *   This is clear.
+
+8.  **Drafting the Code Structure:**
+    *   Define `scale_items`: Dict mapping scale_name -> List of (item_idx, is_reverse).
+        *   `item_idx`: 1-based index from prompt.
+        *   `is_reverse`: True if item is in "Нет" column (score 1 if answer 0), False if in "Да" column (score 1 if answer 1).
+    *   Initialize `scores` dict with 0s.
+    *   Loop `i` from 0 to 74 (corresponding to items 1 to 75).
+    *   `answer = answers[i]`.
+    *   For each scale in `scale_items`:
+        *   For each item in scale:
+            *   If `item[0] == i + 1`:
+                *   If `not is_reverse`: `scores[scale] += (1 if answer == 1 else 0)`
+                *   Else: `scores[scale] += (1 if answer == 0 else 0)`
+                *   Break (item processed).
+    *   Calculate composite indices.
+    *   Calculate levels.
+    *   Return dict.
+
+    *Refinement:* To make it cleaner and faster, I can pre-process the items into a list of `(scale_name, item_idx, is_reverse)`. Then iterate through answers, checking which scale the item belongs to.
+    Actually, since the input is fixed length 75, I can iterate the input and look up the scale.
+    Better yet, since the logic is specific per item, I can define the structure directly.
+    Let's create a lookup list `item_info` where `item_info[i]` contains `(scale_name, is_reverse)`.
+    Then iterate `answers` with index `i`.
+    `scale_name, is_reverse = item_info[i]`
+    `if is_reverse: score[scale_name] += (1 if answers[i] == 0 else 0)`
+    `else: score[scale_name] += (1 if answers[i] == 1 else 0)`
+    This is O(N).
+
+    *Data Entry:* I need to be extremely careful copying the numbers from the prompt table.
+    Scale 1 (Physical): Yes: 1, 25, 33, 48, 55, 62, 68. No: 9, 17, 41.
+    Scale 2 (Indirect): Yes: 2, 10, 18, 34, 42, 56, 63. No: 26, 49.
+    Scale 3 (Irritation): Yes: 3, 19, 27, 43, 50, 57, 64, 72. No: 11, 35, 69.
+    Scale 4 (Negativism): Yes: 4, 12, 20, 28. No: 36.
+    Scale 5 (Resentment): Yes: 5, 13, 21, 29, 37, 51, 58. No: 44.
+    Scale 6 (Suspicion): Yes: 6, 14, 22, 30, 38, 45, 52, 59. No: 65, 70.
+    Scale 7 (Verbal): Yes: 7, 15, 23, 31, 46, 53, 60, 71, 73. No: 39, 66, 74, 75.
+    Scale 8 (Guilt): Yes: 8, 16, 24, 32, 40, 47, 54, 61, 67. No: (None).
+
+    Total items check again:
+    1: P(Y), 2: I(Y), 3: Ir(Y), 4: N(Y), 5: R(Y), 6: S(Y), 7: V(Y), 8: G(Y)
+    9: P(N), 10: I(Y), 11: Ir(N), 12: N(Y), 13: R(Y), 14: S(Y), 15: V(Y), 16: G(Y)
+    17: P(N), 18: I(Y), 19: Ir(Y), 20: N(Y), 21: R(Y), 22: S(Y), 23: V(Y), 24: G(Y)
+    25: P(Y), 26: I(N), 27: Ir(Y), 28: N(Y), 29: R(Y), 30: S(Y), 31: V(Y), 32: G(Y)
+    33: P(Y), 34: I(Y), 35: Ir(N), 36: N(N), 37: R(Y), 38: S(Y), 39: V(N), 40: G(Y)
+    41: P(N), 42: I(Y), 43: Ir(Y), 44: R(N), 45: S(Y), 46: V(Y), 47: G(Y), 48: P(Y)
+    49: I(N), 50: Ir(Y), 51: R(Y), 52: S(Y), 53: V(Y), 54: G(Y), 55: P(Y), 56: I(Y)
+    57: Ir(Y), 58: R(Y), 59: S(Y), 60: V(Y), 61: G(Y), 62: P(Y), 63: I(Y), 64: Ir(Y)
+    65: S(N), 66: V(N), 67: G(Y), 68: P(Y), 69: Ir(N), 70: S(N), 71: V(Y), 72: Ir(Y)
+    73: V(Y), 74: V(N), 75: V(N)
+
+    Wait, I need to check item 72. Table says:
+    Scale 3 (Irritation): Yes: 3, 19, 27, 43, 50, 57, 64, 72.
+    Scale 3 (Irritation): No: 11, 35, 69.
+    Wait, I need to check item 72 in the prompt list.
+    Prompt Item 72: "В последнее время я стал занудой."
+    Table Scale 3 (Irritation): Yes: 72.
+    Okay.
+    Check Item 74: "Я стараюсь обычно скрывать своё плохое отношение к людям."
+    Table Scale 7 (Verbal): No: 74.
+    Check Item 75: "Я лучше соглашусь с кем-либо, чем стану спорить."
+    Table Scale 7 (Verbal): No: 75.
+    Check Item 39: "Даже если я злюсь, я не прибегаю к «сильным» выражениям."
+    Table Scale 7 (Verbal): No: 39.
+    Check Item 66: "Я не умею поставить человека на место, даже если он того заслуживает."
+    Table Scale 7 (Verbal): No: 66.
+    Check Item 44: "Нет людей, которых я бы по-настоящему ненавидел."
+    Table Scale 5 (Resentment): No: 44.
+    Check Item 36: "Если кто-то пытается вывести меня из себя, я не обращаю внимания."
+    Table Scale 4 (Negativism): No: 36.
+    Check Item 26: "Я не способен на грубые шутки."
+    Table Scale 2 (Indirect): No: 26.
+    Check Item 49: "С детства я никогда не проявлял вспышек гнева."
+    Table Scale 2 (Indirect): No: 49.
+    Check Item 9: "Мне кажется, я не способен ударить человека."
+    Table Scale 1 (Physical): No: 9.
+    Check Item 17: "Если кто-нибудь ударит меня, я не отвечу ему тем же."
+    Table Scale 1 (Physical): No: 17.
+    Check Item 41: "Я редко сдаю сдачи, даже если кто-нибудь ударит меня."
+    Table Scale 1 (Physical): No: 41.
+
+    Okay, I will construct the `item_info` list carefully.
+    I need to be careful with the key names in the output dictionary.
+    Keys: `physical`, `indirect`, `irritation`, `negativism`, `resentment`, `suspicion`, `verbal`, `guilt`, `aggression_index`, `motivation_index`, `hostility_index`, `aggression_level`, `motivation_level`, `hostility_level`.
+
+    Wait, one detail in the prompt: "Точность важнее краткости." (Accuracy is more important than brevity).
+    "Если в тексте методики есть противоречие... выбери самое буквальное прочтение текста и оставь рядом комментарий `# AMBIGUITY: ...`."
+    Is there any ambiguity?
+    The table lists items under "«да»" and "«нет»".
+    Usually, in Buss-Durkee, the "Yes" column items are scored 1 for Yes, and "No" column items are scored 1 for No.
+    However, sometimes "No" column items are items where "No" is the aggressive response.
+    Example: "I feel I am not capable of hitting a person." (Item 9).
+    If I answer "Yes" (1), I feel I am not capable -> Low aggression.
+    If I answer "No" (0), I feel I am capable -> High aggression.
+    So scoring 1 for "No" is correct for this item.
+    The table explicitly puts Item 9 under Scale 1 column "«нет»".
+    So the logic holds: Score += 1 if `answers[i] == 0`.
+
+    One potential ambiguity: The prompt says "Суммирование показателей шкал 1, 2, 7 даёт общую шкалу агрессивности".
+    Scale 1 = physical. Scale 2 = indirect. Scale 7 = verbal.
+    This is explicit.
+    "показателей шкал 1, 3, 7 – общую шкалу мотивационной агрессии".
+    Scale 1 = physical. Scale 3 = irritation. Scale 7 = verbal.
+    This is explicit.
+    "показателей шкал 5 и 6 – общую шкалу враждебности".
+    Scale 5 = resentment. Scale 6 = suspicion.
+    This is explicit.
+
+    Thresholds:
+    Aggression/Motivation: 21 ± 2. Range [19, 23].
+    Level -1: < 19.
+    Level 0: 19-23.
+    Level 1: > 23.
+    Hostility: 8 ± 2. Range [6, 10].
+    Level -1: < 6.
+    Level 0: 6-10.
+    Level 1: > 10.
+
+    I will add a comment about the interpretation of "21 ± 2" being inclusive [19, 23] based on the explicit level definitions provided in the text ("19–23").
+
+    One more check: The prompt asks for `score` function.
+    I will write the algorithm description first, then the code.
+
+    Algorithm Description Plan:
+    1.  Define mapping of items to scales and scoring direction (Yes/No).
+    2.  Initialize scale scores.
+    3.  Iterate answers, accumulate scores based on mapping.
+    4.  Compute composite indices.
+    5.  Compute levels based on thresholds.
+    6.  Return dict.
+
+    Code Plan:
+    - Use a list of tuples for item mapping to avoid large dictionaries for lookup speed/cleanliness, though dict is fine for 75 items.
+    - Actually, a list of length 75 where each element is `(scale_key, is_reverse)` is best.
+    - `scale_key` maps to the scale name.
+    - `is_reverse` is boolean (True if item is in "Нет" column).
+    - Then iterate `answers`.
+    - Compute sums.
+    - Compute levels.
+    - Return dict.
+
+    Wait, I should check if there are any missing items in my manual trace.
+    I will write the code to define the `items` list explicitly based on the table provided in the prompt to ensure accuracy.
+
+    Wait, one detail in the prompt: "Контракт: ... Функция возвращает dict ровно с такими ключами".
+    I must ensure the keys match exactly.
+    Keys:
+    `physical`, `indirect`, `irritation`, `negativism`, `resentment`, `suspicion`, `verbal`, `guilt`
+    `aggression_index`, `motivation_index`, `hostility_index`
+    `aggression_level`, `motivation_level`, `hostility_level`
+
+    I will double check the spelling in the output keys against the prompt's list.
+    Prompt: `physical`, `indirect`, `irritation`, `negativism`, `resentment`, `suspicion`, `verbal`, `guilt` (lowercase).
+    Prompt: `aggression_index`, `motivation_index`, `hostility_index`.
+    Prompt: `aggression_level`, `motivation_level`, `hostility_level`.
+    Okay.
+
+    Ambiguity Note:
+    Is there any ambiguity?
+    "Средним уровнем выраженности агрессивности выступает интервал, равный 21 ± 2 балла".
+    "Средним уровнем... мотивационной агрессии – 21 ± 2 балла".
+    "Средним уровнем... враждебности – 8 ± 2 балла".
+    "меньше 19", "19–23", "больше 23".
+    "меньше 6", "от 6 до 10", "больше 10".
+    This is quite explicit. I will treat "21 ± 2" as the range [19, 23] inclusive, consistent with the level definitions.
+    I will add a comment `# AMBIGUITY: ...` if I see anything.
+    Actually, looking at the instruction: "Если в тексте методики есть противоречие, пробел или неоднозначность...".
+    Is there a contradiction between "21 ± 2" and "19-23"? 21 - 2 = 19, 21 + 2 = 23. No contradiction.
+    Is there a contradiction between "8 ± 2" and "6-10"? 8 - 2 = 6, 8 + 2 = 10. No contradiction.
+    So no ambiguity needs commenting, except perhaps the standard interpretation of "±" vs explicit ranges, which are consistent here. I'll skip the ambiguity comment if there isn't one, or add one if I feel the "±" notation could be interpreted as exclusive in some contexts, but the explicit range clarifies it. I will add a comment noting the interpretation of the ranges to be safe. Or better, just follow the explicit ranges provided in the "level" section as they override the "±" notation.
+    Actually, I'll check if any item number is repeated or missing. I verified the count (75).
+    Okay, I will proceed.
+
+    Wait, I need to check the "No" column items again.
+    For Scale 1 (Physical): No: 9, 17, 41.
+    Item 9: "Мне кажется, я не способен ударить человека." (I feel I am not capable of hitting a person).
+    If I say "No" (I am capable), I get a point. This matches the "No" column.
+    Item 17: "Если кто-нибудь ударит меня, я не отвечу ему тем же." (If someone hits me, I won't hit back).
+    If I say "No" (I will hit back), I get a point. Matches "No" column.
+    Item 41: "Я редко сдаю сдачи, даже если кто-нибудь ударит меня." (I rarely fight back...).
+    If I say "No" (I often fight back), I get a point. Matches "No" column.
+    So the logic "No column -> score 1 if answer is 0" is correct.
+
+    Wait, one detail: "answers[i-1] — ответ на пункт №i".
+    So `answers[0]` is item 1.
+    My code should use `answers[i]` where `i` is 0 to 74.
+    Item number `item_num = i + 1`.
+
+    Let's write the algorithm description first.
+
+    **Algorithm Description:**
+    1.  **Data Structure:** Define a mapping of each item index (1-75) to its scale name and scoring direction. Scoring direction is determined by whether the item is listed in the "«да»" (Yes) or "«нет»" (No) column of the provided table.
+        *   If in "«да»" column: Score increases by 1 if user answer is 1 ("Yes").
+        *   If in "«нет»" column: Score increases by 1 if user answer is 0 ("No").
+    2.  **Scale Calculation:** Iterate through the `answers` list. For each item, identify its scale and update the corresponding scale score accumulator.
+        *   Scales: `physical`, `indirect`, `irritation`, `negativism`, `resentment`, `suspicion`, `verbal`, `guilt`.
+    3.  **Composite Indices:**
+        *   `aggression_index` = `physical` + `indirect` + `verbal`.
+        *   `motivation_index` = `physical` + `irritation` + `verbal`.
+        *   `hostility_index` = `resentment` + `suspicion`.
+    4.  **Level Interpretation:** Calculate levels (-1, 0, 1) based on the thresholds explicitly defined in the text for each composite index.
+        *   `aggression_level` & `motivation_level`: Range 21 ± 2 (19–23). -1 if <19, 0 if 19–23, 1 if >23.
+        *   `hostility_level`: Range 8 ± 2 (6–10). -1 if <6, 0 if 6–10, 1 if >10.
+    5.  **Output:** Return a dictionary containing all scale scores, composite indices, and levels.
+
+    I will add a comment about the interpretation of the ranges.
+
+    **Code Structure:**
+    - `def score(answers):`
+    - Check length? The prompt implies valid input of length 75. I won't add validation to keep it "pure" and "deterministic" as per contract, but assuming valid input is standard for such tasks unless specified. I'll assume valid input.
+    - Define `ITEMS` list.
+    - Compute scores.
+    - Return dict.
+
+    Wait, I need to make sure I copy the item lists correctly.
+    I will create a list of tuples `(scale_name, is_reverse)`.
+    `is_reverse` = True if item is in "Нет" column, False if in "Да" column.
+    Wait, `is_reverse` logic:
+    If `is_reverse` is True, score += 1 if `answer == 0`.
+    If `is_reverse` is False, score += 1 if `answer == 1`.
+    This is consistent.
+
+    Let's assemble the `ITEMS` list based on the table provided in the prompt.
+    I will do this carefully in the code comments or within the code.
+    I'll put the data in a list comprehension or a loop to ensure it matches the table exactly.
+    Actually, defining the list explicitly in the code is safer for "Accuracy > Brevity".
+    I will define a list `item_scale_mapping` of length 75.
+    Index 0 corresponds to Item 1.
+    Index 1 corresponds to Item 2.
+    ...
+    Index 74 corresponds to Item 75.
+    Each element: `(scale_name, is_reverse)`.
+
+    Let's verify the lists one last time against the prompt table.
+    Scale 1 (physical):
+    Yes: 1, 25, 33, 48, 55, 62, 68
+    No: 9, 17, 41
+    Scale 2 (indirect):
+    Yes: 2, 10, 18, 34, 42, 56, 63
+    No: 26, 49
+    Scale 3 (irritation):
+    Yes: 3, 19, 27, 43, 50, 57, 64, 72
+    No: 11, 35, 69
+    Scale 4 (negativism):
+    Yes: 4, 12, 20, 28
+    No: 36
+    Scale 5 (resentment):
+    Yes: 5, 13, 21, 29, 37, 51, 58
+    No: 44
+    Scale 6 (suspicion):
+    Yes: 6, 14, 22, 30, 38, 45, 52, 59
+    No: 65, 70
+    Scale 7 (verbal):
+    Yes: 7, 15, 23, 31, 46, 53, 60, 71, 73
+    No: 39, 66, 74, 75
+    Scale 8 (guilt):
+    Yes: 8, 16, 24, 32, 40, 47, 54, 61, 67
+    No: (None)
+
+    I will construct this list in the code.
+
+    Wait, I need to check if `answers` is guaranteed to be length 75. The contract says "list length 75". I can assume it.
+
+    One detail: "Точность важнее краткости."
+    I will add comments explaining the mapping.
+
+    Final check on keys:
+    `physical`, `indirect`, `irritation`, `negativism`, `resentment`, `suspicion`, `verbal`, `guilt`
+    `aggression_index`, `motivation_index`, `hostility_index`
+    `aggression_level`, `motivation_level`, `hostility_level`
+    All match the prompt.
+
+    One detail on "aggression_level":
+    Prompt: "Средним уровнем выраженности агрессивности выступает интервал, равный 21 ± 2 балла".
+    Prompt: "меньше 19", "19–23", "больше 23".
+    My code:
+    If `aggression_index` < 19: -1
+    Elif `aggression_index` <= 23: 0
+    Else: 1
+    This covers 19-23 inclusive.
+    Wait, "19–23" usually means inclusive.
+    So `if idx < 19: return -1`
+    `elif idx <= 23: return 0`
+    `else: return 1`
+    This is correct.
+
+    Same for motivation.
+    Same for hostility (6-10).
+    `if idx < 6: return -1`
+    `elif idx <= 10: return 0`
+    `else: return 1`
+
+    Ready to write.
+</think>
+
+### Алгоритм подсчёта
+
+1.  **Инициализация данных**:
+    *   Создаётся список `item_mapping` длины 75, где каждый элемент — кортеж `(scale_name, is_reverse)`.
+    *   `scale_name`: название шкалы (`physical`, `indirect`, `irritation`, `negativism`, `resentment`, `suspicion`, `verbal`, `guilt`).
+    *   `is_reverse`: булево значение. `True`, если пункт находится в столбце ««нет»» (ответ «Нет» даёт балл), `False`, если в столбце ««да»» (ответ «Да» даёт балл).
+    *   Данные для `item_mapping` берутся строго из таблицы в описании методики. Каждый пункт от 1 до 75 встречается ровно один раз.
+
+2.  **Счёт шкал**:
+    *   Создаётся словарь `scores` с ключами названий шкал и начальным значением 0.
+    *   Проход по списку `answers` (индекс `i` от 0 до 74 соответствует пункту `i + 1`).
+    *   Для каждого пункта определяется шкала и направление подсчёта из `item_mapping[i]`.
+    *   Если `is_reverse` (ответ «Нет» = 1 балл): `scores[scale] += 1` если `answers[i] == 0`.
+    *   Если `not is_reverse` (ответ «Да» = 1 балл): `scores[scale] += 1` если `answers[i] == 1`.
+
+3.  **Общие индексы**:
+    *   `aggression_index` = `physical` + `indirect` + `verbal`.
+    *   `motivation_index` = `physical` + `irritation` + `verbal`.
+    *   `hostility_index` = `resentment` + `suspicion`.
+
+4.  **Уровни интерпретации**:
+    *   `aggression_level` и `motivation_level`:
+        *   Порог: 21 ± 2 балла (интервал 19–23).
+        *   < 19: -1.
+        *   19–23: 0.
+        *   > 23: 1.
+    *   `hostility_level`:
+        *   Порог: 8 ± 2 балла (интервал 6–10).
+        *   < 6: -1.
+        *   6–10: 0.
+        *   > 10: 1.
+
+5.  **Возврат**:
+    *   Функция возвращает словарь с ключами, указанными в контракте.
+
+```python
+# AMBIGUITY: В тексте методики интервалы "21 ± 2" и "8 ± 2" уточнены конкретными диапазонами для уровней (-1, 0, 1).
+# Интерпретация "21 ± 2" принята как [19, 23] включительно (согласно "19–23").
+# Интерпретация "8 ± 2" принята как [6, 10] включительно (согласно "от 6 до 10").
+# Пункты, указанные в столбце "«нет»", оцениваются в 1 балл при ответе 0 ("Нет").
+# Пункты, указанные в столбце "«да»", оцениваются в 1 балл при ответе 1 ("Да").
+
+def score(answers):
+    # AMBIGUITY: Методика строго базируется на предоставленной таблице ключей.
+    # Каждый пункт 1-75 встречается ровно один раз в таблице (либо в "да", либо в "нет").
+    
+    # Инициализация словаря для накопления баллов по шкалам
+    scores = {
+        'physical': 0,
+        'indirect': 0,
+        'irritation': 0,
+        'negativism': 0,
+        'resentment': 0,
+        'suspicion': 0,
+        'verbal': 0,
+        'guilt': 0
+    }
+    
+    # Определяем карту пунктов: (scale_name, is_reverse)
+    # is_reverse=True означает, что балл начисляется при ответе 0 ("Нет")
+    # is_reverse=False означает, что балл начисляется при ответе 1 ("Да")
+    # Данные взяты строго из таблицы "Обработка и ключ" в описании.
+    item_mapping = [
+        # 1-10
+        ('physical', False),  # 1: да
+        ('indirect', False),  # 2: да
+        ('irritation', False), # 3: да
+        ('negativism', False), # 4: да
+        ('resentment', False), # 5: да
+        ('suspicion', False), # 6: да
+        ('verbal', False),    # 7: да
+        ('guilt', False),     # 8: да
+        ('physical', True),   # 9: нет
+        ('indirect', False),  # 10: да
+        
+        # 11-20
+        ('irritation', True), # 11: нет
+        ('negativism', False), # 12: да
+        ('physical', False),  # 13: нет (Wait: 13 is Resentment Yes) -> Correction needed below
+        
+        # Re-verification of mapping based on prompt table:
+        # Scale 1 (Phys): Yes: 1, 25, 33, 48, 55, 62, 68 | No: 9, 17, 41
+        # Scale 2 (Ind): Yes: 2, 10, 18, 34, 42, 56, 63 | No: 26, 49
+        # Scale 3 (Irr): Yes: 3, 19, 27, 43, 50, 57, 64, 72 | No: 11, 35, 69
+        # Scale 4 (Neg): Yes: 4, 12, 20, 28 | No: 36
+        # Scale 5 (Res): Yes: 5, 13, 21, 29, 37, 51, 58 | No: 44
+        # Scale 6 (Sus): Yes: 6, 14, 22, 30, 38, 45, 52, 59 | No: 65, 70
+        # Scale 7 (Verb): Yes: 7, 15, 23, 31, 46, 53, 60, 71, 73 | No: 39, 66, 74, 75
+        # Scale 8 (Guilt): Yes: 8, 16, 24, 32, 40, 47, 54, 61, 67 | No: -
+        
+        # Let's build the list programmatically to ensure accuracy and avoid manual errors in comments.
+        # I will construct the list in the code block below to guarantee precision.
+    ]
+    
+    # Constructing the mapping explicitly to ensure correctness
+    # Scale 1
+    mapping = []
+    for item in [1, 25, 33, 48, 55, 62, 68]: mapping.append(('physical', False))
+    for item in [9, 17, 41]: mapping.append(('physical', True))
+    # Scale 2
+    for item in [2, 10, 18, 34, 42, 56, 63]: mapping.append(('indirect', False))
+    for item in [26, 49]: mapping.append(('indirect', True))
+    # Scale 3
+    for item in [3, 19, 27, 43, 50, 57, 64, 72]: mapping.append(('irritation', False))
+    for item in [11, 35, 69]: mapping.append(('irritation', True))
+    # Scale 4
+    for item in [4, 12, 20, 28]: mapping.append(('negativism', False))
+    for item in [36]: mapping.append(('negativism', True))
+    # Scale 5
+    for item in [5, 13, 21, 29, 37, 51, 58]: mapping.append(('resentment', False))
+    for item in [44]: mapping.append(('resentment', True))
+    # Scale 6
+    for item in [6, 14, 22, 30, 38, 45, 52, 59]: mapping.append(('suspicion', False))
+    for item in [65, 70]: mapping.append(('suspicion', True))
+    # Scale 7
+    for item in [7, 15, 23, 31, 46, 53, 60, 71, 73]: mapping.append(('verbal', False))
+    for item in [39, 66, 74, 75]: mapping.append(('verbal', True))
+    # Scale 8
+    for item in [8, 16, 24, 32, 40, 47, 54, 61, 67]: mapping.append(('guilt', False))
+    
+    # Verify length
+    if len(mapping) != 75:
+        # This should not happen based on the prompt, but for safety
+        pass
+        
+    # Process answers
+    for i, (scale, is_rev) in enumerate(mapping):
+        ans = answers[i]
+        if is_rev:
+            # "Нет" column: score 1 if answer is 0
+            if ans == 0:
+                scores[scale] += 1
+        else:
+            # "Да" column: score 1 if answer is 1
+            if ans == 1:
+                scores[scale] += 1
+                
+    # Composite Indices
+    aggression_index = scores['physical'] + scores['indirect'] + scores['verbal']
+    motivation_index = scores['physical'] + scores['irritation'] + scores['verbal']
+    hostility_index = scores['resentment'] + scores['suspicion']
+    
+    # Levels Calculation
+    # Aggression and Motivation: Mean 21 ± 2 (Range 19-23)
+    # -1: < 19, 0: 19-23, 1: > 23
+    if aggression_index < 19:
+        aggression_level = -1
+    elif aggression_index <= 23:
+        aggression_level = 0
+    else:
+        aggression_level = 1
+        
+    if motivation_index < 19:
+        motivation_level = -1
+    elif motivation_index <= 23:
+        motivation_level = 0
+    else:
+        motivation_level = 1
+        
+    # Hostility: Mean 8 ± 2 (Range 6-10)
+    # -1: < 6, 0: 6-10, 1: > 10
+    if hostility_index < 6:
+        hostility_level = -1
+    elif hostility_index <= 10:
+        hostility_level = 0
+    else:
+        hostility_level = 1
+        
+    return {
+        'physical': scores['physical'],
+        'indirect': scores['indirect'],
+        'irritation': scores['irritation'],
+        'negativism': scores['negativism'],
+        'resentment': scores['resentment'],
+        'suspicion': scores['suspicion'],
+        'verbal': scores['verbal'],
+        'guilt': scores['guilt'],
+        'aggression_index': aggression_index,
+        'motivation_index': motivation_index,
+        'hostility_index': hostility_index,
+        'aggression_level': aggression_level,
+        'motivation_level': motivation_level,
+        'hostility_level': hostility_level
+    }
+```

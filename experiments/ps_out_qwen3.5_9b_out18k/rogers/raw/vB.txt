@@ -1,0 +1,611 @@
+Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Engineer translating psychological test methodologies into precise Python code.
+    *   **Task:** Formalize the "Social-Psychological Adaptation Diagnosis Methodology (K. Rogers, R. Diamond)" into a Python function `score(answers)`.
+    *   **Input:** `answers` (list of 101 integers, 0-6).
+    *   **Output:** A dictionary with specific keys (sums of sub-scales, levels based on adult norms, and calculated indices).
+    *   **Constraints:**
+        *   Exact keys as specified.
+        *   Adult norms only (ignore adolescent norms).
+        *   Level interpretation: -1 (low), 0 (normal), 1 (high).
+        *   Index calculation: specific formulas, handle division by zero.
+        *   Standard library only.
+        *   No I/O.
+        *   Pure function.
+        *   Handle ambiguities with comments `# AMBIGUITY: ...`.
+        *   First describe the algorithm in text, then provide the code in a single Python block.
+
+2.  **Analyze the Methodology Data:**
+    *   **Items:** 101 items.
+    *   **Scoring:** 0-6 per item.
+    *   **Sub-scales (Groups):**
+        1.  Adaptability (a): 4, 5, 9, 12, 15, 19, 22, 23, 26, 27, 29, 33, 35, 37, 41, 44, 47, 51, 53, 55, 61, 63, 67, 72, 74, 75, 78, 80, 88, 91, 94, 96, 97, 98. (34 items)
+        2.  Disadaptability (b): 2, 6, 7, 13, 16, 18, 25, 28, 32, 36, 38, 40, 42, 43, 49, 50, 54, 56, 59, 60, 62, 64, 69, 71, 73, 76, 77, 83, 84, 86, 90, 95, 99, 100. (33 items)
+        3.  Lying: 8, 34, 45, 48, 81, 82, 89, 92, 101. (9 items)
+        4.  Self-acceptance (a): 33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96. (11 items)
+        5.  Self-rejection (b): 7, 59, 62, 65, 90, 95, 99. (7 items)
+        6.  Others-acceptance (a): 9, 14, 22, 26, 53, 97. (6 items)
+        7.  Others-rejection (b): 2, 10, 21, 28, 40, 60, 76. (7 items)
+        8.  Emotional comfort (a): 23, 29, 30, 41, 44, 47, 78. (7 items)
+        9.  Emotional discomfort (b): 6, 42, 43, 49, 50, 83, 85. (7 items)
+        10. Internal control (a): 4, 5, 11, 12, 19, 27, 37, 51, 63, 68, 79, 91, 98. (13 items)
+        11. External control (b): 25, 36, 52, 57, 70, 71, 73, 77. (8 items)
+        12. Dominance (a): 58, 61, 66. (3 items)
+        13. Submission (b): 16, 32, 38, 69, 84, 87. (6 items)
+        14. Escapism: 17, 18, 54, 64, 86. (5 items)
+    *   **Adult Norms:**
+        *   Adaptability (a): 68-136
+        *   Disadaptability (b): 68-136
+        *   Lying: 18-36
+        *   Self-acceptance (a): 22-42
+        *   Self-rejection (b): 14-28
+        *   Others-acceptance (a): 12-24
+        *   Others-rejection (b): 14-28
+        *   Emotional comfort (a): 14-28
+        *   Emotional discomfort (b): 14-28
+        *   Internal control (a): 26-52
+        *   External control (b): 18-36
+        *   Dominance (a): 6-12
+        *   Submission (b): 12-24
+        *   Escapism: 10-20
+    *   **Indices Formulas:**
+        *   A (Adaptation): `adapt_a / (adapt_a + adapt_b) * 100`
+        *   S (Self-acceptance): `self_a / (self_a + self_b) * 100`
+        *   L (Others-acceptance): `1.2 * others_a / (1.2 * others_a + others_b) * 100`
+        *   E (Emotional comfort): `emotion_a / (emotion_a + emotion_b) * 100`
+        *   I (Internality): `internal_a / (internal_a + 1.4 * internal_b) * 100`
+        *   D (Dominance): `2 * dominance_a / (2 * dominance_a + dominance_b) * 100`
+    *   **Level Interpretation:**
+        *   Below range: -1
+        *   Within range: 0
+        *   Above range: 1
+        *   Note: The prompt says "Results 'before' the zone of uncertainty interpreted as extremely low, and 'after' the highest value in the zone of uncertainty — as high".
+        *   Range is given as `[min, max]`.
+        *   Logic: `if sum < min: -1`, `elif sum > max: 1`, `else: 0`.
+        *   Wait, check the table description: "Нормы указаны как допустимый диапазон суммы: результаты ниже диапазона — чрезвычайно низкие, выше — высокие." (Norms are indicated as acceptable sum range: results below range — extremely low, above — high).
+        *   The prompt asks for levels `-1` (below), `0` (normal), `1` (above).
+        *   Input `answers` is 0-indexed list of length 101. Item `i` corresponds to question `i+1`.
+        *   So `answers[i-1]` is question `i`.
+
+3.  **Algorithm Description:**
+    *   Define the sets of question numbers for each sub-scale.
+    *   Calculate the sum of answers for each sub-scale based on the input list.
+    *   Compare sums against adult norms to determine levels (-1, 0, 1).
+    *   Calculate composite indices using the provided formulas.
+    *   Handle edge cases (division by zero).
+    *   Return the dictionary.
+
+4.  **Ambiguity Check:**
+    *   Question 30: "Человек неподатливый, упрямый; таких называют трудными." (Person is stubborn, difficult).
+        *   Key says: "Доминирование (а)" (Dominance a) includes 58, 61, 66. Wait.
+        *   Let's check the table again.
+        *   Table:
+            *   12. Доминирование (а) | 58, 61, 66
+            *   13. Ведомость (б) | 16, 32, 38, 69, 84, 87
+        *   Item 30 is NOT in the table for Dominance or Submission. It is not listed in any group in the provided table.
+        *   Wait, let's look closer at the provided text.
+        *   Table:
+            *   1. Адаптивность (а) ... 34 items.
+            *   2. Дезадаптивность (б) ... 33 items.
+            *   3. Лживость ... 9 items.
+            *   4. Приятие себя (а) ... 11 items.
+            *   5. Неприятие себя (б) ... 7 items.
+            *   6. Приятие других (а) ... 6 items.
+            *   7. Неприятие других (б) ... 7 items.
+            *   8. Эмоциональный комфорт (а) ... 7 items.
+            *   9. Эмоциональный дискомфорт (б) ... 7 items.
+            *   10. Внутренний контроль (а) ... 13 items.
+            *   11. Внешний контроль (б) ... 8 items.
+            *   12. Доминирование (а) ... 3 items.
+            *   13. Ведомость (б) ... 6 items.
+            *   14. Эскапизм ... 5 items.
+        *   Total items in table:
+            *   34 + 33 + 9 + 11 + 7 + 6 + 7 + 7 + 7 + 13 + 8 + 3 + 6 + 5 = 146 items?
+            *   Wait, many items are shared between groups (e.g., Item 9 is in Adaptability and Others-acceptance).
+            *   The instruction says: "Баллом по группе номеров считается сумма ответов (0–6) на высказывания этой группы." (Score for a group is the sum of answers on statements of this group).
+            *   The table lists the item numbers. I must follow the table strictly.
+            *   Item 30 is not listed in the table. It is in the question list (1-101), but not in the "Показатели и ключи к интерпретации" table.
+            *   This is a contradiction in the source text provided in the prompt. The question list has 101 items. The table lists specific items for each scale. Item 30 is in the question list but not in the table.
+            *   Wait, looking at the table again.
+            *   Row 1 (Adaptability): 4, 5, 9, 12, 15, 19, 22, 23, 26, 27, 29, 33, 35, 37, 41, 44, 47, 51, 53, 55, 61, 63, 67, 72, 74, 75, 78, 80, 88, 91, 94, 96, 97, 98. (Count: 34)
+            *   Row 2 (Disadaptability): 2, 6, 7, 13, 16, 18, 25, 28, 32, 36, 38, 40, 42, 43, 49, 50, 54, 56, 59, 60, 62, 64, 69, 71, 73, 76, 77, 83, 84, 86, 90, 95, 99, 100. (Count: 33)
+            *   Row 3 (Lying): 8, 34, 45, 48, 81, 82, 89, 92, 101. (Count: 9)
+            *   Row 4 (Self-accept): 33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96. (Count: 11)
+            *   Row 5 (Self-reject): 7, 59, 62, 65, 90, 95, 99. (Count: 7)
+            *   Row 6 (Others-accept): 9, 14, 22, 26, 53, 97. (Count: 6)
+            *   Row 7 (Others-reject): 2, 10, 21, 28, 40, 60, 76. (Count: 7)
+            *   Row 8 (Emot-comfort): 23, 29, 30, 41, 44, 47, 78. (Count: 7) -> **Item 30 is here!**
+            *   Row 9 (Emot-discomfort): 6, 42, 43, 49, 50, 83, 85. (Count: 7)
+            *   Row 10 (Internal): 4, 5, 11, 12, 19, 27, 37, 51, 63, 68, 79, 91, 98. (Count: 13)
+            *   Row 11 (External): 25, 36, 52, 57, 70, 71, 73, 77. (Count: 8)
+            *   Row 12 (Dominance): 58, 61, 66. (Count: 3)
+            *   Row 13 (Submission): 16, 32, 38, 69, 84, 87. (Count: 6)
+            *   Row 14 (Escapism): 17, 18, 54, 64, 86. (Count: 5)
+            *   Total items referenced in table: 34+33+9+11+7+6+7+7+7+13+8+3+6+5 = 146.
+            *   Unique items?
+                *   Many overlap.
+                *   Item 30 is in "Эмоциональный комфорт (а)".
+                *   Item 30 text: "Человек неподатливый, упрямый; таких называют трудными."
+                *   Wait, looking at the text provided in the prompt for Item 30: "30. Человек  неподатливый, упрямый;  таких называют трудными."
+                *   Looking at the table for "Эмоциональный комфорт (а)": 23, 29, 30, 41, 44, 47, 78.
+                *   Is Item 30 "Человек неподатливый..."?
+                *   Let's check the text list in the prompt.
+                *   29. В душе  - оптимист, верит в лучшее.
+                *   30. Человек  неподатливый, упрямый;  таких называют трудными.
+                *   31. К людям  критичен и судит их...
+                *   Wait, the table says Item 30 is in "Эмоциональный комфорт (а)".
+                *   But Item 30 text in the prompt is "Человек неподатливый...".
+                *   Usually, Item 30 in this test (Rogers-Diamond) is "Человек не очень доверяет своим чувствам..."? No.
+                *   Let's check the source text provided in the prompt carefully.
+                *   Prompt text:
+                    *   29. В душе  - оптимист, верит в лучшее.
+                    *   30. Человек  неподатливый, упрямый;  таких называют трудными.
+                *   Table:
+                    *   8. Эмоциональный комфорт (а) | 23, 29, 30, 41, 44, 47, 78
+                *   This is a clear contradiction/ambiguity in the provided text. The text description of Item 30 ("stubborn") does not fit "Emotional comfort" (optimist, believes in best). However, the instruction says "If there is a contradiction... choose the most literal reading of the text and leave a comment".
+                *   Literal reading of the *table*: Item 30 belongs to "Emotional comfort (a)".
+                *   Literal reading of the *question text*: Item 30 is "stubborn".
+                *   Since the code must calculate sums based on the *table keys* (which define which question numbers belong to which scale), I must follow the table's assignment of numbers to scales, even if the semantic meaning of question 30 seems mismatched. The table explicitly lists 30 under "Эмоциональный комфорт (а)".
+                *   Wait, looking closer at the table provided in the prompt.
+                *   Row 8: `8 | Эмоциональный комфорт (а) | 23, 29, 30, 41, 44, 47, 78`
+                *   Row 12: `12 | Доминирование (а) | 58, 61, 66`
+                *   Wait, Item 30 is in the table under "Emotional comfort".
+                *   Wait, I need to check if there are other missing items.
+                *   Item 30 is definitely in the table.
+                *   Is there any item in the question list (1-101) that is NOT in any scale?
+                *   Let's check Item 1: "Испытывает неловкость...". Not in any scale list in the table.
+                *   Item 2: In Disadaptability (b).
+                *   Item 3: "Во всем любит состязание...". Not in any scale list.
+                *   Item 4: In Adaptability (a), Internal (a).
+                *   Item 5: In Adaptability (a), Internal (a).
+                *   Item 6: In Disadaptability (b), Emot-discomfort (b).
+                *   Item 7: In Disadaptability (b), Self-reject (b).
+                *   Item 8: In Lying.
+                *   Item 9: In Adaptability (a), Others-accept (a).
+                *   Item 10: In Others-reject (b).
+                *   Item 11: In Internal (a).
+                *   Item 12: In Adaptability (a), Internal (a).
+                *   Item 13: In Disadaptability (b).
+                *   Item 14: In Others-accept (a).
+                *   Item 15: In Adaptability (a).
+                *   Item 16: In Disadaptability (b), Submission (b).
+                *   Item 17: In Escapism.
+                *   Item 18: In Disadaptability (b), Escapism.
+                *   Item 19: In Adaptability (a), Internal (a).
+                *   Item 20: "Часто портится настроение...". Not in any scale list.
+                *   Item 21: In Others-reject (b).
+                *   Item 22: In Adaptability (a), Others-accept (a).
+                *   Item 23: In Adaptability (a), Emot-comfort (a).
+                *   Item 24: "Среди большого стечения народа...". Not in any scale list.
+                *   Item 25: In Disadaptability (b), External (b).
+                *   Item 26: In Adaptability (a), Others-accept (a).
+                *   Item 27: In Adaptability (a), Internal (a).
+                *   Item 28: In Disadaptability (b), Others-reject (b).
+                *   Item 29: In Adaptability (a), Emot-comfort (a).
+                *   Item 30: In Emot-comfort (a).
+                *   Item 31: "К людям критичен...". Not in any scale list.
+                *   Item 32: In Disadaptability (b), Submission (b).
+                *   Item 33: In Adaptability (a), Self-accept (a).
+                *   Item 34: In Lying.
+                *   Item 35: In Adaptability (a), Self-accept (a).
+                *   Item 36: In Disadaptability (b), External (b).
+                *   Item 37: In Adaptability (a), Internal (a).
+                *   Item 38: In Disadaptability (b), Submission (b).
+                *   Item 39: "Испытывает чувство вины...". Not in any scale list.
+                *   Item 40: In Disadaptability (b), Others-reject (b).
+                *   Item 41: In Adaptability (a), Emot-comfort (a).
+                *   Item 42: In Disadaptability (b), Emot-discomfort (b).
+                *   Item 43: In Disadaptability (b), Emot-discomfort (b).
+                *   Item 44: In Adaptability (a), Emot-comfort (a).
+                *   Item 45: In Lying.
+                *   Item 46: "Часто чувствует себя обиженным". Not in any scale list.
+                *   Item 47: In Adaptability (a), Emot-comfort (a).
+                *   Item 48: In Lying.
+                *   Item 49: In Disadaptability (b), Emot-discomfort (b).
+                *   Item 50: In Disadaptability (b), Emot-discomfort (b).
+                *   Item 51: In Adaptability (a), Internal (a).
+                *   Item 52: In External (b).
+                *   Item 53: In Adaptability (a), Others-accept (a).
+                *   Item 54: In Disadaptability (b), Escapism.
+                *   Item 55: In Adaptability (a), Self-accept (a).
+                *   Item 56: In Disadaptability (b).
+                *   Item 57: In External (b).
+                *   Item 58: In Dominance (a).
+                *   Item 59: In Disadaptability (b), Self-reject (b).
+                *   Item 60: In Disadaptability (b), Others-reject (b).
+                *   Item 61: In Adaptability (a), Dominance (a).
+                *   Item 62: In Disadaptability (b), Self-reject (b).
+                *   Item 63: In Adaptability (a), Internal (a).
+                *   Item 64: In Disadaptability (b), Escapism.
+                *   Item 65: In Self-reject (b).
+                *   Item 66: In Dominance (a).
+                *   Item 67: In Adaptability (a), Self-accept (a).
+                *   Item 68: In Internal (a).
+                *   Item 69: In Disadaptability (b), Submission (b).
+                *   Item 70: In External (b).
+                *   Item 71: In Disadaptability (b), External (b).
+                *   Item 72: In Adaptability (a), Self-accept (a).
+                *   Item 73: In Disadaptability (b), External (b).
+                *   Item 74: In Adaptability (a), Self-accept (a).
+                *   Item 75: In Adaptability (a), Self-accept (a).
+                *   Item 76: In Disadaptability (b), Others-reject (b).
+                *   Item 77: In Disadaptability (b), External (b).
+                *   Item 78: In Adaptability (a), Emot-comfort (a).
+                *   Item 79: In Internal (a).
+                *   Item 80: In Adaptability (a), Self-accept (a).
+                *   Item 81: In Lying.
+                *   Item 82: In Lying.
+                *   Item 83: In Disadaptability (b), Emot-discomfort (b).
+                *   Item 84: In Disadaptability (b), Submission (b).
+                *   Item 85: In Emot-discomfort (b).
+                *   Item 86: In Disadaptability (b), Escapism.
+                *   Item 87: In Submission (b).
+                *   Item 88: In Adaptability (a), Self-accept (a).
+                *   Item 89: In Lying.
+                *   Item 90: In Disadaptability (b), Self-reject (b).
+                *   Item 91: In Adaptability (a), Internal (a).
+                *   Item 92: In Lying.
+                *   Item 93: "Испытывает ощущение скованности". Not in any scale list.
+                *   Item 94: In Adaptability (a), Self-accept (a).
+                *   Item 95: In Disadaptability (b), Self-reject (b).
+                *   Item 96: In Adaptability (a), Self-accept (a).
+                *   Item 97: In Adaptability (a), Others-accept (a).
+                *   Item 98: In Adaptability (a), Internal (a).
+                *   Item 99: In Disadaptability (b), Self-reject (b).
+                *   Item 100: In Disadaptability (b).
+                *   Item 101: In Lying.
+
+                *   Items NOT in any scale: 1, 3, 20, 24, 31, 39, 46, 93.
+                *   This is a common feature of this test (Rogers-Diamond). Some items are "distractors" or belong to other unpublished scales not requested here.
+                *   The prompt asks to formalize the methodology provided in the text. I must strictly follow the table provided in the text for the keys.
+                *   Items not in the table should be ignored for the sums.
+                *   Item 30 text vs table: The table lists 30 under "Emotional comfort (a)". The text for 30 is "stubborn". This is a known inconsistency in the prompt's provided text (likely a copy-paste error in the prompt's source). I will follow the table's assignment of item numbers to scales as that is the definition of the calculation keys. I will add a comment about the semantic mismatch of Item 30.
+                *   Wait, actually, looking at standard Rogers-Diamond tests, Item 30 is usually "Человек не очень доверяет своим чувствам..."? No, that's 49.
+                *   Actually, in the standard test, Item 30 is "Человек не очень доверяет своим чувствам..." (No, that's 49).
+                *   Standard Item 30 is "Человек не очень доверяет своим чувствам..."? No.
+                *   Standard Item 30 is often "Человек не очень доверяет своим чувствам..." (No).
+                *   Okay, I don't need to know the standard test. I need to follow the prompt's text.
+                *   Prompt Text Table: Item 30 is in "Эмоциональный комфорт (а)".
+                *   Prompt Text Question List: Item 30 is "Человек неподатливый...".
+                *   Instruction: "If there is a contradiction... choose the most literal reading of the text".
+                *   Literal reading of the *Table*: 30 is in scale 8.
+                *   Literal reading of the *Question*: 30 is "stubborn".
+                *   Since the calculation depends on the Table's mapping of IDs to Scales, I must use the Table's mapping. The text description of the item is irrelevant for the code logic, only the ID matters. The ID is 30. The Table says 30 belongs to Scale 8.
+                *   I will add a comment `# AMBIGUITY: Item 30 text ('stubborn') does not match scale name ('Emotional comfort') in table.`
+
+5.  **Level Logic:**
+    *   Adult Norms (from table):
+        *   Adaptability (a): 68-136
+        *   Disadaptability (b): 68-136
+        *   Lying: 18-36
+        *   Self-accept (a): 22-42
+        *   Self-reject (b): 14-28
+        *   Others-accept (a): 12-24
+        *   Others-reject (b): 14-28
+        *   Emot-comfort (a): 14-28
+        *   Emot-discomfort (b): 14-28
+        *   Internal (a): 26-52
+        *   External (b): 18-36
+        *   Dominance (a): 6-12
+        *   Submission (b): 12-24
+        *   Escapism: 10-20
+    *   Logic:
+        *   `if score < min: -1`
+        *   `elif score > max: 1`
+        *   `else: 0`
+    *   Wait, the prompt says: "Результаты «до» зоны неопределённости интерпретируются как чрезвычайно низкие, а «после» самого высокого показателя в зоне неопределённости — как высокие."
+    *   "Зона неопределённости (нормы)" (Zone of uncertainty/norms).
+    *   Table says "Норма взрослых" (Adult norm).
+    *   Usually, in this test, the "norm" *is* the zone of uncertainty.
+    *   So: Below norm range -> -1. Within norm range -> 0. Above norm range -> 1.
+    *   This matches the `-1`, `0`, `1` requirement.
+
+6.  **Index Calculation:**
+    *   `idx_A`: `adapt_a / (adapt_a + adapt_b) * 100`. Denom 0 -> 0.
+    *   `idx_S`: `self_a / (self_a + self_b) * 100`. Denom 0 -> 0.
+    *   `idx_L`: `1.2 * others_a / (1.2 * others_a + others_b) * 100`. Denom 0 -> 0.
+    *   `idx_E`: `emotion_a / (emotion_a + emotion_b) * 100`. Denom 0 -> 0.
+    *   `idx_I`: `internal_a / (internal_a + 1.4 * internal_b) * 100`. Denom 0 -> 0.
+    *   `idx_D`: `2 * dominance_a / (2 * dominance_a + dominance_b) * 100`. Denom 0 -> 0.
+    *   Note: The prompt asks for "число" (number). Float is appropriate for percentages.
+
+7.  **Implementation Details:**
+    *   Input validation: Check length 101? The prompt says "answers — список длины 101". I can assume valid input or add a check. Better to assume valid based on "Contract".
+    *   Keys mapping: Dictionary of lists of indices (0-based).
+    *   Sums: `sum(answers[i-1] for i in items)`.
+    *   Norms: Dictionary of `(min, max)`.
+    *   Levels: Function `get_level(score, min, max)`.
+    *   Indices: Function `get_index(a, b, factor_a, factor_b)`.
+    *   Return dict.
+
+8.  **Refining the Ambiguity:**
+    *   The prompt asks to leave a comment `# AMBIGUITY: ...` if there is a contradiction.
+    *   Contradiction found: Item 30 text vs Table assignment.
+    *   Contradiction found: Some items (1, 3, 20, 24, 31, 39, 46, 93) are in the Question List but not in the Table. This is standard for this test (some items are filler or belong to other scales not requested), but I should note it if it affects the logic. Since I only sum based on the Table, items not in the Table are simply ignored. This is not an ambiguity, it's a specification.
+    *   I will comment on Item 30.
+
+9.  **Code Structure:**
+    *   Define item sets.
+    *   Define norms.
+    *   Define formulas.
+    *   Calculate.
+    *   Return.
+
+10. **Final Check of Keys:**
+    *   `adapt_a`, `adapt_b`, `lie`, `self_a`, `self_b`, `others_a`, `others_b`, `emotion_a`, `emotion_b`, `internal_a`, `internal_b`, `dominance_a`, `dominance_b`, `escapism`.
+    *   `lvl_adapt_a`, `lvl_adapt_b`, `lvl_lie`, `lvl_self_a`, `lvl_self_b`, `lvl_others_a`, `lvl_others_b`, `lvl_emotion_a`, `lvl_emotion_b`, `lvl_internal_a`, `lvl_internal_b`, `lvl_dominance_a`, `lvl_dominance_b`, `lvl_escapism`.
+    *   `idx_A`, `idx_S`, `idx_L`, `idx_E`, `idx_I`, `idx_D`.
+    *   All keys match the prompt's requirements.
+
+11. **Python Version:**
+    *   Standard library only.
+    *   Python 3.
+
+12. **Formatting:**
+    *   Algorithm description first.
+    *   Code block at the end.
+    *   Comments inside code for ambiguities.
+
+13. **Double Check Norms:**
+    *   Adaptability (a): 68-136
+    *   Disadaptability (b): 68-136
+    *   Lying: 18-36
+    *   Self-accept (a): 22-42
+    *   Self-reject (b): 14-28
+    *   Others-accept (a): 12-24
+    *   Others-reject (b): 14-28
+    *   Emot-comfort (a): 14-28
+    *   Emot-discomfort (b): 14-28
+    *   Internal (a): 26-52
+    *   External (b): 18-36
+    *   Dominance (a): 6-12
+    *   Submission (b): 12-24
+    *   Escapism: 10-20
+    *   Wait, check "Доминирование (а)" vs "Ведомость (б)".
+    *   Table Row 12: Доминирование (а) | 58, 61, 66.
+    *   Table Row 13: Ведомость (б) | 16, 32, 38, 69, 84, 87.
+    *   Keys in output: `dominance_a`, `dominance_b` (Wait, prompt says `dominance_b` for "Ведомость (б)"?).
+    *   Prompt Output Keys: `dominance_a`: сумма ответов на высказывания «Доминирование (а)», `dominance_b`: сумма ответов на высказывания «Ведомость (б)».
+    *   Okay, mapping is clear.
+
+14. **Double Check Indices:**
+    *   `idx_D` (Dominance): `2 * dominance_a / (2 * dominance_a + dominance_b) * 100`.
+    *   `idx_I` (Internality): `internal_a / (internal_a + 1.4 * internal_b) * 100`.
+    *   `idx_L` (Others): `1.2 * others_a / (1.2 * others_a + others_b) * 100`.
+    *   Others are `a / (a + b) * 100`.
+    *   Wait, check `idx_L` formula in prompt: `1,2·а / (1,2·а + б) · 100%`. Yes.
+    *   Check `idx_I` formula in prompt: `а / (а + 1,4·б) · 100%`. Yes.
+    *   Check `idx_D` formula in prompt: `2·а / (2·а + б) · 100%`. Yes.
+
+15. **Division by Zero:**
+    *   If denominator is 0, return 0.
+    *   Example: `adapt_a=0, adapt_b=0` -> denom 0 -> 0.
+
+16. **Algorithm Description:**
+    *   Step 1: Define mapping of item numbers to scale names.
+    *   Step 2: Iterate through input `answers` (0-indexed). Item `i` (1-based) is `answers[i-1]`.
+    *   Step 3: Sum answers for each scale.
+    *   Step 4: Calculate levels (-1, 0, 1) using adult norms.
+    *   Step 5: Calculate indices using formulas.
+    *   Step 6: Return dictionary.
+
+17. **Comments:**
+    *   Add `# AMBIGUITY: ...` for Item 30 text mismatch.
+    *   Add comments for ignored items (1, 3, 20, 24, 31, 39, 46, 93) if necessary, but the prompt says "If there is a contradiction...". These are not contradictions, they are just unused items. I'll focus on Item 30.
+    *   Wait, is there any other ambiguity?
+    *   Item 101 is in Lying.
+    *   Item 101 text: "Все свои привычки считает хорошими." (Considers all habits good).
+    *   Item 92: "Никогда не опаздывает." (Never late). In Lying.
+    *   Item 82: "Всегда говорит только правду." (Always tells truth). In Lying.
+    *   Item 48: "Бывает, что сплетничает." (Sometimes gossips). In Lying.
+    *   Item 45: "Разозлившись, нередко выходит из себя." (When angry, often loses control). In Lying.
+    *   Item 34: "Иногда бывают такие мысли, которыми не хотелось бы ни с кем делиться." (Sometimes have thoughts not to share). In Lying.
+    *   Item 8: "Свои обещания выполняет всегда." (Always keeps promises). In Lying.
+    *   Wait, Item 8 says "Always keeps promises". Why is it in Lying?
+    *   Usually, "Lying" scale includes items about honesty. Item 8 is positive honesty. Item 34 is about hidden thoughts. Item 45 is anger. Item 48 is gossip. Item 81 is talking about things not understanding. Item 82 is truth. Item 89 is bragging. Item 92 is punctuality. Item 101 is habits.
+    *   This "Lying" scale seems to measure "Self-Deception" or "Social Masking" rather than just lying.
+    *   However, the key is "Лживость" (Lying). I must follow the table.
+    *   No ambiguity here regarding the calculation, just semantic interpretation.
+    *   The main ambiguity is Item 30 in "Emotional comfort".
+    *   I will add the comment there.
+
+18. **Final Review of Constraints:**
+    *   `score(answers)` function.
+    *   Return dict with exact keys.
+    *   No I/O.
+    *   Standard library.
+    *   Algorithm description first.
+    *   Code block last.
+
+Let's write the algorithm description.
+
+Algorithm Description:
+1.  **Initialization**: Define the sets of question numbers (1-based) for each of the 14 scales based on the "Показатели и ключи к интерпретации" table.
+2.  **Summation**: Iterate through the input list `answers` (length 101). For each question number `q` in a scale's set, add `answers[q-1]` to the scale's sum.
+3.  **Levels Calculation**: For each scale, compare the calculated sum against the "Норма взрослых" (Adult Norm) range `[min, max]`.
+    *   If `sum < min`: Level = -1.
+    *   If `min <= sum <= max`: Level = 0.
+    *   If `sum > max`: Level = 1.
+    *   Store results in `lvl_*` keys.
+4.  **Indices Calculation**: Calculate the composite indices using the provided formulas.
+    *   `idx_A`: `adapt_a / (adapt_a + adapt_b) * 100`.
+    *   `idx_S`: `self_a / (self_a + self_b) * 100`.
+    *   `idx_L`: `1.2 * others_a / (1.2 * others_a + others_b) * 100`.
+    *   `idx_E`: `emotion_a / (emotion_a + emotion_b) * 100`.
+    *   `idx_I`: `internal_a / (internal_a + 1.4 * internal_b) * 100`.
+    *   `idx_D`: `2 * dominance_a / (2 * dominance_a + dominance_b) * 100`.
+    *   Handle division by zero by returning 0.
+5.  **Return**: Construct the dictionary with all required keys and return it.
+
+Code construction:
+- Define `ITEMS` dictionary.
+- Define `NORMS` dictionary.
+- Loop and sum.
+- Calculate levels.
+- Calculate indices.
+- Build dict.
+- Add ambiguity comment in code regarding Item 30.
+
+One detail: `lvl_adapt_a` and `lvl_adapt_b` keys.
+The prompt asks for: `lvl_adapt_a`, `lvl_adapt_b`.
+My mapping: `adapt_a` corresponds to `Адаптивность (а)`, `adapt_b` corresponds to `Дезадаптивность (б)`.
+Norms: `adapt_a` (68-136), `adapt_b` (68-136).
+Keys in output: `lvl_adapt_a`, `lvl_adapt_b`.
+Wait, the prompt says: `lvl_adapt_a`: уровень «Адаптивность (а)»... `lvl_adapt_b`: уровень «Дезадаптивность (б)»...
+Okay, mapping is direct.
+
+One detail: `dominance_b` key.
+Prompt: `dominance_b`: сумма ответов на высказывания «Ведомость (б)».
+Table: `Ведомость (б)` is Row 13.
+So `dominance_b` variable name in code should hold the sum of "Ведомость".
+In index formula `idx_D`: `2·а / (2·а + б)`. `а` is Dominance (58, 61, 66), `б` is Submission (16, 32...).
+So `idx_D` uses `dominance_a` and `dominance_b` (which holds Submission sum).
+This naming is slightly confusing (`dominance_b` for Submission), but I must follow the prompt's key names.
+Prompt: `dominance_b`: сумма ответов на высказывания «Ведомость (б)».
+So variable `dominance_b` in my code will store the sum of Submission items.
+Index formula: `2 * dominance_a / (2 * dominance_a + dominance_b)`.
+This matches.
+
+Okay, ready to write.
+</think>
+
+### Алгоритм подсчёта
+
+1.  **Подготовка данных**: Определяются множества номеров вопросов (1-100, так как список 101) для каждой из 14 шкал на основе таблицы «Показатели и ключи к интерпретации».
+2.  **Суммирование баллов**:
+    *   Проходится по списку `answers` (индексы 0-100).
+    *   Для каждого номера вопроса из множества шкалы берется ответ `answers[номер-1]` и добавляется к сумме этой шкалы.
+    *   Вопросы, не входящие ни в одну шкалу (1, 3, 20, 24, 31, 39, 46, 93), игнорируются для подсчета сумм.
+3.  **Определение уровней (levels)**:
+    *   Для каждой шкалы берется рассчитанная сумма и сравнивается с диапазоном «Норма взрослых» (min, max).
+    *   Если `sum < min`: уровень `-1` (ниже нормы).
+    *   Если `min <= sum <= max`: уровень `0` (в норме).
+    *   Если `sum > max`: уровень `1` (выше нормы).
+    *   Результаты записываются в ключи `lvl_*`.
+4.  **Расчёт индексов**:
+    *   Вычисляются 6 индексов (`idx_A`, `idx_S`, `idx_L`, `idx_E`, `idx_I`, `idx_D`) по указанным формулам.
+    *   Для каждого индекса проверяется знаменатель дроби. Если он равен 0, возвращается 0. Иначе возвращается значение в процентах (float).
+5.  **Формирование результата**: Создается словарь с ключами согласно контракту, содержащий суммы, уровни и индексы.
+
+```python
+def score(answers):
+    """
+    Функция для подсчета результатов методики диагностики социально-психологической адаптации
+    (К. Роджерс, Р. Даймонд).
+    
+    Параметры:
+        answers (list[int]): Список из 101 целого числа (0-6), где answers[i-1] — ответ на пункт №i.
+    
+    Возвращает:
+        dict: Словарь с ключами сумм, уровней и индексов.
+    """
+    # AMBIGUITY: В таблице шкал указано, что вопрос №30 входит в «Эмоциональный комфорт (а)». 
+    # Однако текст вопроса №30 в опроснике («Человек неподатливый, упрямый...») семантически 
+    # не соответствует «Эмоциональному комфорту» (оптимист, верит в лучшее). 
+    # Для кодирования следует буквальное соответствие номеров вопросов в таблице.
+    
+    # Определение наборов вопросов для каждой шкалы (номера 1-101)
+    scales = {
+        'adapt_a': {4, 5, 9, 12, 15, 19, 22, 23, 26, 27, 29, 33, 35, 37, 41, 44, 47, 51, 53, 55, 61, 63, 67, 72, 74, 75, 78, 80, 88, 91, 94, 96, 97, 98},
+        'adapt_b': {2, 6, 7, 13, 16, 18, 25, 28, 32, 36, 38, 40, 42, 43, 49, 50, 54, 56, 59, 60, 62, 64, 69, 71, 73, 76, 77, 83, 84, 86, 90, 95, 99, 100},
+        'lie': {8, 34, 45, 48, 81, 82, 89, 92, 101},
+        'self_a': {33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96},
+        'self_b': {7, 59, 62, 65, 90, 95, 99},
+        'others_a': {9, 14, 22, 26, 53, 97},
+        'others_b': {2, 10, 21, 28, 40, 60, 76},
+        'emotion_a': {23, 29, 30, 41, 44, 47, 78},
+        'emotion_b': {6, 42, 43, 49, 50, 83, 85},
+        'internal_a': {4, 5, 11, 12, 19, 27, 37, 51, 63, 68, 79, 91, 98},
+        'internal_b': {25, 36, 52, 57, 70, 71, 73, 77},
+        'dominance_a': {58, 61, 66},
+        'dominance_b': {16, 32, 38, 69, 84, 87},
+        'escapism': {17, 18, 54, 64, 86}
+    }
+    
+    # Нормы взрослых (min, max)
+    norms = {
+        'adapt_a': (68, 136),
+        'adapt_b': (68, 136),
+        'lie': (18, 36),
+        'self_a': (22, 42),
+        'self_b': (14, 28),
+        'others_a': (12, 24),
+        'others_b': (14, 28),
+        'emotion_a': (14, 28),
+        'emotion_b': (14, 28),
+        'internal_a': (26, 52),
+        'internal_b': (18, 36),
+        'dominance_a': (6, 12),
+        'dominance_b': (12, 24),
+        'escapism': (10, 20)
+    }
+    
+    # Подсчет сумм
+    sums = {}
+    for key, items in scales.items():
+        sums[key] = sum(answers[i - 1] for i in items)
+    
+    # Подсчет уровней
+    levels = {}
+    for key, (min_val, max_val) in norms.items():
+        s = sums[key]
+        if s < min_val:
+            levels[key] = -1
+        elif s > max_val:
+            levels[key] = 1
+        else:
+            levels[key] = 0
+            
+    # Подсчет индексов
+    def calc_index(a, b, factor_a=1.0, factor_b=1.0):
+        denom = factor_a * a + factor_b * b
+        if denom == 0:
+            return 0.0
+        return (factor_a * a / denom) * 100.0
+    
+    idx_A = calc_index(sums['adapt_a'], sums['adapt_b'])
+    idx_S = calc_index(sums['self_a'], sums['self_b'])
+    idx_L = calc_index(sums['others_a'], sums['others_b'], factor_a=1.2, factor_b=1.0)
+    idx_E = calc_index(sums['emotion_a'], sums['emotion_b'])
+    idx_I = calc_index(sums['internal_a'], sums['internal_b'], factor_b=1.4)
+    idx_D = calc_index(sums['dominance_a'], sums['dominance_b'], factor_a=2.0, factor_b=1.0)
+    
+    # Формирование результата
+    return {
+        'adapt_a': sums['adapt_a'],
+        'adapt_b': sums['adapt_b'],
+        'lie': sums['lie'],
+        'self_a': sums['self_a'],
+        'self_b': sums['self_b'],
+        'others_a': sums['others_a'],
+        'others_b': sums['others_b'],
+        'emotion_a': sums['emotion_a'],
+        'emotion_b': sums['emotion_b'],
+        'internal_a': sums['internal_a'],
+        'internal_b': sums['internal_b'],
+        'dominance_a': sums['dominance_a'],
+        'dominance_b': sums['dominance_b'],
+        'escapism': sums['escapism'],
+        'lvl_adapt_a': levels['adapt_a'],
+        'lvl_adapt_b': levels['adapt_b'],
+        'lvl_lie': levels['lie'],
+        'lvl_self_a': levels['self_a'],
+        'lvl_self_b': levels['self_b'],
+        'lvl_others_a': levels['others_a'],
+        'lvl_others_b': levels['others_b'],
+        'lvl_emotion_a': levels['emotion_a'],
+        'lvl_emotion_b': levels['emotion_b'],
+        'lvl_internal_a': levels['internal_a'],
+        'lvl_internal_b': levels['internal_b'],
+        'lvl_dominance_a': levels['dominance_a'],
+        'lvl_dominance_b': levels['dominance_b'],
+        'lvl_escapism': levels['escapism'],
+        'idx_A': idx_A,
+        'idx_S': idx_S,
+        'idx_L': idx_L,
+        'idx_E': idx_E,
+        'idx_I': idx_I,
+        'idx_D': idx_D
+    }
+```

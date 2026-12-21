@@ -1,0 +1,83 @@
+{
+ "test": "cesd",
+ "title": "CES-D, Смулевич (20 пунктов, 0–3)",
+ "verdict": "RED",
+ "verdict_before_repair": "YELLOW",
+ "versions": [
+  "vD",
+  "vB",
+  "vC",
+  "vR"
+ ],
+ "clusters": [
+  [
+   "vD",
+   "vR"
+  ],
+  [
+   "vB",
+   "vC"
+  ]
+ ],
+ "selected": "vD",
+ "n_inputs": 1356,
+ "n_adversarial": 344,
+ "repaired": true,
+ "model": "Qwen/Qwen3-14B-AWQ",
+ "date": "2026-12-18",
+ "seconds": 6,
+ "checks": [
+  [
+   "Код выполняется без ошибок на всех входах",
+   true
+  ],
+  [
+   "Результат содержит все ожидаемые ключи",
+   true
+  ],
+  [
+   "Детерминизм: повторный запуск даёт то же",
+   true
+  ],
+  [
+   "Нет обрезки ответов по лимиту токенов",
+   true
+  ],
+  [
+   "Согласие версий: vD+vR | vB+vC",
+   false
+  ]
+ ],
+ "errors": {},
+ "truncated": [],
+ "orig_ok": 3,
+ "gold_eval": {
+  "versions_correct": {
+   "vD": false,
+   "vB": false,
+   "vC": false,
+   "vR": false
+  },
+  "versions_correct_unamb": {
+   "vD": false,
+   "vB": false,
+   "vC": false,
+   "vR": false
+  },
+  "selected_correct": false,
+  "selected_correct_unamb": false
+ },
+ "false_accept": false,
+ "cases": [
+  0,
+  1,
+  6,
+  180,
+  967,
+  355,
+  540,
+  201,
+  1288,
+  1095
+ ]
+}

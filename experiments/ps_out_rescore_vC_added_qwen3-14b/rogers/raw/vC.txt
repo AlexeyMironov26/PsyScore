@@ -1,0 +1,572 @@
+<think>
+Okay, I need to create a Python function called `score(answers)` that processes a list of 101 answers (each from 0 to 6) and returns a dictionary with various scores and indices as specified. Let me start by breaking down the problem step by step.
+
+First, I need to map each of the categories (like adapt_a, adapt_b, etc.) to their respective item numbers. The user provided a table with each category's item numbers. For example, "Adaptability (a)" includes items 4, 5, 9, 12, etc. So I'll need to create a list of lists where each sublist corresponds to the items for each category.
+
+Wait, the user mentioned that the answers are 1-based, but the list is 0-based in Python. So for item number 1 in the method, it's answers[0], right? So I need to make sure that when I reference item numbers, I subtract 1 from them to get the correct index in the answers list.
+
+Next, for each category, I need to sum the answers for the items listed. For example, for adapt_a, sum all answers[i-1] where i is in the list provided for that category. Then, for each of these sums, I need to calculate the level (whether it's below, within, or above the adult norms). The norms are given as ranges, like 68-136 for adapt_a. So for each sum, check if it's less than the lower bound, between the bounds, or higher than the upper bound. Then assign -1, 0, or 1 accordingly.
+
+Then, there are the indices. Each index has a formula. For example, index A is (a / (a + b)) * 100, where a is the sum for adapt_a and b for adapt_b. But I need to make sure that if the denominator is zero, return 0. So in the code, for each index, I need to check if the denominator is zero. If yes, return 0, else compute the formula.
+
+Let me list all the categories and their item numbers again:
+
+1. Adapt_a: [4, 5, 9, 12, 15, 19, 22, 23, 26, 27, 29, 33, 35, 37, 41, 44, 47, 51, 53, 55, 61, 63, 67, 72, 74, 75, 78, 80, 88, 91, 94, 96, 97, 98]
+2. Adapt_b: [2, 6, 7, 13, 16, 18, 25, 28, 32, 36, 38, 40, 42, 43, 49, 50, 54, 56, 59, 60, 62, 64, 69, 71, 73, 76, 77, 83, 84, 86, 90, 95, 99, 100]
+3. Lie: [8, 34, 45, 48, 81, 82, 89, 92, 101]
+4. Self_a: [33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96]
+5. Self_b: [7, 59, 62, 65, 90, 95, 99]
+6. Others_a: [9, 14, 22, 26, 53, 97]
+7. Others_b: [2, 10, 21, 28, 40, 60, 76]
+8. Emotion_a: [23, 29, 30, 41, 44, 47, 78]
+9. Emotion_b: [6, 42, 43, 49, 50, 83, 85]
+10. Internal_a: [4, 5, 11, 12, 19, 27, 37, 51, 63, 68, 79, 91, 98]
+11. Internal_b: [25, 36, 52, 57, 70, 71, 73, 77]
+12. Dominance_a: [58, 61, 66]
+13. Dominance_b: [16, 32, 38, 69, 84, 87]
+14. Escapism: [17, 18, 54, 64, 86]
+
+Then, for each of these, sum the answers at the adjusted indices (i-1 for each item number).
+
+Next, the norms for adults:
+
+- adapt_a: 68-136
+- adapt_b: 68-136
+- lie: 18-36
+- self_a: 22-42
+- self_b: 14-28
+- others_a: 12-24
+- others_b: 14-28
+- emotion_a: 14-28
+- emotion_b: 14-28
+- internal_a: 26-52
+- internal_b: 18-36
+- dominance_a: 6-12
+- dominance_b: 12-24
+- escapism: 10-20
+
+For each category, the level is determined by comparing the sum to the norm range. If sum < lower → -1, if sum between → 0, if sum > upper → 1.
+
+Then, the indices:
+
+- A: (adapt_a / (adapt_a + adapt_b)) * 100
+- S: (self_a / (self_a + self_b)) * 100
+- L: (1.2 * self_a / (1.2 * self_a + self_b)) * 100
+- E: (emotion_a / (emotion_a + emotion_b)) * 100
+- I: (internal_a / (internal_a + 1.4 * internal_b)) * 100
+- D: (2 * dominance_a / (2 * dominance_a + dominance_b)) * 100
+
+But need to handle division by zero. For example, if adapt_a + adapt_b is zero, then A is 0.
+
+Now, the control examples. Let me think of some simple test cases.
+
+For example, a test case where all answers are 0. Then all sums would be 0, and levels would be -1 where applicable.
+
+Another test case where all answers are 6. Then the sums would be max values, and levels would be 1.
+
+But maybe more specific examples. Let's take for example, the first few items. Suppose answers are all 0 except for the items in adapt_a. Then adapt_a sum would be the number of items in adapt_a multiplied by 0. Wait, no, each answer is 0-6, so if all answers are 0, then all sums are 0. So the level for adapt_a would be -1 because 0 < 68.
+
+Another example: for the lie category, if all answers are 3 (assuming 3 is within 18-36?), but 3 is less than 18. So the level would be -1.
+
+But maybe I should create a few examples with known sums.
+
+For example, let's create an example where the adapt_a sum is exactly 68 (the lower bound for adults). Then the level would be 0.
+
+But to make the examples manageable, maybe take small cases.
+
+But perhaps the user expects me to generate some examples manually. Let me think.
+
+But the user says to write 5-8 control examples. Let me try to think of some.
+
+Example 1: All answers are 0. Then all sums are 0. For adapt_a, 0 < 68 → level -1. Similarly for others.
+
+Example 2: All answers are 6. For adapt_a, sum would be len(adapt_a_items) * 6. Let's see: len(adapt_a_items) is 34 items (from the list). 34 * 6 = 204. Which is higher than 136 → level 1.
+
+Example 3: For the lie category, if all answers are 3. The lie category has 9 items. Sum is 9*3=27. The norm is 18-36. So 27 is within → level 0.
+
+Another example: For self_a, if sum is 22 (the lower bound), then level is 0. If sum is 21, level is -1. If sum is 43 (above 42), level is 1.
+
+But I need to make sure the code correctly maps the item numbers to the answers. Also, need to make sure that the indices are calculated correctly, with handling of division by zero.
+
+Now, coding this in Python. The steps are:
+
+1. Create a list of lists for each category's item numbers. For example, adapt_a_items = [4,5,...].
+
+2. For each category, compute the sum of answers[i-1] for each item in the category's list.
+
+3. For each sum, compare to the norm range and assign the level.
+
+4. Compute the indices using the formulas, handling division by zero.
+
+Now, let's code this.
+
+First, define the item lists for each category. Let me list them again:
+
+adapt_a: [4, 5, 9, 12, 15, 19, 22, 23, 26, 27, 29, 33, 35, 37, 41, 44, 47, 51, 53, 55, 61, 63, 67, 72, 74, 75, 78, 80, 88, 91, 94, 96, 97, 98]
+adapt_b: [2, 6, 7, 13, 16, 18, 25, 28, 32, 36, 38, 40, 42, 43, 49, 50, 54, 56, 59, 60, 62, 64, 69, 71, 73, 76, 77, 83, 84, 86, 90, 95, 99, 100]
+lie: [8, 34, 45, 48, 81, 82, 89, 92, 101]
+self_a: [33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96]
+self_b: [7, 59, 62, 65, 90, 95, 99]
+others_a: [9, 14, 22, 26, 53, 97]
+others_b: [2, 10, 21, 28, 40, 60, 76]
+emotion_a: [23, 29, 30, 41, 44, 47, 78]
+emotion_b: [6, 42, 43, 49, 50, 83, 85]
+internal_a: [4, 5, 11, 12, 19, 27, 37, 51, 63, 68, 79, 91, 98]
+internal_b: [25, 36, 52, 57, 70, 71, 73, 77]
+dominance_a: [58, 61, 66]
+dominance_b: [16, 32, 38, 69, 84, 87]
+escapism: [17, 18, 54, 64, 86]
+
+Now, create these lists in the code.
+
+Then, for each of these lists, sum the answers[i-1] for each item in the list.
+
+Next, the norms for adults:
+
+adapt_a: 68-136
+adapt_b: 68-136
+lie: 18-36
+self_a: 22-42
+self_b: 14-28
+others_a: 12-24
+others_b: 14-28
+emotion_a: 14-28
+emotion_b: 14-28
+internal_a: 26-52
+internal_b: 18-36
+dominance_a: 6-12
+dominance_b: 12-24
+escapism: 10-20
+
+Now, for each sum, check against the norm.
+
+For example, for adapt_a_sum:
+
+if adapt_a_sum < 68 → -1
+elif 68 <= adapt_a_sum <= 136 → 0
+else → 1
+
+Same for others.
+
+Now, the indices:
+
+idx_A = (adapt_a / (adapt_a + adapt_b)) * 100 if (adapt_a + adapt_b) != 0 else 0
+
+Similarly for others.
+
+But need to handle division by zero. For example, if adapt_a + adapt_b is zero, return 0.
+
+Now, putting this all together in code.
+
+Let me write the code step by step.
+
+First, define the item lists:
+
+item_groups = {
+    'adapt_a': [4, 5, 9, 12, 15, 19, 22, 23, 26, 27, 29, 33, 35, 37, 41, 44, 47, 51, 53, 55, 61, 63, 67, 72, 74, 75, 78, 80, 88, 91, 94, 96, 97, 98],
+    'adapt_b': [2, 6, 7, 13, 16, 18, 25, 28, 32, 36, 38, 40, 42, 43, 49, 50, 54, 56, 59, 60, 62, 64, 69, 71, 73, 76, 77, 83, 84, 86, 90, 95, 99, 100],
+    'lie': [8, 34, 45, 48, 81, 82, 89, 92, 101],
+    'self_a': [33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96],
+    'self_b': [7, 59, 62, 65, 90, 95, 99],
+    'others_a': [9, 14, 22, 26, 53, 97],
+    'others_b': [2, 10, 21, 28, 40, 60, 76],
+    'emotion_a': [23, 29, 30, 41, 44, 47, 78],
+    'emotion_b': [6, 42, 43, 49, 50, 83, 85],
+    'internal_a': [4, 5, 11, 12, 19, 27, 37, 51, 63, 68, 79, 91, 98],
+    'internal_b': [25, 36, 52, 57, 70, 71, 73, 77],
+    'dominance_a': [58, 61, 66],
+    'dominance_b': [16, 32, 38, 69, 84, 87],
+    'escapism': [17, 18, 54, 64, 86],
+}
+
+Then, for each group, compute the sum.
+
+Then, the norms for adults:
+
+norms_adult = {
+    'adapt_a': (68, 136),
+    'adapt_b': (68, 136),
+    'lie': (18, 36),
+    'self_a': (22, 42),
+    'self_b': (14, 28),
+    'others_a': (12, 24),
+    'others_b': (14, 28),
+    'emotion_a': (14, 28),
+    'emotion_b': (14, 28),
+    'internal_a': (26, 52),
+    'internal_b': (18, 36),
+    'dominance_a': (6, 12),
+    'dominance_b': (12, 24),
+    'escapism': (10, 20),
+}
+
+Then, for each sum and norm, determine the level.
+
+Now, the code:
+
+def score(answers):
+    # Define item groups
+    item_groups = {
+        'adapt_a': [4, 5, 9, 12, 15, 19, 22, 23, 26, 27, 29, 33, 35, 37, 41, 44, 47, 51, 53, 55, 61, 63, 67, 72, 74, 75, 78, 80, 88, 91, 94, 96, 97, 98],
+        'adapt_b': [2, 6, 7, 13, 16, 18, 25, 28, 32, 36, 38, 40, 42, 43, 49, 50, 54, 56, 59, 60, 62, 64, 69, 71, 73, 76, 77, 83, 84, 86, 90, 95, 99, 100],
+        'lie': [8, 34, 45, 48, 81, 82, 89, 92, 101],
+        'self_a': [33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96],
+        'self_b': [7, 59, 62, 65, 90, 95, 99],
+        'others_a': [9, 14, 22, 26, 53, 97],
+        'others_b': [2, 10, 21, 28, 40, 60, 76],
+        'emotion_a': [23, 29, 30, 41, 44, 47, 78],
+        'emotion_b': [6, 42, 43, 49, 50, 83, 85],
+        'internal_a': [4, 5, 11, 12, 19, 27, 37, 51, 63, 68, 79, 91, 98],
+        'internal_b': [25, 36, 52, 57, 70, 71, 73, 77],
+        'dominance_a': [58, 61, 66],
+        'dominance_b': [16, 32, 38, 69, 84, 87],
+        'escapism': [17, 18, 54, 64, 86],
+    }
+
+    # Define norms for adults
+    norms_adult = {
+        'adapt_a': (68, 136),
+        'adapt_b': (68, 136),
+        'lie': (18, 36),
+        'self_a': (22, 42),
+        'self_b': (14, 28),
+        'others_a': (12, 24),
+        'others_b': (14, 28),
+        'emotion_a': (14, 28),
+        'emotion_b': (14, 28),
+        'internal_a': (26, 52),
+        'internal_b': (18, 36),
+        'dominance_a': (6, 12),
+        'dominance_b': (12, 24),
+        'escapism': (10, 20),
+    }
+
+    # Calculate sums for each group
+    results = {}
+    for key in item_groups:
+        items = item_groups[key]
+        total = 0
+        for item in items:
+            index = item - 1  # convert to 0-based
+            if 0 <= index < len(answers):
+                total += answers[index]
+        results[key] = total
+
+    # Calculate levels for each group
+    for key in norms_adult:
+        lower, upper = norms_adult[key]
+        value = results[key]
+        if value < lower:
+            results[f'lvl_{key}'] = -1
+        elif lower <= value <= upper:
+            results[f'lvl_{key}'] = 0
+        else:
+            results[f'lvl_{key}'] = 1
+
+    # Now compute the indices
+    # A: adapt_a / (adapt_a + adapt_b) * 100
+    adapt_a = results['adapt_a']
+    adapt_b = results['adapt_b']
+    denom_a = adapt_a + adapt_b
+    results['idx_A'] = 0 if denom_a == 0 else (adapt_a / denom_a) * 100
+
+    # S: self_a / (self_a + self_b) * 100
+    self_a = results['self_a']
+    self_b = results['self_b']
+    denom_s = self_a + self_b
+    results['idx_S'] = 0 if denom_s == 0 else (self_a / denom_s) * 100
+
+    # L: 1.2 * self_a / (1.2 * self_a + self_b) * 100
+    numerator_l = 1.2 * self_a
+    denominator_l = numerator_l + self_b
+    results['idx_L'] = 0 if denominator_l == 0 else (numerator_l / denominator_l) * 100
+
+    # E: emotion_a / (emotion_a + emotion_b) * 100
+    emotion_a = results['emotion_a']
+    emotion_b = results['emotion_b']
+    denom_e = emotion_a + emotion_b
+    results['idx_E'] = 0 if denom_e == 0 else (emotion_a / denom_e) * 100
+
+    # I: internal_a / (internal_a + 1.4 * internal_b) * 100
+    internal_a = results['internal_a']
+    internal_b = results['internal_b']
+    denom_i = internal_a + 1.4 * internal_b
+    results['idx_I'] = 0 if denom_i == 0 else (internal_a / denom_i) * 100
+
+    # D: 2 * dominance_a / (2 * dominance_a + dominance_b) * 100
+    dominance_a = results['dominance_a']
+    dominance_b = results['dominance_b']
+    denom_d = 2 * dominance_a + dominance_b
+    results['idx_D'] = 0 if denom_d == 0 else (2 * dominance_a / denom_d) * 100
+
+    # Now, construct the final dictionary with the required keys
+    final = {
+        'adapt_a': results['adapt_a'],
+        'adapt_b': results['adapt_b'],
+        'lie': results['lie'],
+        'self_a': results['self_a'],
+        'self_b': results['self_b'],
+        'others_a': results['others_a'],
+        'others_b': results['others_b'],
+        'emotion_a': results['emotion_a'],
+        'emotion_b': results['emotion_b'],
+        'internal_a': results['internal_a'],
+        'internal_b': results['internal_b'],
+        'dominance_a': results['dominance_a'],
+        'dominance_b': results['dominance_b'],
+        'escapism': results['escapism'],
+        'lvl_adapt_a': results['lvl_adapt_a'],
+        'lvl_adapt_b': results['lvl_adapt_b'],
+        'lvl_lie': results['lvl_lie'],
+        'lvl_self_a': results['lvl_self_a'],
+        'lvl_self_b': results['lvl_self_b'],
+        'lvl_others_a': results['lvl_others_a'],
+        'lvl_others_b': results['lvl_others_b'],
+        'lvl_emotion_a': results['lvl_emotion_a'],
+        'lvl_emotion_b': results['lvl_emotion_b'],
+        'lvl_internal_a': results['lvl_internal_a'],
+        'lvl_internal_b': results['lvl_internal_b'],
+        'lvl_dominance_a': results['lvl_dominance_a'],
+        'lvl_dominance_b': results['lvl_dominance_b'],
+        'lvl_escapism': results['lvl_escapism'],
+        'idx_A': results['idx_A'],
+        'idx_S': results['idx_S'],
+        'idx_L': results['idx_L'],
+        'idx_E': results['idx_E'],
+        'idx_I': results['idx_I'],
+        'idx_D': results['idx_D'],
+    }
+
+    return final
+
+Wait, but the keys in the results dictionary for the levels are 'lvl_adapt_a', etc. But in the code above, when we loop through the norms_adult, the keys are 'adapt_a', 'adapt_b', etc., and the level keys are 'lvl_adapt_a', etc. So in the code, when we create the 'results' dictionary, for each key in item_groups, we compute the sum. Then, for each key in norms_adult, we compute the level and store it as 'lvl_key'.
+
+But the problem is that the item_groups and norms_adult have the same keys, but the code uses the same key names. However, the level keys are 'lvl_adapt_a', etc. So the code needs to generate those keys correctly.
+
+Wait, in the code above, for the 'results' dictionary, the initial keys are the group names (like 'adapt_a', 'adapt_b', etc.), and then for each of those, the code adds 'lvl_adapt_a', etc. But in the code, when looping through norms_adult, the key is 'adapt_a', and the level key is 'lvl_adapt_a' (assuming that the key is 'adapt_a', and we prepend 'lvl_').
+
+Wait, no. The code in the loop is:
+
+for key in norms_adult:
+    lower, upper = norms_adult[key]
+    value = results[key]
+    if value < lower:
+        results[f'lvl_{key}'] = -1
+    elif lower <= value <= upper:
+        results[f'lvl_{key}'] = 0
+    else:
+        results[f'lvl_{key}'] = 1
+
+So for example, for key 'adapt_a', the code creates 'lvl_adapt_a' in the results dictionary.
+
+But the initial keys in the results dictionary are the group names (like 'adapt_a', 'adapt_b', etc.), which are stored as the sum. Then, the code adds the level keys.
+
+Then, when building the final dictionary, the code uses the keys like 'adapt_a', 'adapt_b', etc., which are in the results, and the level keys like 'lvl_adapt_a', etc., which are also in the results.
+
+So the code should work.
+
+But in the code above, the 'results' dictionary is built with both the group sums and the level keys. Then, the final dictionary is constructed by selecting the required keys from the 'results' dictionary.
+
+Now, testing this code with some examples.
+
+For example, if all answers are 0:
+
+answers = [0] * 101
+
+Then, for adapt_a, sum is 0. The norm is 68-136 → 0 < 68 → level -1.
+
+Similarly for all other groups.
+
+The code should return all the sums as 0 and the levels as -1 where applicable.
+
+Another example: all answers are 6.
+
+For adapt_a, sum is len(adapt_a_items) * 6. Let's see len(adapt_a_items) is 34 (from the list). 34 * 6 = 204. Which is higher than 136 → level 1.
+
+Similarly for others.
+
+Now, for the indices, if all adapt_a and adapt_b are 0, then idx_A would be 0.
+
+But if adapt_a is 204 and adapt_b is 0, then idx_A is 100% (since 204 / 204 = 1).
+
+Now, the code seems to handle that.
+
+Potential issues:
+
+- Are the item numbers in the item_groups correctly listed? For example, 'adapt_a' includes item 4, which is the fourth item in the list. The code uses the item numbers as given in the method's list.
+
+- Are the item numbers in the item_groups correct? For example, 'adapt_a' includes item 4, which is the fourth item in the list, which is correct.
+
+Another possible mistake: in the 'self_a' group, the item numbers are [33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96]. Are these correct? According to the method's table, "Приятие себя (а)" has numbers 33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96. Yes.
+
+Another possible issue: the code uses the same keys for the group sums and the level keys. But in the code, the group sums are stored under the same keys as the item_groups, and the level keys are stored as 'lvl_key'.
+
+Now, the code seems to handle that.
+
+Another thing to check: the item numbers in the item_groups are 1-based, and the code uses item-1 to get the 0-based index in answers.
+
+Yes.
+
+So, this should be correct.
+</think>
+
+```text
+# Контрольные примеры
+
+# Пример 1: Все ответы 0
+answers = [0] * 101
+# Ожидаемый результат:
+# Все суммы = 0, уровни = -1 (для всех), индексы = 0
+
+# Пример 2: Все ответы 6
+answers = [6] * 101
+# Ожидаемый результат:
+# адаптивность (а) = 34*6=204, уровень = 1
+# адаптивность (б) = 34*6=204, уровень = 1
+# и т.д. для всех групп
+
+# Пример 3: Ответы для "Приятие себя (а)" = 6, остальные 0
+answers = [0] * 101
+answers[32] = 6  # 33-1=32
+answers[34] = 6  # 35-1=34
+answers[54] = 6  # 55-1=54
+answers[66] = 6  # 67-1=66
+answers[71] = 6  # 72-1=71
+answers[73] = 6  # 74-1=73
+answers[74] = 6  # 75-1=74
+answers[79] = 6  # 80-1=79
+answers[87] = 6  # 88-1=87
+answers[93] = 6  # 94-1=93
+answers[95] = 6  # 96-1=95
+# Ожидаемый результат: self_a = 66, уровень = 1 (если 66 > 42), idx_S = 100% (если self_b = 0)
+
+# Пример 4: Ответы для "Эскапизм" = 6, остальные 0
+answers = [0] * 101
+answers[16] = 6  # 17-1=16
+answers[17] = 6  # 18-1=17
+answers[53] = 6  # 54-1=53
+answers[63] = 6  # 64-1=63
+answers[85] = 6  # 86-1=85
+# Ожидаемый результат: escapism = 30, уровень = 1 (30 > 20)
+```
+
+```python
+def score(answers):
+    item_groups = {
+        'adapt_a': [4, 5, 9, 12, 15, 19, 22, 23, 26, 27, 29, 33, 35, 37, 41, 44, 47, 51, 53, 55, 61, 63, 67, 72, 74, 75, 78, 80, 88, 91, 94, 96, 97, 98],
+        'adapt_b': [2, 6, 7, 13, 16, 18, 25, 28, 32, 36, 38, 40, 42, 43, 49, 50, 54, 56, 59, 60, 62, 64, 69, 71, 73, 76, 77, 83, 84, 86, 90, 95, 99, 100],
+        'lie': [8, 34, 45, 48, 81, 82, 89, 92, 101],
+        'self_a': [33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96],
+        'self_b': [7, 59, 62, 65, 90, 95, 99],
+        'others_a': [9, 14, 22, 26, 53, 97],
+        'others_b': [2, 10, 21, 28, 40, 60, 76],
+        'emotion_a': [23, 29, 30, 41, 44, 47, 78],
+        'emotion_b': [6, 42, 43, 49, 50, 83, 85],
+        'internal_a': [4, 5, 11, 12, 19, 27, 37, 51, 63, 68, 79, 91, 98],
+        'internal_b': [25, 36, 52, 57, 70, 71, 73, 77],
+        'dominance_a': [58, 61, 66],
+        'dominance_b': [16, 32, 38, 69, 84, 87],
+        'escapism': [17, 18, 54, 64, 86],
+    }
+
+    norms_adult = {
+        'adapt_a': (68, 136),
+        'adapt_b': (68, 136),
+        'lie': (18, 36),
+        'self_a': (22, 42),
+        'self_b': (14, 28),
+        'others_a': (12, 24),
+        'others_b': (14, 28),
+        'emotion_a': (14, 28),
+        'emotion_b': (14, 28),
+        'internal_a': (26, 52),
+        'internal_b': (18, 36),
+        'dominance_a': (6, 12),
+        'dominance_b': (12, 24),
+        'escapism': (10, 20),
+    }
+
+    results = {}
+    for key in item_groups:
+        total = 0
+        for item in item_groups[key]:
+            index = item - 1
+            if 0 <= index < len(answers):
+                total += answers[index]
+        results[key] = total
+
+    for key in norms_adult:
+        lower, upper = norms_adult[key]
+        value = results[key]
+        if value < lower:
+            results[f'lvl_{key}'] = -1
+        elif lower <= value <= upper:
+            results[f'lvl_{key}'] = 0
+        else:
+            results[f'lvl_{key}'] = 1
+
+    adapt_a = results['adapt_a']
+    adapt_b = results['adapt_b']
+    results['idx_A'] = 0 if (adapt_a + adapt_b) == 0 else (adapt_a / (adapt_a + adapt_b)) * 100
+
+    self_a = results['self_a']
+    self_b = results['self_b']
+    results['idx_S'] = 0 if (self_a + self_b) == 0 else (self_a / (self_a + self_b)) * 100
+
+    numerator_l = 1.2 * self_a
+    denominator_l = numerator_l + self_b
+    results['idx_L'] = 0 if denominator_l == 0 else (numerator_l / denominator_l) * 100
+
+    emotion_a = results['emotion_a']
+    emotion_b = results['emotion_b']
+    results['idx_E'] = 0 if (emotion_a + emotion_b) == 0 else (emotion_a / (emotion_a + emotion_b)) * 100
+
+    internal_a = results['internal_a']
+    internal_b = results['internal_b']
+    denominator_i = internal_a + 1.4 * internal_b
+    results['idx_I'] = 0 if denominator_i == 0 else (internal_a / denominator_i) * 100
+
+    dominance_a = results['dominance_a']
+    dominance_b = results['dominance_b']
+    denominator_d = 2 * dominance_a + dominance_b
+    results['idx_D'] = 0 if denominator_d == 0 else (2 * dominance_a / denominator_d) * 100
+
+    final = {
+        'adapt_a': results['adapt_a'],
+        'adapt_b': results['adapt_b'],
+        'lie': results['lie'],
+        'self_a': results['self_a'],
+        'self_b': results['self_b'],
+        'others_a': results['others_a'],
+        'others_b': results['others_b'],
+        'emotion_a': results['emotion_a'],
+        'emotion_b': results['emotion_b'],
+        'internal_a': results['internal_a'],
+        'internal_b': results['internal_b'],
+        'dominance_a': results['dominance_a'],
+        'dominance_b': results['dominance_b'],
+        'escapism': results['escapism'],
+        'lvl_adapt_a': results['lvl_adapt_a'],
+        'lvl_adapt_b': results['lvl_adapt_b'],
+        'lvl_lie': results['lvl_lie'],
+        'lvl_self_a': results['lvl_self_a'],
+        'lvl_self_b': results['lvl_self_b'],
+        'lvl_others_a': results['lvl_others_a'],
+        'lvl_others_b': results['lvl_others_b'],
+        'lvl_emotion_a': results['lvl_emotion_a'],
+        'lvl_emotion_b': results['lvl_emotion_b'],
+        'lvl_internal_a': results['lvl_internal_a'],
+        'lvl_internal_b': results['lvl_internal_b'],
+        'lvl_dominance_a': results['lvl_dominance_a'],
+        'lvl_dominance_b': results['lvl_dominance_b'],
+        'lvl_escapism': results['lvl_escapism'],
+        'idx_A': results['idx_A'],
+        'idx_S': results['idx_S'],
+        'idx_L': results['idx_L'],
+        'idx_E': results['idx_E'],
+        'idx_I': results['idx_I'],
+        'idx_D': results['idx_D'],
+    }
+
+    return final
+```

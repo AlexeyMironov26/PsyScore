@@ -1,0 +1,787 @@
+<think>
+Okay, let's tackle this problem. The user wants me to create a Python function called `score(answers)` that processes a list of 66 answers and returns a dictionary with the scores for each of the 11 scales and whether the person is in a risk group. 
+
+First, I need to understand the structure of the method. Each scale has 6 items. The items are numbered from 1.1 to 11.6, which translates to 66 items in total. The answers are given as a list of 66 integers, where each integer corresponds to the answer for each item. The answer options are 1 (completely disagree) to 5 (completely agree).
+
+But wait, the method mentions that some items are to be counted in reverse. The note says: "утверждения, помеченные знаком (-) подсчитываются в обратном порядке." Looking at the items, I need to find which ones are marked with a (-). Let's check the list again.
+
+Looking through the items:
+
+1.6: "Я могу представить человека другой расы своим близким другом (-)."
+3.5: "Я могу представить человека другой расы своим близким другом (-)."
+Wait, no, looking again:
+
+Wait, in the original text, the items with (-) are:
+
+1.6: "Я могу представить человека другой расы своим близким другом (-)."
+3.5: "Я могу представить человека другой расы своим близким другом (-)."
+Wait, no, looking at the list again:
+
+Wait, the user provided the list of items, and some have a (-) at the end. Let me check each item:
+
+Looking at the items:
+
+1.6: "Я могу представить человека другой расы своим близким другом (-)."
+3.5: "Я могу представить человека другой расы своим близким другом (-)."
+Wait, no, looking again:
+
+Original list:
+
+1.1 - 1.6: items 1.1 to 1.6.
+
+Then 2.1 is mentioned twice? Wait, the user wrote:
+
+"2.1Если меня кто-то оскорбит, я могу действовать очень жестко.
+2.1 Часто попадаются люди, которые раздражают меня одним своим присутствием."
+
+Wait, that seems like a typo. But the user says "в тексте утверждение «2.1» приведено дважды — это два первых пункта шкалы 2, всего в каждой шкале 6 пунктов". So each scale has 6 items, and for scale 2, the first two items are both labeled 2.1? That's confusing. But according to the note, the items with (-) are to be reversed. Let me check again:
+
+The user says: "утверждения, помеченные знаком (-) подсчитываются в обратном порядке."
+
+Looking at the list again:
+
+1.6: "Я могу представить человека другой расы своим близким другом (-)."
+3.5: "Я могу представить человека другой расы своим близким другом (-)."
+Wait, no, looking again:
+
+Original items:
+
+Looking through the list:
+
+1.6: "Я могу представить человека другой расы своим близким другом (-)."
+3.5: "Я могу представить человека другой расы своим близким другом (-)."
+Wait, no. Let me check each item with (-):
+
+Looking at the original list:
+
+- 1.6: "Я могу представить человека другой расы своим близким другом (-)."
+- 3.5: "Я могу представить человека другой расы своим близким другом (-)."
+- 6.5: "От символов, которые используют люди, часто зависит их судьба."
+Wait, no. Let me go through each item again:
+
+Original list:
+
+1.1: ... (no -)
+1.2: ... (no -)
+1.3: ... (no -)
+1.4: ... (no -)
+1.5: ... (no -)
+1.6: "Я могу представить человека другой расы своим близким другом (-)." ← here's a -
+2.1: ... (no -)
+2.1: ... (another 2.1? But the user says that this is two first items of scale 2, but maybe it's a typo. However, the user says that each scale has 6 items, so each scale has 6 items. So for scale 2, the items are 2.1 to 2.6. But the user wrote two 2.1s, which might be an error. However, the user says to follow the text as is, and the note says that items with (-) are reversed. So I need to check which items have (-) in their text.
+
+Looking again:
+
+1.6: ends with (-)
+3.5: ends with (-)
+6.5: no, looking at the list:
+
+Wait, the user's list:
+
+Looking through the items again:
+
+1.1: ... (no -)
+...
+1.6: ... (-)
+2.1: ... (no -)
+2.2: ... (no -)
+...
+3.1: ... (no -)
+3.2: ... (no -)
+3.3: ... (no -)
+3.4: ... (no -)
+3.5: ... (-)
+3.6: ... (-)
+Wait, no, looking again:
+
+Original items:
+
+3.5: "Я могу представить человека другой расы своим близким другом (-)."
+3.6: "Я хочу, чтобы среди моих друзей были люди разных национальностей (-)."
+
+Wait, the user's list shows that 3.5 and 3.6 have (-) at the end. Wait, the user wrote:
+
+"3.5 Я могу представить человека другой расы своим близким другом (-)."
+"3.6 Я хочу, чтобы среди моих друзей были люди разных национальностей (-)."
+
+So items 1.6, 3.5, 3.6, 6.5, 6.6? Wait, looking again:
+
+Wait, the user's list:
+
+Looking at the items:
+
+1.6: ... (-)
+3.5: ... (-)
+3.6: ... (-)
+6.5: ... (no -)
+6.6: ... (no -)
+Wait, no. Let me check again:
+
+Original list:
+
+1.6: "Я могу представить человека другой расы своим близким другом (-)."
+3.5: "Я могу представить человека другой расы своим близким другом (-)."
+3.6: "Я хочу, чтобы среди моих друзей были люди разных национальностей (-)."
+6.5: "От символов, которые используют люди, часто зависит их судьба."
+6.6: "Тот, кто понимает тайное значение древних символов, может влиять на других людей."
+
+Wait, no, in the original text, the user lists:
+
+1.6: ... (-)
+3.5: ... (-)
+3.6: ... (-)
+6.5: ... (no -)
+6.6: ... (no -)
+
+Wait, perhaps I'm missing some. Let me go through each item again.
+
+Original list:
+
+1.1: ... no -
+1.2: ... no -
+1.3: ... no -
+1.4: ... no -
+1.5: ... no -
+1.6: ... (-) → item 1.6
+
+2.1: ... no -
+2.2: ... no -
+2.3: ... no -
+2.4: ... no -
+2.5: ... no -
+2.6: ... no -
+
+3.1: ... no -
+3.2: ... no -
+3.3: ... no -
+3.4: ... no -
+3.5: ... (-) → item 3.5
+3.6: ... (-) → item 3.6
+
+4.1: ... no -
+... up to 4.6: no -
+
+5.1: ... no -
+... up to 5.6: no -
+
+6.1: ... no -
+6.2: ... no -
+6.3: ... no -
+6.4: ... no -
+6.5: ... no -
+6.6: ... no -
+
+7.1: ... no -
+... up to 7.6: no -
+
+8.1: ... no -
+... up to 8.6: no -
+
+9.1: ... no -
+... up to 9.6: no -
+
+10.1: ... no -
+... up to 10.6: no -
+
+11.1: ... no -
+... up to 11.6: no -
+
+Wait, but according to the user's note, the items with (-) are reversed. So the items that have (-) in their text are 1.6, 3.5, 3.6. Wait, but looking at the original text again:
+
+Wait, the user's list says:
+
+"1.6 Почти все разногласия можно решить с помощью переговоров(-)"
+
+Wait, no, looking back:
+
+Original list:
+
+1.6: "Почти все разногласия можно решить с помощью переговоров(-)" → no, that's not. Let me check again.
+
+Wait, the user's original text for the items:
+
+1.1: Все люди делятся на сильных и слабых.
+1.2: Добро должно быть с кулаками, уметь защитить себя.
+1.3: Исконный образ жизни моего народа можно защитить только силой.
+1.4: Люди не будут хорошо трудиться, если их не заставлять.
+1.5: При общении с приезжими надо показывать, кто в доме хозяин.
+1.6: Почти все разногласия можно решить с помощью переговоров(-)
+
+Ah, here's a (-) at the end of 1.6. Then:
+
+2.1: Если меня кто-то оскорбит, я могу действовать очень жестко.
+2.1: Часто попадаются люди, которые раздражают меня одним своим присутствием.
+2.2: Иногда невозможно удержаться от драки.
+2.3: Надписи на стенах - приемлемый способ выразить свое недовольство, если нет других путей.
+2.4: Не стоит церемониться с людми, которые тебе не нравятся.
+2.5: Человека можно понять, если его разозлили, а он ударил в ответ или сломал какую-либо вещь.
+
+Then 3.1: К некоторым нациям и народам трудно хорошо относиться.
+3.2: Каждый человек либо хороший, либо плохой.
+3.3: Мой принцип: «Никогда не доверять «чужакам»».
+3.4: Нормально считать, что твой народ лучше, чем все остальные.
+3.5: Я могу представить человека другой расы своим близким другом (-).
+3.6: Я хочу, чтобы среди моих друзей были люди разных национальностей (-).
+
+Then 4.1: Мне всегда важно, чтобы обидчик был наказан, а жертва отомщена.
+... and so on.
+
+So the items with (-) are:
+
+1.6, 3.5, 3.6.
+
+Wait, but looking at the original text, the user wrote:
+
+1.6: ... (-)
+3.5: ... (-)
+3.6: ... (-)
+6.5: ... (no -)
+6.6: ... (no -)
+Wait, no. Let me check again:
+
+Original list:
+
+1.6: ... (-)
+3.5: ... (-)
+3.6: ... (-)
+Then later, in the list:
+
+6.5: "От символов, которые используют люди, часто зависит их судьба."
+6.6: "Тот, кто понимает тайное значение древних символов, может влиять на других людей."
+
+So only 1.6, 3.5, 3.6 have the (-) mark. Wait, but the user's note says that items with (-) are counted in reverse. So these three items need to be reversed. However, the user's instruction says that in the list, the items with (-) are to be reversed. So for those items, the scoring is done in reverse. For example, if the answer is 1 (completely disagree), it would be counted as 5, and 5 would be 1, etc.
+
+So the steps are:
+
+1. For each of the 11 scales (each with 6 items), sum the answers, but for the items marked with (-), reverse the score.
+
+2. Then, compare each scale's total with the threshold values in Table 3. For each scale, if the score exceeds the threshold, increment n_exceeded.
+
+3. If n_exceeded is >=4, then risk is 1, else 0.
+
+Now, the next step is to map each item to its scale and whether it's reversed.
+
+Let me list all the items with their scale and whether they are reversed.
+
+The scales are 1 to 11, each with 6 items. The items are numbered from 1.1 to 11.6, which corresponds to indices 0 to 65 in the answers list (since answers is a list of 66 elements, answers[0] is item 1.1, answers[1] is 1.2, ..., answers[5] is 1.6, answers[6] is 2.1, etc.)
+
+So the mapping is:
+
+For each scale from 1 to 11:
+
+Scale 1: items 1.1 to 1.6 (indices 0-5)
+Scale 2: items 2.1 to 2.6 (indices 6-11)
+Scale 3: items 3.1 to 3.6 (indices 12-17)
+Scale 4: items 4.1 to 4.6 (indices 18-23)
+Scale 5: items 5.1 to 5.6 (indices 24-29)
+Scale 6: items 6.1 to 6.6 (indices 30-35)
+Scale 7: items 7.1 to 7.6 (indices 36-41)
+Scale 8: items 8.1 to 8.6 (indices 42-47)
+Scale 9: items 9.1 to 9.6 (indices 48-53)
+Scale 10: items 10.1 to 10.6 (indices 54-59)
+Scale 11: items 11.1 to 11.6 (indices 60-65)
+
+Now, for each of these items, determine if they are reversed.
+
+The reversed items are:
+
+1.6 (index 5)
+3.5 (index 16)
+3.6 (index 17)
+
+Wait, let me check:
+
+Scale 1: items 1.1-1.6 (indices 0-5)
+Item 1.6 is index 5.
+
+Scale 3: items 3.1-3.6 (indices 12-17)
+Item 3.5 is index 16 (since 12 is 3.1, 13 is 3.2, 14 is 3.3, 15 is 3.4, 16 is 3.5, 17 is 3.6).
+
+So the reversed items are:
+
+- index 5 (1.6)
+- index 16 (3.5)
+- index 17 (3.6)
+
+Wait, but looking back at the original text:
+
+In the user's list, item 3.5 is "Я могу представить человека другой расы своим близким другом (-)." which is in scale 3, item 5 (3.5), which is index 16 (since 3.1 is index 12, 3.2 is 13, 3.3 is 14, 3.4 is 15, 3.5 is 16, 3.6 is 17). So yes, indexes 16 and 17 are reversed.
+
+Additionally, item 1.6 is index 5.
+
+So those three items need to be reversed. For each of these, the score is calculated as 6 - answer, but since the original answer is 1-5, the reversed would be 5 - answer + 1? Wait, the original scoring is 1 to 5, where 1 is completely disagree and 5 is completely agree. For reversed items, the scoring is inverted. So for a reversed item, the score is 5 - answer + 1? Or is it 6 - answer?
+
+Wait, the original answer is 1 (completely disagree) to 5 (completely agree). For a reversed item, we want to treat "completely disagree" as 5 and "completely agree" as 1. So the mapping is: for each reversed item, the score is 6 - original answer. Because:
+
+original answer: 1 → 6-1=5
+original answer: 2 → 6-2=4
+original answer: 3 → 6-3=3
+original answer: 4 → 6-4=2
+original answer: 5 → 6-5=1
+
+So for reversed items, the score is 6 - answer.
+
+But wait, the original instruction says that the items marked with (-) are counted in reverse. So for those items, their score is inverted. So for example, if the answer is 1 (completely disagree), then it's counted as 5, and 5 is counted as 1.
+
+So the formula is for reversed items: 6 - answer.
+
+So for each item, if it's in the reversed list, we compute 6 - answer, else we use answer as is.
+
+So the plan is:
+
+For each of the 11 scales (each with 6 items), sum the transformed answers (reversed for specific items).
+
+Then, compare each scale's sum to the threshold in Table 3. The thresholds are:
+
+Table 3 – Ключ для определения группы риска по предрасположенности к экстремистскому поведению
+
+  Шкала        I    II    III    IV     V     VI     VII   VIII   IX     X     XI
+Показатель 23       23    23     21    23     23     23     23    23     21    23
+
+So for each scale (s1 to s11), the thresholds are:
+
+s1: 23
+s2: 23
+s3: 23
+s4: 21
+s5: 23
+s6: 23
+s7: 23
+s8: 23
+s9: 23
+s10: 21
+s11: 23
+
+So for each scale, if the sum exceeds the threshold, it's counted towards n_exceeded.
+
+Then, if n_exceeded >=4, risk is 1, else 0.
+
+Now, the next step is to code this.
+
+First, create a list of which items are reversed. The reversed items are indexes 5, 16, 17.
+
+Then, for each scale, sum the transformed answers.
+
+For example, for scale 1 (indices 0-5), the items are 0,1,2,3,4,5. Among these, index 5 is reversed.
+
+So for each item in scale 1:
+
+item 0: not reversed → answer[0]
+item 1: not reversed → answer[1]
+item 2: not reversed → answer[2]
+item 3: not reversed → answer[3]
+item 4: not reversed → answer[4]
+item 5: reversed → 6 - answer[5]
+
+Sum these 6 values for s1.
+
+Similarly for other scales.
+
+So, the code steps:
+
+1. Create a list of reversed indices: reversed_indices = [5, 16, 17]
+
+2. For each of the 11 scales, determine the start and end index in the answers list.
+
+For example:
+
+scale 1: indices 0-5
+scale 2: 6-11
+scale 3: 12-17
+scale 4: 18-23
+scale 5: 24-29
+scale 6: 30-35
+scale 7: 36-41
+scale 8: 42-47
+scale 9: 48-53
+scale 10: 54-59
+scale 11: 60-65
+
+3. For each scale, iterate through its items, check if the index is in reversed_indices, and compute the transformed value.
+
+Then sum all transformed values for the scale.
+
+Once all scales are computed, compare each sum with the threshold.
+
+Then count how many scales have sums exceeding their thresholds.
+
+Finally, set risk to 1 if n_exceeded >=4, else 0.
+
+Now, the code.
+
+First, define the reversed indices.
+
+Then, for each scale, compute the sum.
+
+Now, the thresholds for each scale:
+
+thresholds = {
+    's1': 23,
+    's2': 23,
+    's3': 23,
+    's4': 21,
+    's5': 23,
+    's6': 23,
+    's7': 23,
+    's8': 23,
+    's9': 23,
+    's10': 21,
+    's11': 23
+}
+
+Wait, but the user's table 3 shows:
+
+For scale I (s1) threshold 23, II (s2) 23, III (s3) 23, IV (s4) 21, V (s5) 23, VI (s6) 23, VII (s7) 23, VIII (s8) 23, IX (s9) 23, X (s10) 21, XI (s11) 23.
+
+Yes.
+
+Now, the code:
+
+def score(answers):
+    reversed_indices = [5, 16, 17]  # indexes of items to reverse
+
+    # Define the ranges for each scale (start, end inclusive)
+    scale_ranges = [
+        (0, 5),   # s1: 0-5
+        (6, 11),  # s2: 6-11
+        (12, 17), # s3: 12-17
+        (18, 23), # s4: 18-23
+        (24, 29), # s5: 24-29
+        (30, 35), # s6: 30-35
+        (36, 41), # s7: 36-41
+        (42, 47), # s8: 42-47
+        (48, 53), # s9: 48-53
+        (54, 59), # s10: 54-59
+        (60, 65)  # s11: 60-65
+    ]
+
+    # Thresholds for each scale
+    thresholds = {
+        's1': 23,
+        's2': 23,
+        's3': 23,
+        's4': 21,
+        's5': 23,
+        's6': 23,
+        's7': 23,
+        's8': 23,
+        's9': 23,
+        's10': 21,
+        's11': 23
+    }
+
+    # Initialize the result dictionary
+    result = {
+        's1': 0,
+        's2': 0,
+        's3': 0,
+        's4': 0,
+        's5': 0,
+        's6': 0,
+        's7': 0,
+        's8': 0,
+        's9': 0,
+        's10': 0,
+        's11': 0,
+        'n_exceeded': 0,
+        'risk': 0
+    }
+
+    # For each scale
+    for i, (start, end) in enumerate(scale_ranges):
+        scale_key = f's{i+1}'
+        total = 0
+        for idx in range(start, end + 1):
+            if idx in reversed_indices:
+                # reversed item
+                transformed = 6 - answers[idx]
+            else:
+                transformed = answers[idx]
+            total += transformed
+        result[scale_key] = total
+
+    # Now check thresholds
+    for scale_key, threshold in thresholds.items():
+        if result[scale_key] > threshold:
+            result['n_exceeded'] += 1
+
+    # Determine risk
+    result['risk'] = 1 if result['n_exceeded'] >= 4 else 0
+
+    return result
+
+Wait, but the code uses 'i+1' for the scale key, which for i from 0 to 10 gives s1 to s11. That's correct.
+
+Now, test this with some examples.
+
+Let's create some test cases.
+
+Example 1: All answers are 1 (completely disagree). For reversed items, the transformed value is 6 - 1 = 5. For non-reversed items, it's 1.
+
+For each scale, sum the transformed values.
+
+For scale 1 (indices 0-5):
+
+items 0-4: 1 each → sum 5*1=5
+
+item 5 (reversed): 5 → total 5 +5 = 10 → s1 =10
+
+Similarly for other scales.
+
+But since all answers are 1, the transformed values would be:
+
+For reversed items: 5
+
+Others: 1.
+
+So for each scale:
+
+s1: 5 items of 1 (indices 0-4) and 1 item of 5 (index 5) → sum is 5*1 +5 = 10.
+
+s2: indices 6-11, none are reversed. All answers are 1 → sum 6*1=6.
+
+s3: indices 12-17. Items 12-15 are 1 each, and items 16 and 17 are reversed. So for indices 16 and 17: 5 each. So sum is 4*1 + 2*5 = 4 +10=14.
+
+s4: indices 18-23, none reversed. sum 6*1=6.
+
+s5: indices 24-29, none reversed. sum 6*1=6.
+
+s6: indices 30-35, none reversed. sum 6*1=6.
+
+s7: indices 36-41, none reversed. sum 6*1=6.
+
+s8: indices 42-47, none reversed. sum 6*1=6.
+
+s9: indices 48-53, none reversed. sum 6*1=6.
+
+s10: indices 54-59, none reversed. sum 6*1=6.
+
+s11: indices 60-65, none reversed. sum 6*1=6.
+
+So the result would be:
+
+s1:10, s2:6, s3:14, s4:6, s5:6, s6:6, s7:6, s8:6, s9:6, s10:6, s11:6.
+
+Now, check against thresholds:
+
+s1 threshold is 23 → 10 <23 → no exceed.
+
+s2 threshold 23 → 6 <23 → no.
+
+s3 threshold 23 →14 <23 → no.
+
+s4 threshold 21 →6 <21 → no.
+
+s5: 23 →6 <23 → no.
+
+s6:23 →6 <23 → no.
+
+s7:23 →6 <23 → no.
+
+s8:23 →6 <23 → no.
+
+s9:23 →6 <23 → no.
+
+s10:21 →6 <21 → no.
+
+s11:23 →6 <23 → no.
+
+n_exceeded is 0 → risk is 0.
+
+So the output is all s's are 10,6,14, etc., and n_exceeded 0, risk 0.
+
+Another example: all answers are 5 (completely agree). For reversed items, transformed is 6-5=1. For others, 5.
+
+For scale 1:
+
+indices 0-4: 5 each → sum 5*5=25
+
+index 5: 1 → total 25 +1=26.
+
+s1:26. Threshold is 23 → exceeds by 3 → n_exceeded +=1.
+
+s2: indices 6-11, all 5 → sum 6*5=30. Threshold 23 → exceeds → n_exceeded +=1.
+
+s3: indices 12-17. indices 12-15: 5 each. indices 16 and 17: 1 each. sum is 4*5 + 2*1=20 +2=22. Threshold is 23 → 22 <23 → no.
+
+s4: indices 18-23: all 5 → sum 6*5=30. Threshold 21 → exceeds → n_exceeded +=1.
+
+s5: 6*5=30 → threshold 23 → exceeds → n_exceeded +=1.
+
+s6: 6*5=30 → threshold 23 → exceeds → n_exceeded +=1.
+
+s7: 6*5=30 → threshold 23 → exceeds → n_exceeded +=1.
+
+s8: 6*5=30 → threshold 23 → exceeds → n_exceeded +=1.
+
+s9: 6*5=30 → threshold 23 → exceeds → n_exceeded +=1.
+
+s10: 6*5=30 → threshold 21 → exceeds → n_exceeded +=1.
+
+s11: 6*5=30 → threshold 23 → exceeds → n_exceeded +=1.
+
+So total n_exceeded is:
+
+s1:1, s2:1, s4:1, s5:1, s6:1, s7:1, s8:1, s9:1, s10:1, s11:1 → total 10.
+
+risk is 1 (since 10 >=4).
+
+So the output would have n_exceeded=10, risk=1.
+
+Another example: for scale 1, sum is 23, others are below thresholds.
+
+But this is getting complicated. Let's create a few test cases.
+
+Test case 1:
+
+All answers are 1. As discussed, all scales are below thresholds. n_exceeded=0, risk=0.
+
+Test case 2:
+
+All answers are 5. As discussed, n_exceeded=10, risk=1.
+
+Test case 3:
+
+Only scale 1 has sum 24 (exceeds 23), others are 0. Then n_exceeded=1, risk=0.
+
+Test case 4:
+
+scales 1,2,3,4 have sums exceeding thresholds. Others not. n_exceeded=4 → risk=1.
+
+Now, the code should handle these.
+
+Now, the code seems correct. But need to make sure that the reversed indices are correctly handled.
+
+Another thing to check: the reversed indices are [5,16,17], which are indexes of items 1.6, 3.5, 3.6.
+
+Yes.
+
+So the code should be correct.
+</think>
+
+```text
+# Контрольные примеры (вход -> ожидаемый результат)
+
+# Пример 1: Все ответы 1 (минимум)
+# Вход: [1] * 66
+# Ожидаемый результат:
+# s1 = 10 (5*1 + 5)
+# s2 = 6 (6*1)
+# s3 = 14 (4*1 + 2*5)
+# s4 = 6 (6*1)
+# s5 = 6 (6*1)
+# s6 = 6 (6*1)
+# s7 = 6 (6*1)
+# s8 = 6 (6*1)
+# s9 = 6 (6*1)
+# s10 = 6 (6*1)
+# s11 = 6 (6*1)
+# n_exceeded = 0
+# risk = 0
+
+# Пример 2: Все ответы 5 (максимум)
+# Вход: [5] * 66
+# Ожидаемый результат:
+# s1 = 26 (5*5 + 1)
+# s2 = 30 (6*5)
+# s3 = 22 (4*5 + 2*1)
+# s4 = 30 (6*5)
+# s5 = 30 (6*5)
+# s6 = 30 (6*5)
+# s7 = 30 (6*5)
+# s8 = 30 (6*5)
+# s9 = 30 (6*5)
+# s10 = 30 (6*5)
+# s11 = 30 (6*5)
+# n_exceeded = 10 (s1, s2, s4-s11)
+# risk = 1
+
+# Пример 3: Только s1 превышает порог (24)
+# Вход: [5] * 6 (s1) + [1] * 60
+# Ожидаемый результат:
+# s1 = 24 (5*5 + 1) → превышает 23
+# Остальные шкалы: 6 (1*6)
+# n_exceeded = 1
+# risk = 0
+
+# Пример 4: 4 шкалы превышают порог
+# Вход: [5] * 6 (s1) + [5] * 6 (s2) + [5] * 6 (s4) + [5] * 6 (s5) + [1] * 42
+# Ожидаемый результат:
+# s1 = 26, s2 = 30, s4 = 30, s5 = 30, остальные 6
+# n_exceeded = 4
+# risk = 1
+```
+
+```python
+def score(answers):
+    # Индексы утверждений, подлежащих обратному подсчету
+    reversed_indices = [5, 16, 17]
+    
+    # Диапазоны индексов для каждой шкалы (начало, конец)
+    scale_ranges = [
+        (0, 5),   # s1: 1.1-1.6
+        (6, 11),  # s2: 2.1-2.6
+        (12, 17), # s3: 3.1-3.6
+        (18, 23), # s4: 4.1-4.6
+        (24, 29), # s5: 5.1-5.6
+        (30, 35), # s6: 6.1-6.6
+        (36, 41), # s7: 7.1-7.6
+        (42, 47), # s8: 8.1-8.6
+        (48, 53), # s9: 9.1-9.6
+        (54, 59), # s10: 10.1-10.6
+        (60, 65)  # s11: 11.1-11.6
+    ]
+    
+    # Пороговые значения для каждой шкалы
+    thresholds = {
+        's1': 23,
+        's2': 23,
+        's3': 23,
+        's4': 21,
+        's5': 23,
+        's6': 23,
+        's7': 23,
+        's8': 23,
+        's9': 23,
+        's10': 21,
+        's11': 23
+    }
+    
+    result = {
+        's1': 0,
+        's2': 0,
+        's3': 0,
+        's4': 0,
+        's5': 0,
+        's6': 0,
+        's7': 0,
+        's8': 0,
+        's9': 0,
+        's10': 0,
+        's11': 0,
+        'n_exceeded': 0,
+        'risk': 0
+    }
+    
+    # Вычисление суммы баллов для каждой шкалы
+    for i, (start, end) in enumerate(scale_ranges):
+        scale_key = f's{i+1}'
+        total = 0
+        for idx in range(start, end + 1):
+            if idx in reversed_indices:
+                # Обратный подсчет
+                total += 6 - answers[idx]
+            else:
+                total += answers[idx]
+        result[scale_key] = total
+    
+    # Проверка превышения порога
+    for scale_key, threshold in thresholds.items():
+        if result[scale_key] > threshold:
+            result['n_exceeded'] += 1
+    
+    # Определение группы риска
+    result['risk'] = 1 if result['n_exceeded'] >= 4 else 0
+    
+    return result
+```

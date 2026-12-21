@@ -1,0 +1,273 @@
+<think>
+Okay, I need to translate this psychological test method into a Python function called score(answers). Let's start by understanding the requirements.
+
+First, the input is a list of 101 answers, each being a number from 0 to 6. Each answer corresponds to a specific item in the test. The output should be a dictionary with various keys, each representing a score or index based on the items grouped into different scales.
+
+Looking at the method description, there are several scales:
+
+1. Adaptation (a and b)
+2. Self-acceptance (a and b)
+3. Acceptance of others (a and b)
+4. Emotional comfort (a and b)
+5. Internal control (a and b)
+6. Dominance (a and b)
+7. Escapism
+8. Lying
+
+Each of these scales has specific item numbers. For example, Adaptation (a) includes items 4, 5, 9, 12, etc. I need to create a mapping from each scale to the list of item numbers.
+
+Then, for each scale, sum the answers at those item positions (adjusted for zero-based indexing). For example, item 1 in the test is answers[0] in the list.
+
+Next, the function needs to compute the levels for each scale based on adult norms. The norms are ranges for adults and adolescents. The problem specifies that the function should use the adult norms (68-136 for Adaptation, etc.) to determine if the score is below, within, or above the range. The output for each level is -1, 0, or 1 accordingly.
+
+Then, compute the indices using the given formulas. For example, index A is (a / (a + b)) * 100, where a and b are the sums of the respective scales. If the denominator is zero, return 0.
+
+I need to make sure that all the scales are correctly mapped. Let me list each scale with their item numbers:
+
+- Adaptation (a): 4,5,9,12,15,19,22,23,26,27,29,33,35,37,41,44,47,51,53,55,61,63,67,72,74,75,78,80,88,91,94,96,97,98
+- Adaptation (b): 2,6,7,13,16,18,25,28,32,36,38,40,42,43,49,50,54,56,59,60,62,64,69,71,73,76,77,83,84,86,90,95,99,100
+- Lying: 8,34,45,48,81,82,89,92,101
+- Self-acceptance (a): 33,35,55,67,72,74,75,80,88,94,96
+- Self-acceptance (b): 7,59,62,65,90,95,99
+- Acceptance of others (a): 9,14,22,26,53,97
+- Acceptance of others (b): 2,10,21,28,40,60,76
+- Emotional comfort (a): 23,29,30,41,44,47,78
+- Emotional comfort (b): 6,42,43,49,50,83,85
+- Internal control (a): 4,5,11,12,19,27,37,51,63,68,79,91,98
+- Internal control (b): 25,36,52,57,70,71,73,77
+- Dominance (a): 58,61,66
+- Dominance (b): 16,32,38,69,84,87
+- Escapism: 17,18,54,64,86
+
+Wait, the original table lists the scales with their item numbers. Let me check again:
+
+The table under "Показатели и ключи к интерпретации" lists each scale with the item numbers. For example, for "Адаптивность (а)" it's items 4,5,9,12, etc. I need to map each of these to the correct list.
+
+Once the item numbers are correctly mapped, the function can loop through each scale's items, sum the corresponding answers, and store them in the dictionary.
+
+For the level determination, each scale has a norm range for adults. For example, Adaptation (a) has a norm of 68-136. The function checks if the sum is below, within, or above this range. The result is -1, 0, or 1 respectively.
+
+For the indices, the formulas are given. For example, index A is (a/(a + b)) * 100. If a + b is zero, return 0. The same applies to other indices.
+
+Now, I need to code this in Python. The function will take the answers list, compute each sum, then compute the levels and indices.
+
+Potential edge cases: when the denominator is zero (e.g., a + b is zero for index A), in which case the index should be 0. Also, ensuring that the item numbers are correctly mapped (since the items are 1-indexed in the test, but the answers list is 0-indexed).
+
+Let me structure the code step by step:
+
+1. Define the item mappings for each scale. For example, for 'adapt_a', the items are [4,5,9,...], but since the answers list is 0-indexed, each item number i becomes answers[i-1].
+
+2. For each scale, sum the answers at the correct indices.
+
+3. For each scale, compute the level based on the adult norm.
+
+4. Compute the indices using the formulas, handling division by zero.
+
+Now, let's code this.
+
+First, create a dictionary that maps each key to the list of item numbers (1-indexed). Then, for each key, sum the answers at (item - 1) positions.
+
+For example:
+
+adapt_a_items = [4,5,9,12,15,19,22,23,26,27,29,33,35,37,41,44,47,51,53,55,61,63,67,72,74,75,78,80,88,91,94,96,97,98]
+
+Then, adapt_a = sum(answers[i-1] for i in adapt_a_items)
+
+Same for other scales.
+
+Then, for each scale, check the norm:
+
+For adapt_a, norm is 68-136. If the sum is less than 68: -1, between 68 and 136: 0, above 136: 1.
+
+Same for other scales.
+
+For the indices:
+
+index A: (adapt_a / (adapt_a + adapt_b)) * 100. If (adapt_a + adapt_b) is 0, return 0.
+
+Similarly for other indices.
+
+Now, coding all this.
+
+I need to make sure all the scales are correctly mapped. Let me list all the scales with their item numbers again:
+
+From the table:
+
+1. Адаптивность (а): 4,5,9,12,15,19,22,23,26,27,29,33,35,37,41,44,47,51,53,55,61,63,67,72,74,75,78,80,88,91,94,96,97,98
+
+2. Дезадаптивность (б): 2,6,7,13,16,18,25,28,32,36,38,40,42,43,49,50,54,56,59,60,62,64,69,71,73,76,77,83,84,86,90,95,99,100
+
+3. Лживость: 8,34,45,48,81,82,89,92,101
+
+4. Приятие себя (а): 33,35,55,67,72,74,75,80,88,94,96
+
+5. Неприятие себя (б): 7,59,62,65,90,95,99
+
+6. Приятие других (а): 9,14,22,26,53,97
+
+7. Неприятие других (б): 2,10,21,28,40,60,76
+
+8. Эмоциональный комфорт (а): 23,29,30,41,44,47,78
+
+9. Эмоциональный дискомфорт (б): 6,42,43,49,50,83,85
+
+10. Внутренний контроль (а): 4,5,11,12,19,27,37,51,63,68,79,91,98
+
+11. Внешний контроль (б): 25,36,52,57,70,71,73,77
+
+12. Доминирование (а): 58,61,66
+
+13. Ведомость (б): 16,32,38,69,84,87
+
+14. Эскапизм: 17,18,54,64,86
+
+Now, each of these will be mapped to their respective keys in the output dictionary.
+
+Once all sums are calculated, the levels are determined by checking the sum against the adult norms.
+
+For example, for 'adapt_a', the norm is 68-136. So:
+
+if adapt_a < 68: -1
+
+elif 68 <= adapt_a <=136: 0
+
+else: 1
+
+Same for other scales.
+
+For the indices:
+
+index A: (adapt_a / (adapt_a + adapt_b)) * 100 if (adapt_a + adapt_b) != 0 else 0
+
+index S: (self_a / (self_a + self_b)) * 100 if (self_a + self_b) !=0 else 0
+
+index L: (1.2 * self_a) / (1.2 * self_a + self_b) * 100 if (1.2 * self_a + self_b) !=0 else 0
+
+index E: (emotion_a / (emotion_a + emotion_b)) * 100 if ... else 0
+
+index I: (internal_a / (internal_a + 1.4 * internal_b)) * 100 if ... else 0
+
+index D: (2 * dominance_a) / (2 * dominance_a + dominance_b) * 100 if ... else 0
+
+I need to be careful with the formulas, especially the coefficients.
+
+Now, coding all this in Python.
+
+I'll create a list of tuples for each scale, containing the key name, the list of item numbers, and the norm range for adults.
+
+But for the purpose of this code, I can directly assign the item lists to variables.
+
+Once all the sums are computed, the levels and indices are calculated.
+
+Let me proceed to code this.
+</think>
+
+```python
+def score(answers):
+    # Define item mappings for each scale
+    # Scale: [list of item numbers (1-indexed)]
+    adapt_a_items = [4, 5, 9, 12, 15, 19, 22, 23, 26, 27, 29, 33, 35, 37, 41, 44, 47, 51, 53, 55, 61, 63, 67, 72, 74, 75, 78, 80, 88, 91, 94, 96, 97, 98]
+    adapt_b_items = [2, 6, 7, 13, 16, 18, 25, 28, 32, 36, 38, 40, 42, 43, 49, 50, 54, 56, 59, 60, 62, 64, 69, 71, 73, 76, 77, 83, 84, 86, 90, 95, 99, 100]
+    lie_items = [8, 34, 45, 48, 81, 82, 89, 92, 101]
+    self_a_items = [33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96]
+    self_b_items = [7, 59, 62, 65, 90, 95, 99]
+    others_a_items = [9, 14, 22, 26, 53, 97]
+    others_b_items = [2, 10, 21, 28, 40, 60, 76]
+    emotion_a_items = [23, 29, 30, 41, 44, 47, 78]
+    emotion_b_items = [6, 42, 43, 49, 50, 83, 85]
+    internal_a_items = [4, 5, 11, 12, 19, 27, 37, 51, 63, 68, 79, 91, 98]
+    internal_b_items = [25, 36, 52, 57, 70, 71, 73, 77]
+    dominance_a_items = [58, 61, 66]
+    dominance_b_items = [16, 32, 38, 69, 84, 87]
+    escapism_items = [17, 18, 54, 64, 86]
+
+    # Compute sums for each scale
+    adapt_a = sum(answers[i-1] for i in adapt_a_items)
+    adapt_b = sum(answers[i-1] for i in adapt_b_items)
+    lie = sum(answers[i-1] for i in lie_items)
+    self_a = sum(answers[i-1] for i in self_a_items)
+    self_b = sum(answers[i-1] for i in self_b_items)
+    others_a = sum(answers[i-1] for i in others_a_items)
+    others_b = sum(answers[i-1] for i in others_b_items)
+    emotion_a = sum(answers[i-1] for i in emotion_a_items)
+    emotion_b = sum(answers[i-1] for i in emotion_b_items)
+    internal_a = sum(answers[i-1] for i in internal_a_items)
+    internal_b = sum(answers[i-1] for i in internal_b_items)
+    dominance_a = sum(answers[i-1] for i in dominance_a_items)
+    dominance_b = sum(answers[i-1] for i in dominance_b_items)
+    escapism = sum(answers[i-1] for i in escapism_items)
+
+    # Compute levels for adult norms
+    def get_level(score, low, high):
+        if score < low:
+            return -1
+        elif low <= score <= high:
+            return 0
+        else:
+            return 1
+
+    lvl_adapt_a = get_level(adapt_a, 68, 136)
+    lvl_adapt_b = get_level(adapt_b, 68, 136)
+    lvl_lie = get_level(lie, 18, 36)
+    lvl_self_a = get_level(self_a, 22, 42)
+    lvl_self_b = get_level(self_b, 14, 28)
+    lvl_others_a = get_level(others_a, 12, 24)
+    lvl_others_b = get_level(others_b, 14, 28)
+    lvl_emotion_a = get_level(emotion_a, 14, 28)
+    lvl_emotion_b = get_level(emotion_b, 14, 28)
+    lvl_internal_a = get_level(internal_a, 26, 52)
+    lvl_internal_b = get_level(internal_b, 18, 36)
+    lvl_dominance_a = get_level(dominance_a, 6, 12)
+    lvl_dominance_b = get_level(dominance_b, 12, 24)
+    lvl_escapism = get_level(escapism, 10, 20)
+
+    # Compute indices
+    def compute_index(numerator, denominator, factor=1.0):
+        if denominator == 0:
+            return 0
+        return (numerator / denominator) * factor * 100
+
+    idx_A = compute_index(adapt_a, adapt_a + adapt_b)
+    idx_S = compute_index(self_a, self_a + self_b)
+    idx_L = compute_index(1.2 * self_a, 1.2 * self_a + self_b)
+    idx_E = compute_index(emotion_a, emotion_a + emotion_b)
+    idx_I = compute_index(internal_a, internal_a + 1.4 * internal_b)
+    idx_D = compute_index(2 * dominance_a, 2 * dominance_a + dominance_b)
+
+    return {
+        'adapt_a': adapt_a,
+        'adapt_b': adapt_b,
+        'lie': lie,
+        'self_a': self_a,
+        'self_b': self_b,
+        'others_a': others_a,
+        'others_b': others_b,
+        'emotion_a': emotion_a,
+        'emotion_b': emotion_b,
+        'internal_a': internal_a,
+        'internal_b': internal_b,
+        'dominance_a': dominance_a,
+        'dominance_b': dominance_b,
+        'escapism': escapism,
+        'lvl_adapt_a': lvl_adapt_a,
+        'lvl_adapt_b': lvl_adapt_b,
+        'lvl_lie': lvl_lie,
+        'lvl_self_a': lvl_self_a,
+        'lvl_self_b': lvl_self_b,
+        'lvl_others_a': lvl_others_a,
+        'lvl_others_b': lvl_others_b,
+        'lvl_emotion_a': lvl_emotion_a,
+        'lvl_emotion_b': lvl_emotion_b,
+        'lvl_internal_a': lvl_internal_a,
+        'lvl_internal_b': lvl_internal_b,
+        'lvl_dominance_a': lvl_dominance_a,
+        'lvl_dominance_b': lvl_dominance_b,
+        'lvl_escapism': lvl_escapism,
+        'idx_A': idx_A,
+        'idx_S': idx_S,
+        'idx_L': idx_L,
+        'idx_E': idx_E,
+        'idx_I': idx_I,
+        'idx_D': idx_D
+    }
+```

@@ -1,0 +1,54 @@
+{
+ "test": "davydov",
+ "title": "Давыдов, Хломов. Диспозиции насильственного экстремизма (66 пунктов, Лайкерт 1–5)",
+ "verdict": "RED",
+ "verdict_before_repair": "RED",
+ "versions": [
+  "vD",
+  "vB",
+  "vC"
+ ],
+ "clusters": [],
+ "selected": null,
+ "n_inputs": 3565,
+ "n_adversarial": 0,
+ "repaired": false,
+ "model": "Qwen/Qwen3.5-9B",
+ "date": "2026-12-19",
+ "seconds": 1410,
+ "checks": [
+  [
+   "Нет обрезки ответов по лимиту токенов",
+   false
+  ],
+  [
+   "Согласие версий: нет рабочих версий",
+   false
+  ]
+ ],
+ "errors": {
+  "vD": "некорректные результаты (исключения на входах или нет ожидаемых ключей)",
+  "vB": "обрезано по лимиту токенов",
+  "vC": "обрезано по лимиту токенов"
+ },
+ "truncated": [
+  "vB",
+  "vC"
+ ],
+ "orig_ok": 0,
+ "gold_eval": {
+  "versions_correct": {
+   "vD": false,
+   "vB": false,
+   "vC": false
+  },
+  "versions_correct_unamb": {
+   "vD": false,
+   "vB": false,
+   "vC": false
+  },
+  "selected_correct": false,
+  "selected_correct_unamb": false
+ },
+ "false_accept": false
+}

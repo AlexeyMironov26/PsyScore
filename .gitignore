@@ -1,0 +1,41 @@
+# Временные системные файлы Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Окружения и зависимости
+venv/
+.venv/
+env/
+ENV/
+build/
+dist/
+*.egg-info/
+
+# Тома данных и рабочие директории генерации (чтобы не пушить гигабайты сырых логов)
+ps_registry/
+/tmp/
+*.zip
+*.tar
+*.tar.gz
+
+# Исходные офисные документы и тяжелые PDF (защита авторских прав)
+*.doc
+*.docx
+*.pdf
+
+# IDE и редакторы
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Конфиги с секретами
+.env
+*.pem
+*.key
+id_rsa*

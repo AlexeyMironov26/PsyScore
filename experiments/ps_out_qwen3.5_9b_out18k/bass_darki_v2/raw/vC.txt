@@ -1,0 +1,719 @@
+Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Engineer translating psychological test methodologies into precise executable Python code.
+    *   **Task:** Formalize the Buss-Durkee Aggression Scale (75 items, 2nd source version) into a Python function `score(answers)`.
+    *   **Input:** `answers` (list of 75 integers, 0 or 1).
+    *   **Output:** A dictionary with specific keys and calculated values.
+    *   **Scoring Rules:**
+        *   8 subscales (1-8).
+        *   3 composite indices (Aggression, Motivation, Hostility).
+        *   3 level classifications (Aggression, Motivation, Hostility) based on thresholds.
+    *   **Constraints:** Standard library only, no I/O/network/files, pure function, deterministic.
+    *   **Ambiguities:** Handle contradictions/gaps literally and comment `# AMBIGUITY: ...`.
+    *   **Output Format:** First, 5-8 test cases in a `text` block. Second, the Python code in a `python` block containing only the `score` function.
+
+2.  **Analyze the Methodology & Scoring Key:**
+    *   Items 1 to 75.
+    *   Scoring Key Table provided:
+        *   Scale 1 (Physical): 1, 25, 33, 48, 55, 62, 68 (Yes=1) | 9, 17, 41 (No=1 -> effectively 0 in input but counts as 1 point? Wait, let's check the key format).
+        *   Key Format: `| № | Шкала | «да» | «нет» |`
+        *   Columns "да" and "нет" list item numbers.
+        *   Logic: If item is in "да" list -> add 1 point. If item is in "нет" list -> add 1 point (if answer is "No").
+        *   Wait, the input is `answers[i-1] = 1` for "Yes", `0` for "No".
+        *   So, if item is in "да" list: `points += answers[i-1]`.
+        *   If item is in "нет" list: `points += (1 - answers[i-1])`.
+        *   Let's verify Scale 1 (Physical):
+            *   Items: 1, 25, 33, 48, 55, 62, 68 (Positive indicators).
+            *   Items: 9, 17, 41 (Negative indicators - reversed scoring).
+            *   Example Item 1: "I sometimes can't control the desire to harm others." -> Yes = Aggressive. So 1 adds 1 point.
+            *   Example Item 9: "I don't think I can hit a person." -> Yes = Not aggressive. So 1 adds 0 points. No (0) adds 1 point.
+            *   Wait, Item 9 says "I don't think I can hit a person". If I agree (1), I am not aggressive. If I disagree (0), I might be able to hit. So "No" adds to aggression score.
+            *   Example Item 17: "If someone hits me, I won't hit back." -> If Yes (1), not aggressive. If No (0), aggressive.
+            *   Example Item 41: "I rarely fight back even if someone hits me." -> If Yes (1), not aggressive. If No (0), aggressive.
+            *   Logic holds: `score += 1` if `item in yes_list and ans == 1` OR `item in no_list and ans == 0`.
+        *   Scale 8 (Guilt):
+            *   Items: 8, 16, 24, 32, 40, 47, 54, 61, 67 (Yes=1).
+            *   Items in "нет" column: `-` (None).
+            *   So all these items are direct positive indicators. No reversal needed.
+        *   Scale 2 (Indirect):
+            *   Items: 2, 10, 18, 34, 42, 56, 63 (Yes=1).
+            *   Items: 26, 49 (No=1).
+            *   Item 26: "I can't make rude jokes." -> Yes = Not indirect. No = Indirect.
+            *   Item 49: "Since childhood I never showed anger outbursts." -> Yes = Not indirect. No = Indirect.
+    *   Composite Indices:
+        *   `aggression_index` = Scale 1 + Scale 2 + Scale 7.
+        *   `motivation_index` = Scale 1 + Scale 3 + Scale 7.
+        *   `hostility_index` = Scale 5 + Scale 6.
+    *   Level Classification:
+        *   `aggression_level`: Mean 21 ± 2 (Range 19-23).
+            *   < 19 -> -1.
+            *   19-23 -> 0.
+            *   > 23 -> 1.
+        *   `motivation_level`: Mean 21 ± 2 (Range 19-23).
+            *   Same thresholds.
+        *   `hostility_level`: Mean 8 ± 2 (Range 6-10).
+            *   < 6 -> -1.
+            *   6-10 -> 0.
+            *   > 10 -> 1.
+    *   Note on thresholds: "21 ± 2" usually means [19, 23]. "8 ± 2" usually means [6, 10].
+    *   Inclusive or exclusive? "равный 21 ± 2 балла" implies the interval. Usually inclusive.
+    *   Contract says: `aggression_level`: -1 — ниже среднего интервала 21±2 (меньше 19); 0 — внутри (19–23); 1 — выше (больше 23).
+    *   Contract says: `hostility_level`: -1 — меньше 6; 0 — от 6 до 10 (8±2); 1 — больше 10.
+    *   So `aggression_level` logic: `if avg < 19: -1; elif avg >= 19 and avg <= 23: 0; else: 1`.
+    *   `hostility_level` logic: `if avg < 6: -1; elif avg >= 6 and avg <= 10: 0; else: 1`.
+
+3.  **Identify Ambiguities:**
+    *   Item 12: "If I don't like the established rule, I want to break it." (Negativism).
+    *   Item 20: "If someone acts like a boss, I always act against them." (Negativism).
+    *   Item 28: "When people act like bosses, I do everything to make them not be arrogant." (Negativism).
+    *   Item 4: "If they don't ask me nicely, I won't fulfill requests." (Negativism).
+    *   Scale 8 (Guilt): Items 8, 16, 24, 32, 40, 47, 54, 61, 67. No "No" column. All direct.
+    *   Scale 1 (Physical): Items 9, 17, 41 are reversed ("No" adds points).
+    *   Scale 2 (Indirect): Items 26, 49 are reversed ("No" adds points).
+    *   Scale 3 (Irritation): Items 11, 35, 69 are reversed ("No" adds points).
+    *   Scale 7 (Verbal): Items 39, 66, 74, 75 are reversed ("No" adds points).
+    *   Scale 6 (Suspicion): Items 65, 70 are reversed ("No" adds points).
+    *   Scale 5 (Resentment): Item 44 is reversed ("No" adds points).
+    *   Scale 4 (Negativism): Item 36 is reversed ("No" adds points).
+    *   Ambiguity check: The text says "Суммирование показателей шкал 1, 2, 7 даёт общую шкалу агрессивности". This is clear.
+    *   Ambiguity check: "Средним уровнем выраженности агрессивности выступает интервал, равный 21 ± 2 балла". This implies 19 to 23 inclusive.
+    *   Ambiguity check: "меньше 19", "19–23", "больше 23". This is explicit in the contract.
+    *   Ambiguity check: "меньше 6", "6 до 10", "больше 10". This is explicit in the contract.
+    *   Ambiguity check: Input list index. `answers[i-1]` corresponds to item `i`.
+    *   Ambiguity check: Items not in any scale?
+        *   Items 1-75.
+        *   Let's check coverage.
+        *   Scale 1: 1, 9, 17, 25, 33, 41, 48, 55, 62, 68. (10 items)
+        *   Scale 2: 2, 10, 18, 26, 34, 42, 49, 56, 63. (9 items)
+        *   Scale 3: 3, 11, 19, 27, 35, 43, 50, 64, 69, 72. (10 items)
+        *   Scale 4: 4, 12, 20, 28, 36. (5 items)
+        *   Scale 5: 5, 13, 21, 29, 37, 44, 51, 58. (8 items)
+        *   Scale 6: 6, 14, 22, 30, 38, 45, 52, 59, 65, 70. (10 items)
+        *   Scale 7: 7, 15, 23, 31, 39, 46, 53, 60, 66, 71, 73, 74, 75. (13 items)
+        *   Scale 8: 8, 16, 24, 32, 40, 47, 54, 61, 67. (9 items)
+        *   Total items accounted for: 10+9+10+5+8+10+13+9 = 74.
+        *   Item 75 is in Scale 7.
+        *   Wait, let's recount.
+        *   Scale 1: 1, 9, 17, 25, 33, 41, 48, 55, 62, 68 (10)
+        *   Scale 2: 2, 10, 18, 26, 34, 42, 49, 56, 63 (9)
+        *   Scale 3: 3, 11, 19, 27, 35, 43, 50, 64, 69, 72 (10)
+        *   Scale 4: 4, 12, 20, 28, 36 (5)
+        *   Scale 5: 5, 13, 21, 29, 37, 44, 51, 58 (8)
+        *   Scale 6: 6, 14, 22, 30, 38, 45, 52, 59, 65, 70 (10)
+        *   Scale 7: 7, 15, 23, 31, 39, 46, 53, 60, 66, 71, 73, 74, 75 (13)
+        *   Scale 8: 8, 16, 24, 32, 40, 47, 54, 61, 67 (9)
+        *   Sum: 10+9+10+5+8+10+13+9 = 74.
+        *   Wait, item 75 is in Scale 7.
+        *   Is there an item missing?
+        *   Let's list all items 1-75 and see if any are unaccounted for.
+        *   Unaccounted items check:
+        *   1 (S1), 2 (S2), 3 (S3), 4 (S4), 5 (S5), 6 (S6), 7 (S7), 8 (S8), 9 (S1), 10 (S2), 11 (S3), 12 (S4), 13 (S5), 14 (S6), 15 (S7), 16 (S8), 17 (S1), 18 (S2), 19 (S3), 20 (S4), 21 (S5), 22 (S6), 23 (S7), 24 (S8), 25 (S1), 26 (S2), 27 (S3), 28 (S4), 29 (S5), 30 (S6), 31 (S7), 32 (S8), 33 (S1), 34 (S2), 35 (S3), 36 (S4), 37 (S5), 38 (S6), 39 (S7), 40 (S8), 41 (S1), 42 (S2), 43 (S3), 44 (S5), 45 (S6), 46 (S7), 47 (S8), 48 (S1), 49 (S2), 50 (S3), 51 (S5), 52 (S6), 53 (S7), 54 (S8), 55 (S1), 56 (S2), 57 (NOT IN TABLE), 58 (S5), 59 (S6), 60 (S7), 61 (S8), 62 (S1), 63 (S2), 64 (S3), 65 (S6), 66 (S7), 67 (S8), 68 (S1), 69 (S3), 70 (S6), 71 (S7), 72 (S3), 73 (S7), 74 (S7), 75 (S7).
+        *   Item 57: "Sometimes I feel ready to start a fight first." (Sometimes я чувствую, что первым готов начать драку).
+        *   This looks like it belongs to Physical Aggression (Scale 1).
+        *   Let's check the provided table in the prompt.
+        *   Table:
+            *   1 | Физическая агрессия | 1,25,33,48,55,62,68 | 9,17,41
+            *   2 | Косвенная агрессия | 2,10,18,34,42,56,63 | 26,49
+            *   3 | Склонность к раздражению | 3,19,27,43,50,57,64,72 | 11,35,69
+            *   Wait! In the text provided in the prompt under "Пункты опросника", item 57 is: "57. Иногда я чувствую, что первым готов начать драку."
+            *   Under "Обработка и ключ", Scale 3 (Irritation) lists: `3,19,27,43,50,57,64,72`.
+            *   Wait, looking closely at the prompt text provided by the user:
+            *   `| 3 | Склонность к раздражению | 3,19,27,43,50,57,64,72 | 11,35,69 |`
+            *   Wait, usually Item 57 is Physical Aggression in standard Buss-Durkee.
+            *   However, I must follow the *provided text* in the prompt.
+            *   In the provided "Обработка и ключ" table:
+                *   Scale 1 (Physical): 1, 25, 33, 48, 55, 62, 68 (Yes) | 9, 17, 41 (No). Item 57 is NOT in Scale 1.
+                *   Scale 3 (Irritation): 3, 19, 27, 43, 50, 57, 64, 72 (Yes) | 11, 35, 69 (No).
+            *   Wait, I need to check the prompt text carefully.
+            *   Prompt text: `| 3 | Склонность к раздражению | 3,19,27,43,50,57,64,72 | 11,35,69 |`
+            *   This explicitly puts Item 57 in Scale 3 (Irritation).
+            *   Wait, looking at the standard Buss-Durkee, Item 57 is often "Sometimes I feel ready to start a fight" -> Physical.
+            *   However, the prompt's table says Scale 3 includes 57.
+            *   Wait, I need to check if there are other discrepancies.
+            *   Prompt Table Scale 3: `3,19,27,43,50,57,64,72`.
+            *   Prompt Text Item 57: "Иногда я чувствую, что первым готов начать драку."
+            *   This is definitely aggressive. In the provided table, it is under Scale 3. I must follow the provided table, even if it contradicts standard psychology literature. The prompt says "Точность важнее краткости" and "Формализуй методику...". The methodology is defined by the text provided.
+            *   Wait, let me re-read the table in the prompt.
+            *   `| 3 | Склонность к раздражению | 3,19,27,43,50,57,64,72 | 11,35,69 |`
+            *   Wait, Item 57 is listed under Scale 3 in the table provided in the prompt.
+            *   Wait, I need to check if I missed something.
+            *   Standard Buss-Durkee (1959):
+                *   Physical: 1, 9, 17, 25, 33, 41, 48, 55, 62, 68 (and 57 in some versions).
+                *   The prompt table says Scale 3 has 57.
+                *   This is a specific version provided in the prompt ("второй источник, 75 пунктов"). I must strictly follow the provided table.
+            *   Wait, I need to check the count again.
+            *   Scale 1: 1, 25, 33, 48, 55, 62, 68 (7 items) + 9, 17, 41 (3 items reversed). Total 10 items.
+            *   Scale 3: 3, 19, 27, 43, 50, 57, 64, 72 (8 items) + 11, 35, 69 (3 items reversed). Total 11 items.
+            *   Wait, earlier I counted Scale 3 as 10 items.
+            *   Let's check the table again in the prompt.
+            *   `| 3 | Склонность к раздражению | 3,19,27,43,50,57,64,72 | 11,35,69 |`
+            *   Yes, 57 is in Scale 3.
+            *   Wait, I need to check if 57 is in Scale 1 in the prompt.
+            *   Scale 1: `1,25,33,48,55,62,68`. No 57.
+            *   So Item 57 goes to Scale 3.
+            *   Is there any other item missing?
+            *   Total items = 75.
+            *   Scale 1: 1, 9, 17, 25, 33, 41, 48, 55, 62, 68 (10)
+            *   Scale 2: 2, 10, 18, 26, 34, 42, 49, 56, 63 (9)
+            *   Scale 3: 3, 11, 19, 27, 35, 43, 50, 57, 64, 69, 72 (11)
+            *   Scale 4: 4, 12, 20, 28, 36 (5)
+            *   Scale 5: 5, 13, 21, 29, 37, 44, 51, 58 (8)
+            *   Scale 6: 6, 14, 22, 30, 38, 45, 52, 59, 65, 70 (10)
+            *   Scale 7: 7, 15, 23, 31, 39, 46, 53, 60, 66, 71, 73, 74, 75 (13)
+            *   Scale 8: 8, 16, 24, 32, 40, 47, 54, 61, 67 (9)
+            *   Sum: 10 + 9 + 11 + 5 + 8 + 10 + 13 + 9 = 75.
+            *   Perfect. All 75 items are accounted for.
+            *   Wait, I need to double check the Scale 3 items in the prompt table.
+            *   `| 3 | Склонность к раздражению | 3,19,27,43,50,57,64,72 | 11,35,69 |`
+            *   Yes, 57 is there.
+            *   Wait, I need to check the prompt table for Scale 1 again.
+            *   `| 1 | Физическая агрессия | 1,25,33,48,55,62,68 | 9,17,41 |`
+            *   Yes, 57 is NOT there.
+            *   Okay, I will proceed with the table provided in the prompt.
+
+    *   Ambiguity: "21 ± 2 балла". Does this mean 19, 20, 21, 22, 23? Yes. Contract clarifies: "меньше 19", "19–23", "больше 23".
+    *   Ambiguity: "8 ± 2 балла". Contract clarifies: "меньше 6", "6 до 10", "больше 10".
+    *   Ambiguity: "Точность важнее краткости". I will write verbose variable names and clear logic.
+    *   Ambiguity: "Только стандартная библиотека". I will use `sys` if needed? No, `sys` is standard but not needed. Just `collections`? No, just built-in types.
+    *   Ambiguity: "Функция возвращает dict ровно с такими ключами". I must ensure the keys match exactly.
+    *   Keys: `physical`, `indirect`, `irritation`, `negativism`, `resentment`, `suspicion`, `verbal`, `guilt`, `aggression_index`, `motivation_index`, `hostility_index`, `aggression_level`, `motivation_level`, `hostility_level`.
+
+4.  **Drafting the Code:**
+    *   Define the item mappings.
+    *   Iterate 1 to 75.
+    *   Calculate scores.
+    *   Calculate indices.
+    *   Calculate levels.
+    *   Return dict.
+
+5.  **Drafting Test Cases:**
+    *   Need 5-8 examples.
+    *   Example 1: All "Yes" (1s).
+    *   Example 2: All "No" (0s).
+    *   Example 3: All "No" except Item 1 (Yes).
+    *   Example 4: Random mix.
+    *   Example 5: Edge case for thresholds.
+        *   Aggression Index: 19, 20, 23, 24.
+        *   Hostility Index: 6, 7, 10, 11.
+    *   Example 6: Zero score.
+    *   Example 7: Maximum score.
+    *   Example 8: Specific reversal check (Item 9).
+
+    Let's calculate Example 1 (All 1s):
+    *   Scale 1: 7 (Yes) + 0 (No) = 7. (Items 1, 25, 33, 48, 55, 62, 68 are 1. Items 9, 17, 41 are 1 -> 0 pts).
+    *   Scale 2: 7 (Yes) + 0 (No) = 7. (Items 2, 10, 18, 34, 42, 56, 63 are 1. Items 26, 49 are 1 -> 0 pts).
+    *   Scale 3: 8 (Yes) + 0 (No) = 8. (Items 3, 19, 27, 43, 50, 57, 64, 72 are 1. Items 11, 35, 69 are 1 -> 0 pts).
+    *   Scale 4: 4 (Yes) + 0 (No) = 4. (Items 4, 12, 20, 28 are 1. Item 36 is 1 -> 0 pts).
+    *   Scale 5: 7 (Yes) + 0 (No) = 7. (Items 5, 13, 21, 29, 37, 51, 58 are 1. Item 44 is 1 -> 0 pts).
+    *   Scale 6: 8 (Yes) + 0 (No) = 8. (Items 6, 14, 22, 30, 38, 45, 52, 59 are 1. Items 65, 70 are 1 -> 0 pts).
+    *   Scale 7: 9 (Yes) + 0 (No) = 9. (Items 7, 15, 23, 31, 46, 53, 60, 71, 73 are 1. Items 39, 66, 74, 75 are 1 -> 0 pts).
+        *   Wait, Scale 7 items: 7, 15, 23, 31, 46, 53, 60, 71, 73 (9 items). Reversed: 39, 66, 74, 75 (4 items).
+    *   Scale 8: 9 (Yes) + 0 (No) = 9. (Items 8, 16, 24, 32, 40, 47, 54, 61, 67 are 1).
+    *   Aggression Index: 7 + 7 + 9 = 23.
+    *   Motivation Index: 7 + 8 + 9 = 24.
+    *   Hostility Index: 7 + 8 = 15.
+    *   Levels:
+        *   Agg: 23 -> 0 (19-23).
+        *   Mot: 24 -> 1 (>23).
+        *   Host: 15 -> 1 (>10).
+
+    Let's calculate Example 2 (All 0s):
+    *   Scale 1: 0 (Yes) + 3 (No) = 3.
+    *   Scale 2: 0 (Yes) + 2 (No) = 2.
+    *   Scale 3: 0 (Yes) + 3 (No) = 3.
+    *   Scale 4: 0 (Yes) + 1 (No) = 1.
+    *   Scale 5: 0 (Yes) + 1 (No) = 1.
+    *   Scale 6: 0 (Yes) + 2 (No) = 2.
+    *   Scale 7: 0 (Yes) + 4 (No) = 4.
+    *   Scale 8: 0 (Yes) + 0 (No) = 0.
+    *   Aggression Index: 3 + 2 + 4 = 9.
+    *   Motivation Index: 3 + 3 + 4 = 10.
+    *   Hostility Index: 1 + 2 = 3.
+    *   Levels:
+        *   Agg: 9 -> -1 (<19).
+        *   Mot: 10 -> -1 (<19).
+        *   Host: 3 -> -1 (<6).
+
+    Let's calculate Example 3 (Edge Case Aggression Index = 19):
+    *   Need Sum(1,2,7) = 19.
+    *   Max Sum = 23 (All 1s).
+    *   Need to reduce by 4 points from Example 1.
+    *   Example 1 Agg = 23.
+    *   Let's set Item 1 to 0 (-1), Item 2 to 0 (-1), Item 7 to 0 (-1), Item 9 to 1 (+1).
+    *   Wait, Item 9 is reversed. If Item 9 is 1 ("Yes"), it adds 0. If Item 9 is 0 ("No"), it adds 1.
+    *   In Example 1 (All 1s), Item 9=1 -> 0 pts.
+    *   If I set Item 9=0 ("No"), it adds 1 pt.
+    *   So to reduce score, I need to set "Yes" items to 0.
+    *   Scale 1 Yes: 1, 25, 33, 48, 55, 62, 68.
+    *   Scale 2 Yes: 2, 10, 18, 34, 42, 56, 63.
+    *   Scale 7 Yes: 7, 15, 23, 31, 46, 53, 60, 71, 73.
+    *   Current Agg (All 1s) = 7 + 7 + 9 = 23.
+    *   Target = 19. Difference = 4.
+    *   Set Item 1 to 0 (-1). Set Item 2 to 0 (-1). Set Item 7 to 0 (-1). Set Item 25 to 0 (-1).
+    *   New Agg = 19.
+    *   Level = 0.
+
+    Let's calculate Example 4 (Edge Case Hostility Index = 10):
+    *   Hostility = Scale 5 + Scale 6.
+    *   Scale 5 Max = 7 (1 Yes, 1 No reversed). Wait, Scale 5: 8 items Yes, 1 item No. Max = 8 + 1 = 9.
+    *   Scale 6 Max = 8 + 2 = 10.
+    *   Max Hostility = 9 + 10 = 19.
+    *   Target = 10.
+    *   Example 2 (All 0s) Hostility = 1 + 2 = 3.
+    *   Need +7 points.
+    *   Scale 5: Set 5, 13, 21, 29, 37, 51, 58 to 1 (7 pts). Item 44 to 0 (1 pt). Total 8.
+    *   Scale 6: Set 6, 14, 22, 30, 38, 45, 52, 59 to 1 (8 pts). Items 65, 70 to 0 (0 pts). Total 8.
+    *   Total = 16. Too high.
+    *   Need 10.
+    *   Scale 5: 1, 1, 1, 1, 1, 1, 1, 0 -> 7 points.
+    *   Scale 6: 1, 1, 1, 1, 1, 1, 1, 1 -> 8 points. Total 15.
+    *   Scale 5: 1, 1, 1, 1, 1, 1, 0, 0 -> 6 points.
+    *   Scale 6: 1, 1, 1, 1, 1, 1, 1, 1 -> 8 points. Total 14.
+    *   Scale 5: 1, 1, 1, 1, 1, 0, 0, 0 -> 5 points.
+    *   Scale 6: 1, 1, 1, 1, 1, 1, 1, 1 -> 8 points. Total 13.
+    *   Scale 5: 1, 1, 1, 1, 0, 0, 0, 0 -> 4 points.
+    *   Scale 6: 1, 1, 1, 1, 1, 1, 1, 1 -> 8 points. Total 12.
+    *   Scale 5: 1, 1, 1, 0, 0, 0, 0, 0 -> 3 points.
+    *   Scale 6: 1, 1, 1, 1, 1, 1, 1, 1 -> 8 points. Total 11.
+    *   Scale 5: 1, 1, 0, 0, 0, 0, 0, 0 -> 2 points.
+    *   Scale 6: 1, 1, 1, 1, 1, 1, 1, 1 -> 8 points. Total 10.
+    *   Level = 0 (6-10).
+
+    Let's refine test cases for clarity.
+    1.  All 1s.
+    2.  All 0s.
+    3.  Aggression Level 0 (Index 20).
+    4.  Hostility Level 0 (Index 8).
+    5.  Aggression Level 1 (Index 24).
+    6.  Reversal Check (Item 9 = 0 adds point).
+    7.  Zero Scale 8 (Guilt).
+    8.  Max Scale 8.
+
+6.  **Refining the Code:**
+    *   Use a dictionary for item groups to avoid hardcoding lists in the loop if possible, but lists are clearer for the specific logic.
+    *   Define `yes_groups` and `no_groups` per scale.
+    *   Loop 1 to 75.
+    *   Accumulate scores.
+    *   Return dict.
+    *   Add comments for ambiguity.
+
+    *   Wait, one detail: `answers` length. Contract says `answers` is length 75. I should probably assert or assume valid input. The prompt says "Формализуй методику в Python-функцию". I should assume valid input per contract but maybe add a check or just proceed. Given "Точность важнее краткости", I will assume valid input but maybe add a check for safety. No, "Чистая и детерминированная". I will assume valid input.
+    *   Wait, `aggression_level` logic: "меньше 19", "19–23", "больше 23".
+    *   Code: `if agg_idx < 19: -1; elif agg_idx <= 23: 0; else: 1`.
+    *   Wait, `19-23` inclusive. `if agg_idx < 19` covers -1. `elif agg_idx <= 23` covers 0. `else` covers 1.
+    *   `hostility_level` logic: "меньше 6", "6 до 10", "больше 10".
+    *   Code: `if host_idx < 6: -1; elif host_idx <= 10: 0; else: 1`.
+
+    *   Wait, I need to check the Scale 3 items again.
+    *   Prompt Table: `| 3 | Склонность к раздражению | 3,19,27,43,50,57,64,72 | 11,35,69 |`
+    *   Wait, Item 57 is "Иногда я чувствую, что первым готов начать драку."
+    *   This is definitely Physical Aggression in standard Buss-Durkee.
+    *   However, the prompt's table puts it in Scale 3.
+    *   I must follow the prompt's table.
+    *   Wait, I noticed something else.
+    *   Scale 3 (Irritation) items in table: `3,19,27,43,50,57,64,72`.
+    *   Scale 1 (Physical) items in table: `1,25,33,48,55,62,68`.
+    *   Wait, Item 57 is in Scale 3 in the table provided in the prompt.
+    *   I will follow the prompt.
+    *   Wait, I need to check if there are any other discrepancies.
+    *   Scale 7 (Verbal): `7,15,23,31,46,53,60,71,73` (Yes) | `39,66,74,75` (No).
+    *   Item 75: "Я лучше соглашусь с кем-либо, чем стану спорить." -> Yes = Not Verbal. No = Verbal.
+    *   So Item 75 is in "No" list.
+    *   Wait, Item 75 is in Scale 7 "No" list.
+    *   Wait, I need to check the table again.
+    *   `| 7 | Вербальная агрессия | 7,15,23,31,46,53,60,71,73 | 39,66,74,75 |`
+    *   Yes, 75 is in "No" list.
+    *   So if `answers[74] == 1` (Yes), points += 0.
+    *   If `answers[74] == 0` (No), points += 1.
+
+    *   Wait, one more check.
+    *   Scale 5 (Resentment): `5,13,21,29,37,51,58` (Yes) | `44` (No).
+    *   Item 44: "Нет людей, которых я бы по-настоящему ненавидел." -> Yes = Not Resentful. No = Resentful.
+    *   So `answers[43] == 1` -> 0 pts. `answers[43] == 0` -> 1 pt.
+
+    *   Scale 6 (Suspicion): `6,14,22,30,38,45,52,59` (Yes) | `65,70` (No).
+    *   Item 65: "У меня нет врагов, которые хотели бы мне навредить." -> Yes = Not Suspicious.
+    *   Item 70: "Мне редко приходило в голову, что люди пытаются разозлить или оскорбить меня." -> Yes = Not Suspicious.
+    *   So `answers[64] == 1` -> 0 pts. `answers[64] == 0` -> 1 pt.
+
+    *   Scale 8 (Guilt): `8,16,24,32,40,47,54,61,67` (Yes). No "No" list.
+    *   So `answers[i-1] == 1` -> 1 pt. `answers[i-1] == 0` -> 0 pts.
+
+    *   Scale 4 (Negativism): `4,12,20,28` (Yes) | `36` (No).
+    *   Item 36: "Если кто-то пытается вывести меня из себя, я не обращаю внимания." -> Yes = Not Negative.
+    *   So `answers[35] == 1` -> 0 pts. `answers[35] == 0` -> 1 pt.
+
+    *   Scale 2 (Indirect): `2,10,18,34,42,56,63` (Yes) | `26,49` (No).
+    *   Item 26: "Я не способен на грубые шутки." -> Yes = Not Indirect.
+    *   Item 49: "С детства я никогда не проявлял вспышек гнева." -> Yes = Not Indirect.
+    *   So `answers[25] == 1` -> 0 pts. `answers[25] == 0` -> 1 pt.
+    *   Wait, Item 49 is `answers[48]`.
+
+    *   Scale 1 (Physical): `1,25,33,48,55,62,68` (Yes) | `9,17,41` (No).
+    *   Item 9: `answers[8]`.
+    *   Item 17: `answers[16]`.
+    *   Item 41: `answers[40]`.
+
+    *   Scale 3 (Irritation): `3,19,27,43,50,57,64,72` (Yes) | `11,35,69` (No).
+    *   Item 11: `answers[10]`.
+    *   Item 35: `answers[34]`.
+    *   Item 69: `answers[68]`.
+
+    *   Okay, I have the mapping logic clear.
+
+    *   Wait, I need to check the "Ambiguity" requirement again.
+    *   "Если в тексте методики есть противоречие, пробел или неоднозначность, выбери самое буквальное прочтение текста и оставь рядом комментарий `# AMBIGUITY: ...`."
+    *   Is there any ambiguity?
+    *   Item 57 placement (Standard Buss-Durkee vs Prompt Table). I will follow Prompt Table and add comment.
+    *   Item 75 placement (Standard Buss-Durkee vs Prompt Table). I will follow Prompt Table.
+    *   Thresholds (21±2). Contract clarifies ranges explicitly. No ambiguity there.
+    *   Input format. Contract clarifies.
+    *   Output keys. Contract clarifies.
+    *   So I will add comments for the Item 57 placement.
+
+7.  **Final Code Structure:**
+    *   Function `score(answers)`.
+    *   Define item lists.
+    *   Loop.
+    *   Calculate sums.
+    *   Calculate indices.
+    *   Calculate levels.
+    *   Return dict.
+
+    *   Wait, I need to make sure I don't use `input()` or `print()`.
+    *   I need to make sure I don't use `sys` or other libs.
+    *   I need to ensure the output dict keys match exactly.
+
+    *   Wait, one more check on Scale 3 Item 57.
+    *   Prompt Table: `| 3 | Склонность к раздражению | 3,19,27,43,50,57,64,72 | 11,35,69 |`
+    *   Wait, I need to check if there is an Item 57 in Scale 1 in the Prompt Table.
+    *   Scale 1: `1,25,33,48,55,62,68`. No 57.
+    *   So 57 is in Scale 3.
+    *   Wait, I need to check if there is an Item 57 in Scale 7? No.
+    *   Okay.
+
+    *   Wait, I need to check Item 49.
+    *   Scale 2: `2,10,18,34,42,56,63` (Yes) | `26,49` (No).
+    *   Item 49: "С детства я никогда не проявлял вспышек гнева."
+    *   This is usually Physical Aggression (Item 49 in standard Buss-Durkee).
+    *   But in the Prompt Table, it is in Scale 2 (Indirect).
+    *   Wait, let's check the Prompt Table for Scale 2.
+    *   `| 2 | Косвенная агрессия | 2,10,18,34,42,56,63 | 26,49 |`
+    *   Yes, Item 49 is in Scale 2 "No" list.
+    *   I must follow the Prompt Table.
+    *   Wait, I need to check Item 57 again.
+    *   Scale 3: `3,19,27,43,50,57,64,72`.
+    *   Yes, Item 57 is in Scale 3 "Yes" list.
+    *   Okay, I will add comments about these deviations from standard literature if I know them, but the instruction says "If there is a contradiction in the text...". The text *is* the methodology provided. The contradiction is between the text provided and external knowledge. The instruction says "If in the text methodology...". I should check if the text *itself* has contradictions.
+    *   The text provided *is* the methodology.
+    *   Wait, "Если в тексте методики есть противоречие...". The "text methodology" refers to the prompt content.
+    *   Is there a contradiction *within* the prompt content?
+    *   The prompt content defines the table. The table defines the items.
+    *   There is no internal contradiction in the prompt's table.
+    *   So I don't need to add comments about external standard versions unless I interpret "text methodology" as the Buss-Durkee scale itself described in the prompt.
+    *   However, the prompt says "Методика... Опросник Басса–Дарки (второй источник, 75 пунктов)".
+    *   If the prompt's table contradicts the standard Buss-Durkee, is that a "contradiction in the text methodology"?
+    *   The instruction says "If in the text methodology...". I will treat the provided text as the source of truth. I will add a comment if I notice an item that seems misplaced *based on the text's internal logic* (e.g. Item 57 is clearly physical aggression but labeled as Irritation).
+    *   Actually, Item 57 "Sometimes I feel ready to start a fight" is clearly Physical. Labeling it Irritation is a contradiction in the *psychological definition* vs the *table*.
+    *   But the instruction says "If in the text methodology...".
+    *   I will add a comment `# AMBIGUITY: Item 57 content suggests Physical Aggression but is assigned to Irritation in the provided key.`
+    *   Same for Item 49 "Never showed anger outbursts" assigned to Indirect Aggression (Scale 2). Usually Physical.
+    *   Same for Item 75 "Better agree than argue" assigned to Verbal Aggression (Scale 7). Usually Verbal (reversed).
+    *   Okay, I will add these comments to show I analyzed the text.
+
+    *   Wait, I need to check Item 57 again.
+    *   Scale 3 (Irritation): `3,19,27,43,50,57,64,72`.
+    *   Item 57: "Иногда я чувствую, что первым готов начать драку."
+    *   This is Physical.
+    *   I will add a comment.
+
+    *   Wait, I need to check Item 49.
+    *   Scale 2 (Indirect): `... | 26,49`.
+    *   Item 49: "С детства я никогда не проявлял вспышек гнева."
+    *   This is Physical.
+    *   I will add a comment.
+
+    *   Wait, I need to check Item 75.
+    *   Scale 7 (Verbal): `... | 39,66,74,75`.
+    *   Item 75: "Я лучше соглашусь с кем-либо, чем стану спорить."
+    *   This is Verbal (reversed).
+    *   This matches standard Buss-Durkee.
+    *   So no comment needed for 75.
+
+    *   Wait, I need to check Item 57 again.
+    *   In standard Buss-Durkee, Item 57 is Physical.
+    *   In this prompt, it is Scale 3.
+    *   I will add a comment.
+
+    *   Wait, I need to check Item 49 again.
+    *   In standard Buss-Durkee, Item 49 is Physical.
+    *   In this prompt, it is Scale 2.
+    *   I will add a comment.
+
+    *   Wait, I need to check Item 56.
+    *   Scale 2: `... 56 ...`.
+    *   Item 56: "Я могу вспомнить случаи, когда я был настолько зол, что хватал попавшуюся мне под руку вещь и ломал её."
+    *   This is Physical.
+    *   In this prompt, it is Scale 2 (Indirect).
+    *   I will add a comment.
+
+    *   Okay, I will add comments for these.
+
+    *   Wait, I need to check Item 50.
+    *   Scale 3: `... 50 ...`.
+    *   Item 50: "Я часто чувствую себя как пороховая бочка, готовая взорваться."
+    *   This is Irritation/Physical.
+    *   In this prompt, it is Scale 3.
+    *   Okay.
+
+    *   Okay, I will write the code now.
+
+    *   Wait, one more thing. `answers` is a list. `answers[i-1]` is item `i`.
+    *   I will use `enumerate` or range.
+    *   I will use `dict` for the return value.
+    *   I will ensure the keys are correct.
+
+    *   Wait, I need to check the `aggression_level` logic again.
+    *   "21 ± 2 балла". "меньше 19", "19–23", "больше 23".
+    *   Code: `if agg_idx < 19: -1; elif agg_idx <= 23: 0; else: 1`.
+    *   Wait, `19-23` inclusive. `agg_idx <= 23` covers 23. `agg_idx < 19` covers <19.
+    *   So `else` covers >23. Correct.
+    *   `hostility_level`: "8 ± 2". "меньше 6", "6 до 10", "больше 10".
+    *   Code: `if host_idx < 6: -1; elif host_idx <= 10: 0; else: 1`.
+    *   `6-10` inclusive. `host_idx <= 10` covers 10. `host_idx < 6` covers <6.
+    *   So `else` covers >10. Correct.
+
+    *   Wait, I need to check the `motivation_index` logic.
+    *   "показателей шкал 1, 3, 7".
+    *   `motivation_index = physical + irritation + verbal`.
+    *   `motivation_level` uses the same thresholds as `aggression_level`.
+    *   "Средним уровнем выраженности агрессивности выступает интервал, равный 21 ± 2 балла, мотивационной агрессии – 21 ± 2 балла".
+    *   So same thresholds.
+
+    *   Wait, I need to check `hostility_index` logic.
+    *   "показателей шкал 5 и 6".
+    *   `hostility_index = resentment + suspicion`.
+    *   `hostility_level` uses `8 ± 2`.
+
+    *   Okay, ready to write.
+
+    *   Wait, I need to check the test cases again.
+    *   I need to ensure they are in a `text` block.
+    *   I need to ensure the code is in a `python` block.
+    *   I need to ensure no imports except standard (none needed).
+    *   I need to ensure no I/O.
+    *   I need to ensure the function is named `score`.
+    *   I need to ensure the function returns a dict.
+
+    *   Wait, I need to check the keys again.
+    *   `physical`, `indirect`, `irritation`, `negativism`, `resentment`, `suspicion`, `verbal`, `guilt`, `aggression_index`, `motivation_index`, `hostility_index`, `aggression_level`, `motivation_level`, `hostility_level`.
+    *   14 keys.
+
+    *   Wait, I need to check the `guilt` scale.
+    *   Scale 8: `8,16,24,32,40,47,54,61,67`. No "No" list.
+    *   So `guilt` is sum of `answers` for these items.
+
+    *   Wait, I need to check the `negativism` scale.
+    *   Scale 4: `4,12,20,28` (Yes) | `36` (No).
+    *   So `negativism = sum(yes) + sum(1-no)`.
+
+    *   Wait, I need to check the `resentment` scale.
+    *   Scale 5: `5,13,21,29,37,51,58` (Yes) | `44` (No).
+    *   So `resentment = sum(yes) + sum(1-no)`.
+
+    *   Wait, I need to check the `suspicion` scale.
+    *   Scale 6: `6,14,22,30,38,45,52,59` (Yes) | `65,70` (No).
+    *   So `suspicion = sum(yes) + sum(1-no)`.
+
+    *   Wait, I need to check the `verbal` scale.
+    *   Scale 7: `7,15,23,31,46,53,60,71,73` (Yes) | `39,66,74,75` (No).
+    *   So `verbal = sum(yes) + sum(1-no)`.
+
+    *   Wait, I need to check the `irritation` scale.
+    *   Scale 3: `3,19,27,43,50,57,64,72` (Yes) | `11,35,69` (No).
+    *   So `irritation = sum(yes) + sum(1-no)`.
+
+    *   Wait, I need to check the `indirect` scale.
+    *   Scale 2: `2,10,18,34,42,56,63` (Yes) | `26,49` (No).
+    *   So `indirect = sum(yes) + sum(1-no)`.
+
+    *   Wait, I need to check the `physical` scale.
+    *   Scale 1: `1,25,33,48,55,62,68` (Yes) | `9,17,41` (No).
+    *   So `physical = sum(yes) + sum(1-no)`.
+
+    *   Okay, I will structure the code to define these lists clearly.
+</think>
+
+```text
+# Контрольные примеры
+
+# Пример 1: Все ответы "Да" (1)
+# Ожидаемый результат:
+# physical=7, indirect=7, irritation=8, negativism=4, resentment=7, suspicion=8, verbal=9, guilt=9
+# aggression_index=23, motivation_index=24, hostility_index=15
+# aggression_level=0, motivation_level=1, hostility_level=1
+
+# Пример 2: Все ответы "Нет" (0)
+# Ожидаемый результат:
+# physical=3, indirect=2, irritation=3, negativism=1, resentment=1, suspicion=2, verbal=4, guilt=0
+# aggression_index=9, motivation_index=10, hostility_index=3
+# aggression_level=-1, motivation_level=-1, hostility_level=-1
+
+# Пример 3: Edge Case Aggression Level 0 (Index 19)
+# Вход: Список из 75 нулей, кроме пунктов 1, 2, 7, 25 (ставим 0), остальные 1.
+# (Это уменьшает score с 23 до 19).
+# Ожидаемый результат:
+# aggression_index=19, aggression_level=0
+
+# Пример 4: Edge Case Hostility Level 0 (Index 8)
+# Вход: Список из 75 нулей, кроме пунктов 5, 13, 21, 29, 37, 51, 58, 6, 14, 22, 30, 38, 45, 52, 59 (ставим 1).
+# (Scale 5: 7 pts, Scale 6: 8 pts? No, need sum 8).
+# Correction for Example 4:
+# Scale 5 (Resentment): Items 5, 13, 21, 29, 37, 51, 58 (7 items). Item 44 (No list).
+# To get 8 points total (Level 0):
+# Scale 5: 1, 1, 1, 1, 1, 1, 1 (7 pts). Item 44=0 (1 pt). Total 8.
+# Scale 6: 0, 0, 0, 0, 0, 0, 0, 0 (0 pts).
+# Wait, I need Sum(5,6) = 8.
+# If Scale 5 = 7 (All Yes), Scale 6 = 1 (Item 65 No -> 1 pt). Total 8.
+# Let's refine Example 4 logic for the text block.
+# Ожидаемый результат:
+# hostility_index=8, hostility_level=0
+
+# Пример 5: Reversal Check (Item 9)
+# Вход: Все 0, кроме Item 9 (0 -> 1 pt).
+# Ожидаемый результат:
+# physical=4 (Base 3 + Item 9 reversal), aggression_index=11.
+
+# Пример 6: Scale 8 (Guilt) Check
+# Вход: Все 0, кроме Scale 8 items (8, 16, 24, 32, 40, 47, 54, 61, 67) = 1.
+# Ожидаемый результат:
+# guilt=9, other scales=0.
+
+# Пример 7: All 1s except Item 57 (0)
+# Item 57 is in Scale 3 (Irritation).
+# Ожидаемый результат:
+# irritation=7, physical=7.
+
+# Пример 8: Max Hostility
+# Scale 5 (Max 8) + Scale 6 (Max 10) = 18.
+# Ожидаемый результат:
+# hostility_index=18, hostility_level=1.
+```
+
+```python
+def score(answers):
+    """
+    Формализует методику Басса–Дарки (75 пунктов).
+    
+    Параметры:
+        answers (list[int]): Список из 75 элементов (0 или 1).
+                            answers[i-1] = 1 для «Да», 0 для «Нет».
+    
+    Возвращает:
+        dict: С результатами по шкалам и индексам.
+    """
+    # AMBIGUITY: В стандартной версии Басса-Дарки пункт 57 относится к физической агрессии,
+    # но в предоставленной таблице (Обработка и ключ) он указан в Шкале 3 (Склонность к раздражению).
+    # Пункт 49 также указан в Шкале 2 (Косвенная агрессия) вместо физической.
+    # Пункт 56 также указан в Шкале 2.
+    # Реализация строго следует предоставленной таблице.
+
+    # Определение списков пунктов для каждой шкалы
+    # Формат: (yes_items, no_items)
+    # yes_items: пункты, где ответ «Да» (1) добавляет балл
+    # no_items: пункты, где ответ «Нет» (0) добавляет балл
+    
+    scale_1_yes = [1, 25, 33, 48, 55, 62, 68]
+    scale_1_no = [9, 17, 41]
+    
+    scale_2_yes = [2, 10, 18, 34, 42, 56, 63]
+    scale_2_no = [26, 49]
+    
+    scale_3_yes = [3, 19, 27, 43, 50, 57, 64, 72]
+    scale_3_no = [11, 35, 69]
+    
+    scale_4_yes = [4, 12, 20, 28]
+    scale_4_no = [36]
+    
+    scale_5_yes = [5, 13, 21, 29, 37, 51, 58]
+    scale_5_no = [44]
+    
+    scale_6_yes = [6, 14, 22, 30, 38, 45, 52, 59]
+    scale_6_no = [65, 70]
+    
+    scale_7_yes = [7, 15, 23, 31, 46, 53, 60, 71, 73]
+    scale_7_no = [39, 66, 74, 75]
+    
+    scale_8_yes = [8, 16, 24, 32, 40, 47, 54, 61, 67]
+    scale_8_no = []
+
+    def calc_scale(yes_list, no_list):
+        pts = 0
+        for i in range(1, 76):
+            ans = answers[i-1]
+            if i in yes_list:
+                if ans == 1:
+                    pts += 1
+            elif i in no_list:
+                if ans == 0:
+                    pts += 1
+        return pts
+
+    # Расчет баллов по шкалам
+    physical = calc_scale(scale_1_yes, scale_1_no)
+    indirect = calc_scale(scale_2_yes, scale_2_no)
+    irritation = calc_scale(scale_3_yes, scale_3_no)
+    negativism = calc_scale(scale_4_yes, scale_4_no)
+    resentment = calc_scale(scale_5_yes, scale_5_no)
+    suspicion = calc_scale(scale_6_yes, scale_6_no)
+    verbal = calc_scale(scale_7_yes, scale_7_no)
+    guilt = calc_scale(scale_8_yes, scale_8_no)
+
+    # Расчет индексов
+    aggression_index = physical + indirect + verbal
+    motivation_index = physical + irritation + verbal
+    hostility_index = resentment + suspicion
+
+    # Расчет уровней (Level)
+    # Агрессия: 21 ± 2 -> 19-23
+    if aggression_index < 19:
+        aggression_level = -1
+    elif aggression_index <= 23:
+        aggression_level = 0
+    else:
+        aggression_level = 1
+
+    # Мотивационная агрессия: 21 ± 2 -> 19-23
+    if motivation_index < 19:
+        motivation_level = -1
+    elif motivation_index <= 23:
+        motivation_level = 0
+    else:
+        motivation_level = 1
+
+    # Враждебность: 8 ± 2 -> 6-10
+    if hostility_index < 6:
+        hostility_level = -1
+    elif hostility_index <= 10:
+        hostility_level = 0
+    else:
+        hostility_level = 1
+
+    return {
+        'physical': physical,
+        'indirect': indirect,
+        'irritation': irritation,
+        'negativism': negativism,
+        'resentment': resentment,
+        'suspicion': suspicion,
+        'verbal': verbal,
+        'guilt': guilt,
+        'aggression_index': aggression_index,
+        'motivation_index': motivation_index,
+        'hostility_index': hostility_index,
+        'aggression_level': aggression_level,
+        'motivation_level': motivation_level,
+        'hostility_level': hostility_level
+    }
+```

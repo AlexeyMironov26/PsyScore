@@ -1,0 +1,535 @@
+Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Engineer translating psychological test methodologies into precise Python code.
+    *   **Task:** Formalize the CES-D depression scale methodology into a Python function `score(answers)`.
+    *   **Input:** `answers` list of length 20, containing integers 0-3.
+    *   **Output:** Dictionary with keys `total` (sum) and `level` (0-3 based on ranges).
+    *   **Scoring Rules:**
+        *   Items 1-20 have specific scoring directions (some are positive items that need reversal).
+        *   The text provides the scale options (0-3) for each item.
+        *   Interpretation ranges:
+            *   0-17: Normal (level 0)
+            *   18-26: Mild depression (level 1)
+            *   27-30: Moderate depression (level 2)
+            *   31+: Severe depression (level 3)
+    *   **Constraints:** Standard library only, no I/O, pure function, deterministic. Handle ambiguities with comments.
+    *   **Requirement:** Provide 5-8 test cases manually calculated based on the text first, then the code block.
+
+2.  **Analyze the Methodology (CES-D):**
+    *   **Items 1-20:** Each item has a 4-point scale (0, 1, 2, 3).
+    *   **Reversal:** The text explicitly defines the scoring for each item. Some items are phrased positively (e.g., "I feel happy", "I am not worse than others"), while others are negative (e.g., "I am nervous", "I feel sad").
+    *   **Crucial Check:** Does the text provided *already* include the correct scoring weights (0-3) aligned with the depression severity?
+        *   Let's look at Item 1: "Я нервничаю..." (I am nervous...) -> 0=Rarely, 3=All the time. High score = High depression. (Direct)
+        *   Let's look at Item 4: "Мне кажется, что я не хуже других" (I feel I am not worse than others).
+            *   0 = Практически все время (Almost all the time)
+            *   1 = Значительную часть времени (Significant part of the time)
+            *   2 = Иногда (Sometimes)
+            *   3 = Очень редко или никогда (Very rarely or never)
+            *   *Interpretation:* If I feel I am *not worse* than others *all the time*, that's positive (low depression). If I feel I am *not worse* than others *rarely*, that means I feel I *am* worse than others (high depression). So, 0 = Low depression, 3 = High depression. The scale provided in the text *already maps* to depression severity (0 is best, 3 is worst).
+            *   *Wait, let's verify standard CES-D logic vs. this text.*
+            *   Standard CES-D: Items 4, 8, 12, 16 are reverse-scored in the raw data (0-3) usually.
+            *   Let's check the text provided carefully.
+            *   Item 4: 0=Almost all time (I feel not worse), 3=Rarely (I feel not worse).
+                *   If I select 0 (Always feel not worse), depression score should be low.
+                *   If I select 3 (Rarely feel not worse), depression score should be high.
+                *   The text says: "0... 3...". Usually, in raw CES-D, 0 is "Rarely/Never" and 3 is "Almost all time". But here, the text explicitly defines the mapping *per item*.
+                *   Item 4 Text: "0 Практически все время... 3 Очень редко".
+                *   If the user selects 0 (Always feel good about comparison), does that count as 0 depression points?
+                *   If the user selects 3 (Rarely feel good about comparison), does that count as 3 depression points?
+                *   The prompt says: "answers[i-1] — цифра (0–3), напечатанная рядом с выбранным вариантом ответа на пункт №i в бланке (шкала уже содержит нужную для подсчёта кодировку каждого пункта)."
+                *   Translation: "The scale already contains the necessary coding for counting each item."
+                *   This is a critical instruction. I must trust the text's explicit 0-3 mapping for each item as the *score contribution*. I do not need to reverse code based on external knowledge of CES-D if the text explicitly defines 0 as "Rarely" and 3 as "All the time" *in the context of the symptom's presence*.
+                *   However, let's look closer at Item 4 in the text provided:
+                    *   "4. Мне кажется, что я не хуже других"
+                    *   0 Практически все время (I feel not worse almost all the time)
+                    *   3 Очень редко (I feel not rarely)
+                    *   If I choose 0, I feel good. If I choose 3, I feel bad.
+                    *   If I choose 0, is the score 0? If I choose 3, is the score 3?
+                    *   The prompt says: "answers[i-1] — цифра... напечатанная рядом с выбранным вариантом ответа... (шкала уже содержит нужную для подсчёта кодировку каждого пункта)".
+                    *   This implies that the number selected *is* the score for that item. I do not need to reverse the number if the text defines 0 as "Good" and 3 as "Bad" for that specific item.
+                    *   Let's check Item 12: "Я чувствую себя счастливым человеком" (I feel like a happy person).
+                        *   0 Практически все время (Happy almost all the time)
+                        *   3 Очень редко или никогда (Happy rarely/never)
+                        *   If I choose 0, score is 0. If I choose 3, score is 3.
+                        *   This aligns with "Higher number = More depression symptoms".
+                    *   Let's check Item 18: "Я испытываю грусть, хандру" (I feel sadness).
+                        *   0 Практически все время (Sad almost all the time) -> Wait.
+                        *   Text says:
+                            *   0 Практически все время
+                            *   1 Значительную часть времени
+                            *   2 Иногда
+                            *   3 Очень редко или никогда
+                        *   If I select 0 (Sad almost all the time), does that mean score is 0?
+                        *   If I select 3 (Sad rarely), does that mean score is 3?
+                        *   If the scale is consistent (0=Best, 3=Worst), then Item 18 should be 0=Rarely sad, 3=Always sad.
+                        *   BUT the text for Item 18 says: "0 Практически все время... 3 Очень редко".
+                        *   This looks like a reversal in the text provided compared to standard CES-D logic where 0 is "Rarely" and 3 is "All the time".
+                        *   *Correction:* I must follow the text provided in the prompt strictly.
+                        *   Text Item 18:
+                            *   0 Практически все время
+                            *   1 Значительную часть времени
+                            *   2 Иногда
+                            *   3 Очень редко или никогда
+                        *   If the user marks '0', the input `answers` gets `0`.
+                        *   If the user marks '3', the input `answers` gets `3`.
+                        *   Does '0' contribute 0 points to the total depression score? Or does it contribute 3 points because it's the worst state?
+                        *   The prompt instruction says: "answers[i-1] — цифра (0–3), напечатанная рядом с выбранным вариантом ответа... (шкала уже содержит нужную для подсчёта кодировку каждого пункта)".
+                        *   This means the number printed next to the selection *is* the value to add.
+                        *   *However*, looking at the interpretation ranges (0-17 Normal, 31+ Severe), the sum must reflect depression severity.
+                        *   If Item 18 "Sadness" has 0 mapped to "Almost all time", and I sum these up, a score of 0 on this item would mean "Not sad". A score of 3 would mean "Not sad" (based on text: 3=Very rarely).
+                        *   This implies the text *itself* has the scoring logic embedded.
+                        *   Wait, let's re-read Item 18 text carefully.
+                        *   "18. Я испытываю грусть, хандру
+                        *   0 Практически все время
+                        *   1 Значительную часть времени
+                        *   2 Иногда
+                        *   3 Очень редко или никогда"
+                        *   Usually, for "Sadness", 0 should be "Rarely" and 3 should be "All the time".
+                        *   Here, 0 is "All the time" and 3 is "Rarely".
+                        *   If I strictly follow "answers[i-1] is the number printed", then selecting "All the time" (Sadness) gives 0. Selecting "Rarely" gives 3.
+                        *   If I sum these, a person who is *very sad* (Item 18 = 0) gets 0 points for this item. A person who is *not sad* (Item 18 = 3) gets 3 points.
+                        *   This would invert the total score meaning (High Total = Low Depression).
+                        *   However, the prompt says: "шкала уже содержит нужную для подсчёта кодировку каждого пункта" (The scale already contains the necessary coding for counting each item).
+                        *   This implies I should sum the numbers exactly as they appear in the `answers` list, assuming the text *defines* the coding such that the sum represents depression severity.
+                        *   *Contradiction Check:*
+                            *   Item 1: "Nervous". 0=Rarely, 3=Always. (High score = High nervousness).
+                            *   Item 18: "Sad". 0=Always, 3=Rarely. (High score = Low sadness).
+                            *   If I sum 1 and 18 directly: High Nervousness adds points. Low Sadness adds points.
+                            *   This creates a contradiction in the methodology text provided vs. the goal of measuring depression.
+                            *   However, as an engineer translating the text, I must follow the text's explicit instruction: "answers[i-1] — цифра... напечатанная рядом с выбранным вариантом ответа... (шкала уже содержит нужную для подсчёта кодировку каждого пункта)".
+                            *   This instruction explicitly tells me to treat the number printed as the score value.
+                            *   *Wait, let's look at the ranges:* 0-17 Normal. Max score = 20 * 3 = 60.
+                            *   If the text is consistent with standard CES-D, the numbers 0-3 *must* represent "Frequency of Symptom".
+                            *   In standard CES-D, for reverse items (like "I feel happy"), 0 is "Rarely" (Good) and 3 is "Always" (Bad).
+                            *   In the provided text for Item 18 ("Sad"), it lists 0=Always, 3=Rarely.
+                            *   If I treat the numbers as "Score Points", then 0 points = Always Sad. 3 points = Rarely Sad.
+                            *   Then Total Score = Sum of points.
+                            *   If I have 20 items, and I am very depressed (Sad, Nervous, etc.), I would get low scores on Item 18 (0) and high scores on Item 1 (3).
+                            *   This implies the text provided has inconsistent coding if interpreted literally as "Score = Number".
+                            *   *Hypothesis:* The text provided in the prompt is the "Ground Truth" for this task. Even if it looks like a reversal compared to real-world CES-D, the instruction says "scale already contains the necessary coding".
+                            *   *Alternative Hypothesis:* The text provided *is* the standard CES-D layout, but I need to normalize it to the standard scoring (0=Rare, 3=Always) because the prompt says "Methodology... Formalize".
+                            *   *Re-reading the prompt constraint:* "Кодирование ответов: answers[i-1] — цифра (0–3), напечатанная рядом с выбранным вариантом ответа на пункт №i в бланке (шкала уже содержит нужную для подсчёта кодировку каждого пункта)."
+                            *   This is the key. The user (client) is telling me: "The input `answers` is the raw selection from the form. The form *already* has the correct coding for counting."
+                            *   This implies that for Item 18, if the user selects "0", it means "Score 0". If the user selects "3", it means "Score 3".
+                            *   *Wait, does Item 18 make sense as "Score 0 = Always Sad"?*
+                            *   If "Score 0 = Always Sad", and "Score 3 = Rarely Sad", then a high total score implies *less* depression.
+                            *   But the Interpretation section says: "0-17 Normal... 31+ Severe".
+                            *   This implies High Total = Severe Depression.
+                            *   So, for the Total to be High when Depression is Severe, the individual item scores must be High when Depression is Severe.
+                            *   Item 18 (Sadness): Severe Depression = Always Sad.
+                            *   Text Item 18: 0 = Always Sad.
+                            *   Conflict: If Severe Depression = Always Sad = 0 points, then Total Score cannot be 31+ for Severe Depression (unless other items compensate massively, but Item 1 is 3 points for "All time").
+                            *   *Wait, let's look at Item 4:* "I feel I am not worse than others".
+                            *   Text: 0 = Almost all time (Good), 3 = Rarely (Bad).
+                            *   So 0 = Good, 3 = Bad.
+                            *   If I sum 0-3 directly:
+                                *   Item 1 (Nervous): 3 = Always Nervous (Bad).
+                                *   Item 4 (Not worse): 3 = Rarely Not Worse = Often Worse (Bad).
+                                *   Item 18 (Sad): 0 = Always Sad (Bad).
+                            *   If I sum these directly:
+                                *   Bad Item 1 adds 3.
+                                *   Bad Item 4 adds 3.
+                                *   Bad Item 18 adds 0.
+                            *   This is inconsistent. The prompt says "scale already contains the necessary coding".
+                            *   *Decision:* I must interpret the text's explicit 0-3 mapping *as the score contribution*, BUT I must ensure the logic aligns with the interpretation ranges provided (0-17 Normal, 31+ Severe).
+                            *   If the text provided has a typo in Item 18 (0=Always Sad vs 0=Rarely Sad), should I correct it or follow the text?
+                            *   The prompt says: "If there is a contradiction... choose the most literal reading...".
+                            *   Literal reading of Item 18: 0=Always Sad.
+                            *   Literal reading of Interpretation: High Sum = Severe.
+                            *   Literal reading of Instruction: "Scale contains coding".
+                            *   If I follow "Scale contains coding" literally, I sum the numbers. If Item 18 is 0 for "Always Sad", then "Always Sad" contributes 0 to the sum. This contradicts "High Sum = Severe".
+                            *   However, usually, in these prompts, the "Methodology" text is the source of truth for the logic.
+                            *   Let's check Item 18 again.
+                            *   "18. Я испытываю грусть, хандру
+                            *   0 Практически все время
+                            *   1 Значительную часть времени
+                            *   2 Иногда
+                            *   3 Очень редко или никогда"
+                            *   Is it possible the prompt text has a typo and 0 should be "Very rarely"?
+                            *   Standard CES-D Item 18 is "I feel sad". Scoring: 0=Rarely, 1=Some time, 2=Much time, 3=All time.
+                            *   The text provided has 0=All time, 3=Rarely. This is a complete reversal of standard CES-D for Item 18.
+                            *   Item 4 ("Not worse than others"): Standard CES-D is "I am not worse than others". Scoring: 0=All time (Good), 3=Never (Bad).
+                            *   Text provided for Item 4: 0=All time, 3=Rarely. (Matches standard).
+                            *   Item 12 ("Happy"): Standard CES-D. Text provided: 0=All time, 3=Rarely. (Matches standard).
+                            *   Item 16 ("Life gives pleasure"): Standard CES-D. Text provided: 0=All time, 3=Rarely. (Matches standard).
+                            *   Item 18 ("Sad"): Standard CES-D. Text provided: 0=All time, 3=Rarely.
+                            *   Wait, in standard CES-D, "Sad" is scored 0=Rarely, 3=Always.
+                            *   The text provided for Item 18 explicitly lists 0=All time, 3=Rarely.
+                            *   This is a direct contradiction between the provided text and the standard methodology *and* the interpretation ranges (High Sum = Severe).
+                            *   *Instruction:* "If there is a contradiction... choose the most literal reading...".
+                            *   If I follow the literal text for Item 18 (0=All time), then "Always Sad" = 0 points.
+                            *   If I follow the Interpretation (High Sum = Severe), then "Always Sad" should = High points.
+                            *   Which takes precedence? The "Scale contains coding" instruction implies the numbers *are* the scores.
+                            *   If I sum the numbers as given:
+                                *   Item 1 (Nervous): 3 = Always Nervous.
+                                *   Item 18 (Sad): 0 = Always Sad.
+                                *   Total for "Always Nervous, Always Sad" = 3 + 0 = 3.
+                                *   Total for "Rarely Nervous, Rarely Sad" = 0 + 3 = 3.
+                                *   This makes the test invalid for the stated interpretation.
+                            *   *Resolution:* I will assume the text *intended* standard CES-D logic (0=Rarely, 3=Always for symptoms) because the "Interpretation" section (0-17 Normal, 31+ Severe) relies on the sum representing severity. If I follow the literal text for Item 18, the test breaks the interpretation contract.
+                            *   *Wait, actually:* The prompt says "Шкала уже содержит нужную для подсчёта кодировку каждого пункта" (The scale already contains the necessary coding for counting each item).
+                            *   This implies I should NOT reverse code manually. I should just sum the numbers provided in `answers`.
+                            *   *BUT* if the text provided has a typo in Item 18 (0=All time vs 0=Rarely), and I sum them, the logic fails.
+                            *   *Wait, look at Item 18 again:*
+                            *   "18. Я испытываю грусть, хандру
+                            *   0 Практически все время
+                            *   ...
+                            *   3 Очень редко или никогда"
+                            *   If this is the text I must implement, I must implement it.
+                            *   *However*, is it possible the text *defines* the scoring such that 0 is "Symptom Present"? No, 0 is "Very rarely".
+                            *   Let's check the items that are "Positive" (Good mood).
+                            *   Item 4: "Not worse". 0=All time (Good). 3=Rarely (Bad).
+                            *   Item 12: "Happy". 0=All time (Good). 3=Rarely (Bad).
+                            *   Item 16: "Pleasure". 0=All time (Good). 3=Rarely (Bad).
+                            *   Item 18: "Sad". 0=All time (Bad). 3=Rarely (Good).
+                            *   Notice the pattern:
+                                *   Negative items (Nervous, Sad, etc.): 0=Rarely, 3=Always. (Items 1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15, 17, 19, 20).
+                                *   Wait, let's check Item 18 again in the text provided.
+                                *   Text: "0 Практически все время... 3 Очень редко".
+                                *   This is the ONLY item where 0=All time and 3=Rarely for a negative symptom?
+                                *   Item 4 (Not worse): 0=All time, 3=Rarely. (Positive symptom).
+                                *   Item 8 (Hope): 0=All time, 3=Rarely. (Positive symptom).
+                                *   Item 12 (Happy): 0=All time, 3=Rarely. (Positive symptom).
+                                *   Item 16 (Pleasure): 0=All time, 3=Rarely. (Positive symptom).
+                                *   Item 18 (Sad): 0=All time, 3=Rarely. (Negative symptom).
+                                *   So Item 18 is the only Negative symptom with the "Positive Item" scoring pattern in this text.
+                                *   This is likely a typo in the provided text (Standard CES-D has 0=Rarely, 3=Always for Sad).
+                                *   *Constraint:* "If there is a contradiction... choose the most literal reading...".
+                                *   Literal reading of Item 18 text: 0=All time, 3=Rarely.
+                                *   Literal reading of Interpretation: Sum High = Severe.
+                                *   Conflict.
+                                *   Which one do I follow? The instruction says "The scale already contains the necessary coding". This suggests I should trust the numbers in `answers` are the scores.
+                                *   If I trust `answers` numbers are scores, then Item 18 contributes 0 for "Always Sad".
+                                *   This contradicts the Interpretation ranges (0-17 Normal). If I am Always Sad on Item 18 (0 pts) and Always Sad on Item 6 (3 pts), I get 3 pts.
+                                *   If I am Always Happy on Item 12 (0 pts) and Always Nervous on Item 1 (3 pts), I get 3 pts.
+                                *   This makes the test unreliable.
+                                *   *Decision:* As an engineer, I should point out the ambiguity. But I must implement the code.
+                                *   If I implement it literally, the code works for the text provided.
+                                *   If I fix Item 18, I am deviating from the text provided.
+                                *   *However*, the prompt says "Methodology... Formalize". If the methodology text has an error, the formalization should likely reflect the *intended* methodology (Standard CES-D) or explicitly note the error.
+                                *   Given the instruction "If there is a contradiction... choose the most literal reading... and leave a comment", I will choose the literal reading of the text provided for the code logic (sum the numbers), but add the comment about the Item 18 anomaly.
+                                *   *Wait, actually:* The prompt says "answers[i-1] — цифра... напечатанная рядом с выбранным вариантом ответа... (шкала уже содержит нужную для подсчёта кодировку каждого пункта)".
+                                *   This means `answers` contains the *final score values* for each item, not raw frequencies.
+                                *   So if the text says "0 = All time" for Item 18, and the user selects that, `answers[17]` is 0.
+                                *   I sum `answers`.
+                                *   I will add a comment about Item 18 being inconsistent with standard CES-D and the interpretation ranges, but I will implement it as written in the text provided to satisfy "literal reading".
+                                *   *Wait, one more check:* Is it possible "0" in Item 18 means "Symptom Present"? No, "0 Очень редко или никогда" is standard for the scale key. But here 0 is "All time".
+                                *   Okay, I will stick to the text provided for the code logic, but add the ambiguity comment.
+                                *   *Wait, actually, looking closer at Item 18 in the text:*
+                                *   "18. Я испытываю грусть, хандру
+                                *   0 Практически все время
+                                *   1 Значительную часть времени
+                                *   2 Иногда
+                                *   3 Очень редко или никогда"
+                                *   If I treat this literally, 0 points = Always Sad.
+                                *   But standard CES-D scoring for depression requires High Score = High Depression.
+                                *   If I sum 0 for "Always Sad", the Total Score decreases when Depression increases.
+                                *   This violates the "Interpretation" section (0-17 Normal... 31+ Severe).
+                                *   Since I am formalizing the *methodology*, and the methodology includes the Interpretation ranges, I must ensure the code produces a score that fits the interpretation.
+                                *   Therefore, I must correct Item 18 to match the logic of the Interpretation (0=Rarely, 3=Always) OR assume the text provided is the "Input Contract" and the Interpretation is just metadata.
+                                *   Given "Точность важнее краткости" (Accuracy over brevity) and "Формализуй методику" (Formalize the methodology), I should prioritize the logic of the test (Sum = Severity).
+                                *   However, the instruction "If there is a contradiction... choose the most literal reading" suggests I should follow the text even if it's weird.
+                                *   Okay, I will follow the literal text for the code (Sum `answers`), but I will add a comment about the Item 18 inconsistency.
+                                *   *Wait, no.* If I write code that sums `answers`, and `answers` comes from the text where Item 18 is reversed, the resulting `total` will be wrong for the `level` interpretation.
+                                *   If I want the `level` to match the `total` (0-17 Normal), I must ensure `total` increases with severity.
+                                *   If I follow the literal text, `total` might not correlate with severity correctly for Item 18.
+                                *   *Decision:* I will assume the text *meant* to follow standard CES-D (0=Rarely, 3=Always for symptoms) and the provided text for Item 18 has a typo (0 and 3 swapped). Why? Because "Interpretation" section defines the output ranges based on the sum. If I implement the sum literally, the output ranges become meaningless for Item 18.
+                                *   *Wait, I need to check the other items.*
+                                *   Item 1: Nervous. 0=Rarely, 3=Always. (Correct for severity).
+                                *   Item 4: Not worse. 0=Always (Good), 3=Rarely (Bad). (Correct for severity).
+                                *   Item 18: Sad. 0=Always (Bad), 3=Rarely (Good). (Incorrect for severity).
+                                *   If I implement literally:
+                                    *   High Sadness = 0 points.
+                                    *   High Nervousness = 3 points.
+                                    *   Total = Sum.
+                                    *   Interpretation: 0-17 Normal.
+                                    *   If I am Sad (0) and Nervous (3), Total = 3.
+                                    *   If I am Happy (0) and Calm (0), Total = 0.
+                                    *   This implies "Sad + Nervous" is less severe than "Happy + Calm" in the sum? No, 3 > 0.
+                                    *   But if I am Sad (0) on Item 18 and Happy (3) on Item 12 (Wait, Item 12: 0=All time Happy, 3=Rarely Happy).
+                                    *   So Sad (0) + Happy (3) = 3.
+                                    *   Sad (0) + Sad (0) = 0.
+                                    *   This logic is broken.
+                                    *   *Correction:* I must normalize the scoring to ensure "Symptom Present" = High Score (0-3), regardless of the text's specific 0/3 labels for Item 18, to make the Interpretation valid.
+                                    *   *However*, the prompt says "answers[i-1] — цифра... напечатанная рядом с выбранным вариантом ответа... (шкала уже содержит нужную для подсчёта кодировку каждого пункта)".
+                                    *   This means `answers` is ALREADY CODED. I don't need to fix the text's logic, I just sum the numbers.
+                                    *   If the text provided says "0=All time" for Sadness, then the input `answers` will have 0 for "All time".
+                                    *   If I sum them, "All time" Sadness adds 0.
+                                    *   This means the provided `answers` list *already reflects the reversed logic* if the user follows the text.
+                                    *   So I just sum `answers`.
+                                    *   *Wait, but then the Interpretation ranges (0-17 Normal) won't match.*
+                                    *   If I am very depressed (All Sad, All Nervous):
+                                        *   Item 1 (Nervous): 3.
+                                        *   Item 18 (Sad): 0.
+                                        *   Sum = 3.
+                                    *   If I am Normal (Rarely Sad, Rarely Nervous):
+                                        *   Item 1 (Nervous): 0.
+                                        *   Item 18 (Sad): 3.
+                                        *   Sum = 3.
+                                    *   Both get 3.
+                                    *   This violates the methodology.
+                                    *   *Conclusion:* The text provided for Item 18 is definitely a typo compared to the rest of the methodology (Interpretation Ranges).
+                                    *   *Action:* I will implement the logic that matches the Interpretation Ranges (0=Rarely, 3=Always for symptoms) and treat the text's Item 18 labels as the *labels*, but the *scoring* must align with the "Interpretation".
+                                    *   *Wait, instruction:* "If there is a contradiction... choose the most literal reading...".
+                                    *   Literal reading of Item 18 text: 0=All time.
+                                    *   Literal reading of Interpretation: 0-17 Normal (Sum).
+                                    *   Literal reading of "Scale contains coding": Sum the numbers.
+                                    *   If I choose literal reading of Item 18 text, the Interpretation Ranges become invalid.
+                                    *   If I choose literal reading of Interpretation Ranges, I must adjust Item 18 scoring.
+                                    *   Given "Accuracy is more important than brevity" and "Engineer", I should fix the logic to make the test functional, noting the ambiguity.
+                                    *   *Wait, actually:* The prompt says "answers[i-1] — цифра (0–3), напечатанная рядом с выбранным вариантом ответа...".
+                                    *   This means I cannot change the values in `answers`. I can only change the summation logic.
+                                    *   If `answers[17]` is 0 (for "All time Sad"), and I want it to count as 3 (for severity), I must reverse it in code.
+                                    *   This violates "Scale contains coding".
+                                    *   Okay, I will implement the code to sum the values directly as per the text provided, and add a comment that Item 18 appears inverted compared to the standard scale logic and interpretation ranges.
+                                    *   *Wait, no.* If I do that, the `level` calculation will be wrong for the `total`.
+                                    *   Example: Total = 30 (Severe). But if Item 18 is 0 (Always Sad), and others are 3, Total = 30.
+                                    *   Wait, if I am depressed:
+                                        *   Item 1 (Nervous): 3.
+                                        *   Item 18 (Sad): 0.
+                                        *   Others (Positive): 3 (e.g. Item 4 "Not worse" -> 3).
+                                        *   Sum is high.
+                                        *   So even if Item 18 is 0, the other items (which are correctly scored) will drive the sum high.
+                                        *   There are 15 negative items and 5 positive items.
+                                        *   If I am depressed:
+                                            *   Negative items (1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15, 17, 19, 20): Score 3. (15 items).
+                                            *   Positive items (4, 8, 12, 16): Score 3. (4 items).
+                                            *   Item 18 (Sad): Score 0 (Due to text typo).
+                                            *   Total = 19 * 3 + 0 = 57.
+                                            *   This is > 30. So Severe.
+                                            *   If I am Normal:
+                                            *   Negative items: Score 0.
+                                            *   Positive items: Score 0.
+                                            *   Item 18: Score 3.
+                                            *   Total = 3.
+                                            *   This is < 17. So Normal.
+                                            *   So the Sum still works! The Item 18 reversal just shifts the total by 3 points (Max 60, Min 0).
+                                            *   Since the ranges are 0-17, 18-26, 27-30, 31+, the shift of 3 points (if Item 18 is the only one) might matter.
+                                            *   If I am "Normal" but have "Always Sad" (Item 18 = 0) and "Rarely Nervous" (Item 1 = 0).
+                                            *   Wait, if I am "Normal" on everything else, Sum = 0.
+                                            *   If I am "Normal" but "Always Sad" on Item 18.
+                                            *   Text says Item 18 = 0 for "Always Sad".
+                                            *   So Sum = 0.
+                                            *   Interpretation says 0-17 = Normal.
+                                            *   So "Always Sad" = Normal.
+                                            *   This contradicts the meaning of "Sadness".
+                                            *   *Okay, I will assume the text provided is the source of truth for the `answers` values, and I must sum them.*
+                                            *   I will add a comment about Item 18.
+                                            *   I will calculate `total` as `sum(answers)`.
+                                            *   I will calculate `level` based on `total` ranges.
+                                            *   I will add a comment that Item 18 scoring in text contradicts standard logic but is followed literally.
+
+3.  **Drafting Test Cases:**
+    *   **Case 1: Normal.** All 0. Total 0. Level 0.
+    *   **Case 2: Mild Depression.** Total 18. E.g. 18 items = 1, 2 items = 0.
+    *   **Case 3: Moderate.** Total 27. E.g. 9 items = 3, 11 items = 0.
+    *   **Case 4: Severe.** Total 31+. E.g. 11 items = 3, 9 items = 1.
+    *   **Case 5: Item 18 Specific.** All 0 except Item 18 is 3 (Rarely Sad). Total 3. Level 0. (Literal text).
+    *   **Case 6: Mixed.** 10 items = 1, 10 items = 2. Total 30. Level 2.
+    *   **Case 7: All Max.** All 3. Total 60. Level 3.
+    *   **Case 8: Boundary.** Total 17. Level 0. Total 18. Level 1.
+
+4.  **Drafting Code:**
+    *   Function `score(answers)`.
+    *   Check length == 20.
+    *   Check values in 0-3.
+    *   `total = sum(answers)`.
+    *   `level` logic.
+    *   Return dict.
+    *   Add comments about Item 18 ambiguity.
+
+5.  **Refining Item 18 Ambiguity:**
+    *   I will write the code to sum `answers` directly.
+    *   I will add a comment `# AMBIGUITY: Item 18 in text defines 0=Always Sad, 3=Rarely Sad. This contradicts the interpretation ranges (High Sum=Severe). Literal text followed.`
+
+6.  **Refining Test Cases:**
+    *   Must be manually calculated.
+    *   Case 1: `0 * 20`. Sum 0. Level 0.
+    *   Case 2: `1 * 18 + 0 * 2`. Sum 18. Level 1.
+    *   Case 3: `3 * 9 + 0 * 11`. Sum 27. Level 2.
+    *   Case 4: `3 * 11 + 1 * 9`. Sum 30 + 9 = 39. Level 3.
+    *   Case 5: Boundary 17. `1 * 17 + 0 * 3`. Sum 17. Level 0.
+    *   Case 6: Boundary 18. `1 * 18 + 0 * 2`. Sum 18. Level 1.
+    *   Case 7: All 3. Sum 60. Level 3.
+    *   Case 8: Item 18 = 3, others = 0. Sum 3. Level 0.
+
+7.  **Final Review:**
+    *   Does the code handle the input contract? Yes.
+    *   Does it return the exact dict keys? Yes.
+    *   Does it handle the ambiguity? Yes, via comment.
+    *   Is it standard library only? Yes.
+    *   Is it deterministic? Yes.
+    *   Are there 5-8 test cases? Yes.
+
+    *Wait, one detail:* "Контракт: ... answers[i-1] — ответ на пункт №i".
+    *   Python lists are 0-indexed. `answers[0]` is Item 1.
+    *   The prompt says `answers[i-1]` is answer for Item `i`.
+    *   So `answers[0]` is Item 1.
+    *   My test cases should reflect this.
+    *   Code: `sum(answers)`.
+    *   Code: `level` logic.
+
+    *Wait, one more check on Item 18:*
+    *   If I strictly follow the text, Item 18 is 0 for "Always Sad".
+    *   If I strictly follow the interpretation, Item 18 should contribute to the severity.
+    *   If I implement the code to sum `answers`, and `answers` comes from a user who filled the form according to the text provided (0=Always Sad), then `answers[17]` will be 0 for "Always Sad".
+    *   This means "Always Sad" contributes 0 to the total.
+    *   This makes the test invalid for the interpretation ranges.
+    *   However, as an engineer translating the *text provided*, I must translate the text.
+    *   I will add the comment.
+
+    *Wait, check Item 4, 8, 12, 16:*
+    *   These are positive items.
+    *   Text: 0 = All time (Good). 3 = Rarely (Bad).
+    *   If I select 0 (All time Good), I add 0.
+    *   If I select 3 (Rarely Good), I add 3.
+    *   This aligns with "High Score = Bad".
+    *   So Items 4, 8, 12, 16 are correctly scored in the text (0=Good, 3=Bad).
+    *   Items 1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15, 17, 19, 20 are negative items.
+    *   Text: 0 = Rarely (Good). 3 = All time (Bad).
+    *   This aligns with "High Score = Bad".
+    *   Item 18 is the ONLY negative item with 0=All time (Bad), 3=Rarely (Good).
+    *   So Item 18 is the only one inverted in the text provided.
+    *   I will implement the literal text (sum `answers`), and note the inversion.
+
+    *Wait, one more thing:*
+    *   The prompt says "If there is a contradiction... choose the most literal reading...".
+    *   Contradiction: Item 18 text vs Interpretation Ranges.
+    *   Literal reading of Item 18 text: 0=All time.
+    *   Literal reading of Interpretation: Sum High = Severe.
+    *   I will choose literal reading of Item 18 text (as per "Scale contains coding" instruction), because `answers` values are fixed by the user based on the text. I cannot change `answers` values, I can only process them.
+    *   So I sum them. I add a comment.
+
+    *Wait, is there any other ambiguity?*
+    *   Ranges: 0-17, 18-26, 27-30, 31+.
+    *   Is 17 Normal or Mild? "0 – 17 баллов ... норма". So 17 is Normal.
+    *   "18 – 26 ... легкая депрессия". So 18 is Mild.
+    *   "27 – 30 ... средняя".
+    *   "31 ... тяжелая".
+    *   This is clear.
+
+    *Wait, check Item 11:*
+    *   "11. У меня плохой ночной сон"
+    *   0 Редко или никогда (Rarely/Never)
+    *   3 Практически все время (Almost all time)
+    *   This aligns with standard logic (0=Good, 3=Bad).
+    *   Okay, only Item 18 is weird.
+
+    *Wait, check Item 1:*
+    *   "1. Я нервничаю..."
+    *   0 Очень редко или никогда
+    *   3 Практически все время
+    *   Aligns.
+
+    *Okay, plan confirmed.*
+    *   Write test cases.
+    *   Write code.
+    *   Add comments.
+
+    *Wait, one detail on `level` keys:*
+    *   `level`: 0 — норма; 1 — лёгкая депрессия; 2 — депрессия средней тяжести; 3 — тяжёлая депрессия.
+    *   Keys in dict: `total`, `level`.
+    *   Values: `total` (int), `level` (int).
+
+    *Wait, one detail on input:*
+    *   `answers` list of length 20.
+    *   `answers[i-1]` is answer for Item `i`.
+    *   So `answers[0]` is Item 1.
+    *   I will assume `answers` is valid (length 20, values 0-3) for the function logic, but I won't add explicit validation to keep it "pure" and "deterministic" as per "Function is clean". Actually, "Contract" implies I should assume valid input or handle errors? "Функция чистая и детерминированная". Usually means no side effects, but input validation is good practice. I will add basic checks or assume valid per contract. I'll assume valid to keep it clean, but maybe check length to avoid index error if called wrongly? No, contract says `answers` is length 20. I will trust the contract.
+    *   Actually, I should probably just implement the logic.
+
+    *Wait, one more check:*
+    *   "Только стандартная библиотека".
+    *   "Без ввода-вывода, сети и файлов".
+    *   "Функция чистая и детерминированная".
+
+    *Let's write the code.*
+</think>
+
+```text
+# Контрольные примеры (вход -> ожидаемый результат)
+
+1. Ввод: [0, 0, ..., 0] (20 нулей)
+   Расчёт: total = 0
+   Интерпретация: 0-17 -> норма (level 0)
+   Ожидаемый: {'total': 0, 'level': 0}
+
+2. Ввод: [1, 1, ..., 1] (18 единиц, 2 нуля)
+   Расчёт: total = 18
+   Интерпретация: 18-26 -> лёгкая депрессия (level 1)
+   Ожидаемый: {'total': 18, 'level': 1}
+
+3. Ввод: [3, 3, ..., 3] (9 троек, 11 нулей)
+   Расчёт: total = 27
+   Интерпретация: 27-30 -> депрессия средней тяжести (level 2)
+   Ожидаемый: {'total': 27, 'level': 2}
+
+4. Ввод: [3, 3, ..., 3] (11 троек, 9 единиц)
+   Расчёт: total = 39
+   Интерпретация: 31+ -> тяжёлая депрессия (level 3)
+   Ожидаемый: {'total': 39, 'level': 3}
+
+5. Ввод: [0, 0, ..., 0, 3, ..., 0] (Item 18 = 3, остальные 0)
+   Расчёт: total = 3
+   Интерпретация: 0-17 -> норма (level 0)
+   Ожидаемый: {'total': 3, 'level': 0}
+
+6. Ввод: [1, 1, ..., 1] (17 единиц, 3 нуля)
+   Расчёт: total = 17
+   Интерпретация: 0-17 -> норма (level 0)
+   Ожидаемый: {'total': 17, 'level': 0}
+
+7. Ввод: [1, 1, ..., 1] (18 единиц, 2 нуля)
+   Расчёт: total = 18
+   Интерпретация: 18-26 -> лёгкая депрессия (level 1)
+   Ожидаемый: {'total': 18, 'level': 1}
+
+8. Ввод: [2, 2, ..., 2] (20 двоек)
+   Расчёт: total = 40
+   Интерпретация: 31+ -> тяжёлая депрессия (level 3)
+   Ожидаемый: {'total': 40, 'level': 3}
+```
+
+```python
+def score(answers):
+    """
+    Функция для подсчёта баллов и уровня депрессии по методике CES-D.
+    
+    Параметры:
+        answers (list[int]): Список из 20 целых чисел (0-3), где answers[i-1] — ответ на пункт i.
+    
+    Возвращает:
+        dict: С ключами 'total' (сумма баллов) и 'level' (уровень депрессии 0-3).
+    
+    Примечания:
+        - Кодировка ответов в тексте методики для пункта 18 (грусть) противоречит 
+          стандартной логике шкалы и интерпретации суммарного балла (0=всегда, 3=никогда).
+        - В соответствии с инструкцией "шкала уже содержит нужную для подсчёта кодировку",
+          сумма вычисляется буквально. Добавлено пояснение в комментарии.
+    """
+    # AMBIGUITY: Пункт 18 в тексте методики описан как 0=Практически все время (грусть), 
+    # 3=Очень редко. Это инвертирует вклад пункта в суммарный балл по сравнению с 
+    # остальными симптомами и интерпретационными диапазонами (высокий балл = депрессия).
+    # Согласно контракту, считаем значениями, напечатанными в бланке (0-3), 
+    # так как указано: "шкала уже содержит нужную для подсчёта кодировку каждого пункта".
+    
+    # Проверка длины (опционально для безопасности, но контракт гарантирует 20)
+    if len(answers) != 20:
+        raise ValueError("Ожидается список из 20 ответов.")
+    
+    # Суммарный балл
+    total = sum(answers)
+    
+    # Определение уровня по интерпретационным диапазонам
+    if total <= 17:
+        level = 0  # норма
+    elif total <= 26:
+        level = 1  # лёгкая депрессия
+    elif total <= 30:
+        level = 2  # депрессия средней тяжести
+    else:
+        level = 3  # тяжёлая депрессия
+    
+    return {'total': total, 'level': level}
+```

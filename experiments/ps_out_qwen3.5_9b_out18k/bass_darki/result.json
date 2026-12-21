@@ -1,0 +1,81 @@
+{
+ "test": "bass_darki",
+ "title": "Басс–Дарки, опросник агрессивности (75 пунктов, да/нет)",
+ "verdict": "RED",
+ "verdict_before_repair": "RED",
+ "versions": [
+  "vD",
+  "vB",
+  "vC"
+ ],
+ "clusters": [
+  [
+   "vB"
+  ]
+ ],
+ "selected": "vB",
+ "n_inputs": 1318,
+ "n_adversarial": 0,
+ "repaired": false,
+ "model": "Qwen/Qwen3.5-9B",
+ "date": "2026-12-19",
+ "seconds": 1443,
+ "checks": [
+  [
+   "Код выполняется без ошибок на всех входах",
+   true
+  ],
+  [
+   "Результат содержит все ожидаемые ключи",
+   true
+  ],
+  [
+   "Детерминизм: повторный запуск даёт то же",
+   true
+  ],
+  [
+   "Нет обрезки ответов по лимиту токенов",
+   false
+  ],
+  [
+   "Согласие версий: vB",
+   false
+  ]
+ ],
+ "errors": {
+  "vD": "обрезано по лимиту токенов",
+  "vC": "обрезано по лимиту токенов (незакрытый блок кода)"
+ },
+ "truncated": [
+  "vD",
+  "vC"
+ ],
+ "orig_ok": 1,
+ "gold_eval": {
+  "versions_correct": {
+   "vD": false,
+   "vB": false,
+   "vC": false
+  },
+  "versions_correct_unamb": {
+   "vD": false,
+   "vB": true,
+   "vC": false
+  },
+  "selected_correct": false,
+  "selected_correct_unamb": true
+ },
+ "false_accept": false,
+ "cases": [
+  0,
+  40,
+  20,
+  604,
+  97,
+  221,
+  965,
+  63,
+  1310,
+  176
+ ]
+}

@@ -1,0 +1,522 @@
+<think>
+Okay, I need to translate the given psychological test method into a Python function called score(answers). Let me start by understanding the requirements and the structure of the problem.
+
+First, the method has four scales: narcotic, alcohol, fanatic (sports/music), and computer game addiction. Each scale has a set of direct and reverse-coded questions. The function needs to calculate the scores for each scale based on the answers provided, then determine the levels based on the thresholds provided.
+
+Let me break down the steps:
+
+1. **Create a mapping for each scale's questions, specifying whether they are direct or reverse-coded.** For each scale, I need to list the question numbers and whether they are direct or reverse. Then, for each answer, apply the correct scoring (direct: answer value, reverse: 6 - answer).
+
+2. **Check that all questions mentioned in the text are included in the scales.** There might be overlapping questions between scales, so I need to make sure each is accounted for in all relevant scales.
+
+3. **Determine the thresholds for each level.** For example, the narcotic scale has thresholds at 98, 107, 116. I need to ensure that the levels are correctly assigned based on the total score.
+
+4. **Implement the function.** The function will take a list of answers (length 116), process each question according to the scale's rules, sum the scores, and then assign the levels based on the thresholds.
+
+Let me start by creating the data structures for each scale. For each scale, I'll have a list of question indices (adjusted for zero-based indexing in Python) and whether they are direct or reverse.
+
+For the Narcotic scale:
+- Direct questions: [1, 3, 4, 16, 19, 24, 26, 48, 50, 52, 54, 59, 76, 79, 80, 89, 91, 96, 97, 100, 107, 110, 116]
+- Reverse questions: [2, 12, 29, 30, 41, 45, 53, 61, 65, 67, 69, 72, 77, 78, 81, 86, 112, 114]
+
+Similarly for the Alcohol scale:
+- Direct: [3, 5, 14, 15, 16, 17, 19, 20, 24, 26, 30, 43, 48, 76, 79, 84, 91, 95, 97, 100, 107, 112, 113, 116]
+- Reverse: [21, 29, 38, 41, 44, 64, 65, 67, 75, 77, 81]
+
+For the Fanatic scale:
+- Direct: [4, 14, 33, 41, 47, 48, 58, 60, 62, 70, 71, 85, 86, 93, 94, 95, 100, 103, 112, 116]
+- Reverse: [64]
+
+Computer scale:
+- Direct: [1, 21, 22, 23, 37, 47, 48, 56, 60, 75, 78, 80, 81, 93, 94, 99, 101, 105, 109, 110, 116]
+- Reverse: [14]
+
+Now, I need to map these into Python data structures. Each scale will have a list of tuples, where each tuple contains the question index (adjusted to zero-based) and whether it's direct or reverse.
+
+Wait, the original question numbers are 1-116. In Python, the list is zero-based, so for question 1, the index is 0. So for each question number in the list, subtract 1 to get the index.
+
+For example, the first direct question for the narcotic scale is 1, which becomes index 0.
+
+Then, for each answer in the answers list, we check if the index is in the direct or reverse list of a scale. If it's in the direct list, we add the answer value. If it's in the reverse list, we add (6 - answer). But wait, the problem says that the reverse coding is done by the function. So for reverse questions, the score is 6 - x, where x is the answer (1-5). So for a reverse question, if the answer is 5, the score is 1 (6-5=1), and so on.
+
+Now, I need to create for each scale a list of (question index, is_reverse) pairs.
+
+Once that's set up, I can loop through each scale, iterate over its questions, sum the scores accordingly.
+
+Next, the thresholds for each level. For narcotic:
+
+- Level 0: <98
+- Level 1: >=98 and <107
+- Level 2: >=107 and <116
+- Level 3: >=116
+
+Wait, the description says:
+
+For narcotic:
+- 98: тенденция
+- 107: повышенная склонность
+- 116: высокая вероятность
+
+So the levels are:
+
+- 0: <98
+- 1: 98-106
+- 2: 107-115
+- 3: >=116
+
+Similarly for the others:
+
+Alcohol:
+- 99: тенденция
+- 105: повышенная склонность
+- 111: высокая вероятность
+
+So:
+
+- 0: <99
+- 1: 99-104
+- 2: 105-110
+- 3: >=111
+
+Fanatic:
+- 50: тенденция
+- 63: повышенная
+- 76: высокая
+
+So:
+
+- 0: <50
+- 1: 50-62
+- 2: 63-75
+- 3: >=76
+
+Computer:
+- 48: тенденция
+- 60: повышенная
+- 77: высокая
+
+So:
+
+- 0: <48
+- 1: 48-59
+- 2: 60-76
+- 3: >=77
+
+Now, I need to create for each scale a list of (score, level) thresholds.
+
+Now, the code structure:
+
+Define the scales as lists of (index, is_reverse) pairs.
+
+Then, for each scale, compute the sum by checking each answer.
+
+Then, assign the level based on the thresholds.
+
+Now, let me code this step by step.
+
+First, define the scales:
+
+For narcotic:
+
+narcotic_direct = [1, 3, 4, 16, 19, 24, 26, 48, 50, 52, 54, 59, 76, 79, 80, 89, 91, 96, 97, 100, 107, 110, 116]
+narcotic_reverse = [2, 12, 29, 30, 41, 45, 53, 61, 65, 67, 69, 72, 77, 78, 81, 86, 112, 114]
+
+Similarly for others.
+
+Then, for each scale, process the answers.
+
+Now, in Python, I can create a list of tuples for each scale. For example:
+
+SCALES = {
+    'narco': {
+        'direct': [i-1 for i in [1, 3, 4, 16, 19, 24, 26, 48, 50, 52, 54, 59, 76, 79, 80, 89, 91, 96, 97, 100, 107, 110, 116]],
+        'reverse': [i-1 for i in [2, 12, 29, 30, 41, 45, 53, 61, 65, 67, 69, 72, 77, 78, 81, 86, 112, 114]]
+    },
+    'alcohol': {
+        'direct': [i-1 for i in [3, 5, 14, 15, 16, 17, 19, 20, 24, 26, 30, 43, 48, 76, 79, 84, 91, 95, 97, 100, 107, 112, 113, 116]],
+        'reverse': [i-1 for i in [21, 29, 38, 41, 44, 64, 65, 67, 75, 77, 81]]
+    },
+    'fanatic': {
+        'direct': [i-1 for i in [4, 14, 33, 41, 47, 48, 58, 60, 62, 70, 71, 85, 86, 93, 94, 95, 100, 103, 112, 116]],
+        'reverse': [i-1 for i in [64]]
+    },
+    'computer': {
+        'direct': [i-1 for i in [1, 21, 22, 23, 37, 47, 48, 56, 60, 75, 78, 80, 81, 93, 94, 99, 101, 105, 109, 110, 116]],
+        'reverse': [i-1 for i in [14]]
+    }
+}
+
+Wait, but in the original text, the computer scale's reverse questions include 14. So for the computer scale, the reverse is [14], which is index 13 (since 14-1=13).
+
+Now, for each scale, the code will sum the scores by checking if the index is in direct or reverse.
+
+Then, for each answer in the answers list, if the index is in the direct list of a scale, add the answer value. If in reverse, add 6 - answer.
+
+Once all scales are processed, assign the levels based on the thresholds.
+
+Now, the thresholds for each scale's level:
+
+THRESHOLDS = {
+    'narco': {
+        0: 98,
+        1: 107,
+        2: 116
+    },
+    'alcohol': {
+        0: 99,
+        1: 105,
+        2: 111
+    },
+    'fanatic': {
+        0: 50,
+        1: 63,
+        2: 76
+    },
+    'computer': {
+        0: 48,
+        1: 60,
+        2: 77
+    }
+}
+
+Wait, but the way to determine the level is:
+
+For example, for narcotic:
+
+if score < 98 → 0
+
+elif 98 ≤ score <107 →1
+
+elif 107 ≤ score <116 →2
+
+else →3 (score >=116)
+
+Similarly for others.
+
+So, the function for determining the level would be:
+
+def get_level(score, thresholds):
+    for level, threshold in thresholds.items():
+        if score >= threshold:
+            return level + 1
+    return 0
+
+Wait, but the thresholds are stored as a dictionary with keys 0,1,2. For example, for 'narco', thresholds are 98, 107, 116. So the code would need to check:
+
+if score >= 116 → level 3
+
+elif score >=107 → level 2
+
+elif score >=98 → level 1
+
+else level 0.
+
+So the code for each level can be written as:
+
+for example, for 'narco':
+
+if score >=116 →3
+
+elif score >=107 →2
+
+elif score >=98 →1
+
+else 0
+
+So the thresholds for each scale need to be ordered from highest to lowest.
+
+So for each scale, the thresholds list is [high, mid, low], and the code checks in that order.
+
+Thus, the code for determining the level would be:
+
+def get_level(score, thresholds):
+    if score >= thresholds[2]:
+        return 3
+    elif score >= thresholds[1]:
+        return 2
+    elif score >= thresholds[0]:
+        return 1
+    else:
+        return 0
+
+But I need to structure the thresholds correctly for each scale.
+
+So for 'narco', thresholds are [98, 107, 116], but ordered as [low, mid, high], or [high, mid, low]?
+
+Wait, the thresholds for 'narco' are:
+
+- 98: тенденция (level 1)
+- 107: повышенная склонность (level 2)
+- 116: высокая вероятность (level 3)
+
+So the thresholds for level 3 is 116, level 2 is 107, level 1 is 98.
+
+So the thresholds list for 'narco' should be [98, 107, 116], but when checking, the code would check first if the score is >=116 (level 3), then >=107 (level 2), then >=98 (level 1), else 0.
+
+So the code would be:
+
+for scale in scales:
+    score = ... 
+    if score >= thresholds[scale][2]:
+        level = 3
+    elif score >= thresholds[scale][1]:
+        level = 2
+    elif score >= thresholds[scale][0]:
+        level = 1
+    else:
+        level = 0
+
+So the thresholds for each scale are stored as a list [98, 107, 116] for 'narco', etc.
+
+Now, putting all together.
+
+The function score(answers) would:
+
+- Check that answers is a list of 116 elements, each between 1-5.
+
+Then, for each scale, compute the sum.
+
+For example, for the narcotic scale:
+
+sum_narco = 0
+
+for index in narcotic_direct:
+    sum_narco += answers[index]
+
+for index in narcotic_reverse:
+    sum_narco += 6 - answers[index]
+
+Same for other scales.
+
+Once all sums are computed, assign the levels based on the thresholds.
+
+Now, code:
+
+Implementing the SCALES and THRESHOLDS as dictionaries.
+
+But in Python, I need to define these as constants.
+
+So:
+
+SCALES = {
+    'narco': {
+        'direct': [0, 2, 3, 15, 18, 23, 25, 47, 49, 51, 53, 58, 75, 78, 79, 88, 90, 95, 96, 99, 106, 109, 115],
+        'reverse': [1, 11, 28, 29, 40, 44, 52, 60, 64, 66, 68, 71, 76, 77, 80, 85, 111, 113]
+    },
+    'alcohol': {
+        'direct': [2, 4, 13, 14, 15, 16, 18, 19, 23, 25, 29, 42, 47, 75, 78, 83, 90, 94, 96, 99, 106, 111, 112, 115],
+        'reverse': [20, 28, 37, 40, 43, 63, 64, 66, 74, 76, 80]
+    },
+    'fanatic': {
+        'direct': [3, 13, 32, 40, 46, 47, 57, 59, 61, 69, 70, 84, 85, 92, 93, 94, 99, 102, 111, 115],
+        'reverse': [63]
+    },
+    'computer': {
+        'direct': [0, 20, 21, 22, 36, 46, 47, 55, 59, 74, 77, 79, 80, 92, 93, 98, 100, 104, 108, 109, 115],
+        'reverse': [13]
+    }
+}
+
+Wait, but I need to make sure that the indexes are correct. For example, the first direct question for narcotic is 1 (original question number 1), which becomes index 0. So the list for narcotic_direct is [0, 2, 3, ...] etc.
+
+But I need to make sure that each question number is correctly converted to index. Let me recheck:
+
+Original question numbers for narcotic direct are [1,3,4,16,19,24,26,48,50,52,54,59,76,79,80,89,91,96,97,100,107,110,116].
+
+Converting to indexes (original -1):
+
+1 →0
+
+3 →2
+
+4 →3
+
+16 →15
+
+19 →18
+
+24 →23
+
+26 →25
+
+48 →47
+
+50 →49
+
+52 →51
+
+54 →53
+
+59 →58
+
+76 →75
+
+79 →78
+
+80 →79
+
+89 →88
+
+91 →90
+
+96 →95
+
+97 →96
+
+100 →99
+
+107 →106
+
+110 →109
+
+116 →115
+
+So the narcotic_direct list is [0, 2, 3, 15, 18, 23, 25, 47, 49, 51, 53, 58, 75, 78, 79, 88, 90, 95, 96, 99, 106, 109, 115].
+
+Similarly for other scales.
+
+Now, the THRESHOLDS for each scale:
+
+THRESHOLDS = {
+    'narco': [98, 107, 116],
+    'alcohol': [99, 105, 111],
+    'fanatic': [50, 63, 76],
+    'computer': [48, 60, 77]
+}
+
+Now, the function:
+
+def score(answers):
+    # Check that answers is a list of 116 elements, each 1-5
+    # Assume input is valid as per contract
+
+    # Calculate scores for each scale
+    narco_score = 0
+    for idx in SCALES['narco']['direct']:
+        narco_score += answers[idx]
+    for idx in SCALES['narco']['reverse']:
+        narco_score += 6 - answers[idx]
+
+    alcohol_score = 0
+    for idx in SCALES['alcohol']['direct']:
+        alcohol_score += answers[idx]
+    for idx in SCALES['alcohol']['reverse']:
+        alcohol_score += 6 - answers[idx]
+
+    fanatic_score = 0
+    for idx in SCALES['fanatic']['direct']:
+        fanatic_score += answers[idx]
+    for idx in SCALES['fanatic']['reverse']:
+        fanatic_score += 6 - answers[idx]
+
+    computer_score = 0
+    for idx in SCALES['computer']['direct']:
+        computer_score += answers[idx]
+    for idx in SCALES['computer']['reverse']:
+        computer_score += 6 - answers[idx]
+
+    # Determine levels
+    def get_level(score, thresholds):
+        if score >= thresholds[2]:
+            return 3
+        elif score >= thresholds[1]:
+            return 2
+        elif score >= thresholds[0]:
+            return 1
+        else:
+            return 0
+
+    narco_level = get_level(narco_score, THRESHOLDS['narco'])
+    alcohol_level = get_level(alcohol_score, THRESHOLDS['alcohol'])
+    fanatic_level = get_level(fanatic_score, THRESHOLDS['fanatic'])
+    computer_level = get_level(computer_score, THRESHOLDS['computer'])
+
+    return {
+        'narco': narco_score,
+        'alcohol': alcohol_score,
+        'fanatic': fanatic_score,
+        'computer': computer_score,
+        'narco_level': narco_level,
+        'alcohol_level': alcohol_level,
+        'fanatic_level': fanatic_level,
+        'computer_level': computer_level
+    }
+
+Wait, but the maximum for each scale is specified in the text. For example, narcotic has a max of 205. Let me check that the code correctly sums all the points.
+
+But the problem states that the function should return the scores as per the scales, and the levels based on thresholds. The code seems to handle that.
+
+Now, check if all the questions are included in the scales. For example, question 14 is in the computer scale's direct list and also in the alcohol scale's direct list. That's okay, as the question can be part of multiple scales.
+
+Now, the code should be correct. Let me test with some sample answers.
+
+But according to the problem, the code should be written without any input/output, using only standard libraries, and be deterministic and clean.
+
+Now, the code is written as per the steps. The SCALES and THRESHOLDS are defined as constants, and the function processes each scale's questions accordingly.
+
+I think this should cover all the requirements. Now, I need to write this into the final code block.
+</think>
+
+```python
+# Константы для шкал
+SCALES = {
+    'narco': {
+        'direct': [0, 2, 3, 15, 18, 23, 25, 47, 49, 51, 53, 58, 75, 78, 79, 88, 90, 95, 96, 99, 106, 109, 115],
+        'reverse': [1, 11, 28, 29, 40, 44, 52, 60, 64, 66, 68, 71, 76, 77, 80, 85, 111, 113]
+    },
+    'alcohol': {
+        'direct': [2, 4, 13, 14, 15, 16, 18, 19, 23, 25, 29, 42, 47, 75, 78, 83, 90, 94, 96, 99, 106, 111, 112, 115],
+        'reverse': [20, 28, 37, 40, 43, 63, 64, 66, 74, 76, 80]
+    },
+    'fanatic': {
+        'direct': [3, 13, 32, 40, 46, 47, 57, 59, 61, 69, 70, 84, 85, 92, 93, 94, 99, 102, 111, 115],
+        'reverse': [63]
+    },
+    'computer': {
+        'direct': [0, 20, 21, 22, 36, 46, 47, 55, 59, 74, 77, 79, 80, 92, 93, 98, 100, 104, 108, 109, 115],
+        'reverse': [13]
+    }
+}
+
+# Пороги для уровней
+THRESHOLDS = {
+    'narco': [98, 107, 116],
+    'alcohol': [99, 105, 111],
+    'fanatic': [50, 63, 76],
+    'computer': [48, 60, 77]
+}
+
+def score(answers):
+    # Вычисление баллов по шкалам
+    narco_score = sum(answers[i] for i in SCALES['narco']['direct']) + sum(6 - answers[i] for i in SCALES['narco']['reverse'])
+    alcohol_score = sum(answers[i] for i in SCALES['alcohol']['direct']) + sum(6 - answers[i] for i in SCALES['alcohol']['reverse'])
+    fanatic_score = sum(answers[i] for i in SCALES['fanatic']['direct']) + sum(6 - answers[i] for i in SCALES['fanatic']['reverse'])
+    computer_score = sum(answers[i] for i in SCALES['computer']['direct']) + sum(6 - answers[i] for i in SCALES['computer']['reverse'])
+
+    # Определение уровней
+    def get_level(score, thresholds):
+        if score >= thresholds[2]:
+            return 3
+        elif score >= thresholds[1]:
+            return 2
+        elif score >= thresholds[0]:
+            return 1
+        else:
+            return 0
+
+    narco_level = get_level(narco_score, THRESHOLDS['narco'])
+    alcohol_level = get_level(alcohol_score, THRESHOLDS['alcohol'])
+    fanatic_level = get_level(fanatic_score, THRESHOLDS['fanatic'])
+    computer_level = get_level(computer_score, THRESHOLDS['computer'])
+
+    return {
+        'narco': narco_score,
+        'alcohol': alcohol_score,
+        'fanatic': fanatic_score,
+        'computer': computer_score,
+        'narco_level': narco_level,
+        'alcohol_level': alcohol_level,
+        'fanatic_level': fanatic_level,
+        'computer_level': computer_level
+    }
+```

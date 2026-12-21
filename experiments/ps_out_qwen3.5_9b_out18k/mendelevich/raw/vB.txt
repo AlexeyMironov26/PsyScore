@@ -1,0 +1,640 @@
+Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Engineer translating psychological test methodologies into precise Python code.
+    *   **Task:** Create a Python function `score(answers)` based on the provided text "Склонность к зависимому поведению" (V.D. Mendeleevich).
+    *   **Input:** `answers` (list of 116 integers, 1-5).
+    *   **Output:** Dictionary with specific keys (`narco`, `alcohol`, `fanatic`, `computer`, `narco_level`, `alcohol_level`, `fanatic_level`, `computer_level`).
+    *   **Constraints:**
+        *   Standard library only.
+        *   No I/O, network, files.
+        *   Pure function, deterministic.
+        *   Handle ambiguities with comments (`# AMBIGUITY: ...`).
+        *   First describe the algorithm in text, then provide the code in a single Python block.
+        *   Accuracy is more important than brevity.
+        *   Inverse scoring (6-x) must be applied where specified in the methodology tables.
+
+2.  **Analyze the Methodology:**
+    *   **Total Items:** 116.
+    *   **Scale 1: Наркотическая зависимость (Narco)**
+        *   Max Score: 205.
+        *   Direct Questions: 1, 3, 4, 16, 19, 24, 26, 48, 50, 52, 54, 59, 76, 79, 80, 89, 91, 96, 97, 100, 107, 110, 116 (23 items).
+        *   Inverse Questions: 2, 12, 29, 30, 41, 45, 53, 61, 65, 67, 69, 72, 77, 78, 81, 86, 112, 114 (18 items).
+        *   Total Items: 23 + 18 = 41 items.
+        *   Max Score Calculation: 41 items * 5 points = 205. Matches description.
+        *   Thresholds:
+            *   Level 0 (Low/Trend?): Text says "98 баллов" -> "Признаки тенденции". Wait, looking at the table:
+                *   "Признаки тенденции" | "Признаки повышенной склонности" | "Признаки высокой вероятности"
+                *   98 | 107 | 116
+            *   Contract Requirement: `narco_level`: 0 — ниже порога тенденции (<98); 1 — тенденция (≥98); 2 — повышенная склонность (≥107); 3 — высокая вероятность (≥116).
+            *   Wait, the text says "Признаки тенденции" corresponds to 98. The contract says 0 is <98. So 0 = Low, 1 = Trend (98-106), 2 = High Risk (107-115), 3 = High Prob (116-205).
+            *   Wait, let's check the text interpretation section again.
+                *   Text: "Низкий уровень... Наблюдаются такие личностные черты, которые исключают риск..." (This corresponds to the lowest score range, usually not explicitly defined by a number in the threshold table, but implied as below the first threshold).
+                *   Text Table: "Признаки тенденции" (98), "Признаки повышенной склонности" (107), "Признаки высокой вероятности" (116).
+                *   Contract: `narco_level`: 0 (<98), 1 (≥98), 2 (≥107), 3 (≥116).
+                *   This aligns perfectly.
+
+    *   **Scale 2: Алкогольная зависимость (Alcohol)**
+        *   Max Score: 175.
+        *   Direct Questions: 3, 5, 14, 15, 16, 17, 19, 20, 24, 26, 30, 43, 48, 76, 79, 84, 91, 95, 97, 100, 107, 112, 113, 116 (24 items).
+        *   Inverse Questions: 21, 29, 38, 41, 44, 64, 65, 67, 75, 77, 81 (11 items).
+        *   Total Items: 24 + 11 = 35 items.
+        *   Max Score Calculation: 35 items * 5 points = 175. Matches description.
+        *   Thresholds:
+            *   Text Table: 99, 105, 111.
+            *   Contract: 0 (<99), 1 (≥99), 2 (≥105), 3 (≥111).
+
+    *   **Scale 3: Спортивный и музыкальный фанатизм (Fanatic)**
+        *   Max Score: 105.
+        *   Direct Questions: 4, 14, 33, 41, 47, 48, 58, 60, 62, 70, 71, 85, 86, 93, 94, 95, 100, 103, 112, 116 (20 items).
+        *   Inverse Questions: 64 (1 item).
+        *   Total Items: 21 items.
+        *   Max Score Calculation: 21 items * 5 points = 105. Matches description.
+        *   Thresholds:
+            *   Text Table: ≥50, ≥63, ≥76.
+            *   Contract: 0 (<50), 1 (≥50), 2 (≥63), 3 (≥76).
+
+    *   **Scale 4: Зависимость от компьютерных игр (Computer)**
+        *   Max Score: 110.
+        *   Direct Questions: 1, 21, 22, 23, 37, 47, 48, 56, 60, 75, 78, 80, 81, 93, 94, 99, 101, 105, 109, 110, 116 (21 items).
+        *   Inverse Questions: 14 (1 item).
+        *   Total Items: 22 items.
+        *   Max Score Calculation: 22 items * 5 points = 110. Matches description.
+        *   Thresholds:
+            *   Text Table: ≥48, ≥60, ≥77.
+            *   Contract: 0 (<48), 1 (≥48), 2 (≥60), 3 (≥77).
+
+    *   **Ambiguities/Notes:**
+        *   Some questions appear in multiple scales (e.g., Q3 is in Narco and Alcohol). This is common in multi-scale tests. The code must process each scale independently based on its specific question list.
+        *   Q48 appears in all 4 scales.
+        *   Q14 appears in Alcohol and Fanatic and Computer (Wait, Q14 is Inverse in Alcohol, Direct in Fanatic, Inverse in Computer).
+        *   Q16 appears in Narco and Alcohol.
+        *   Q26 appears in Narco and Alcohol.
+        *   Q76 appears in Narco and Alcohol.
+        *   Q97 appears in Narco and Alcohol.
+        *   Q100 appears in Narco and Alcohol and Fanatic.
+        *   Q116 appears in Narco, Alcohol, Fanatic, Computer.
+        *   Q41 appears in Narco (Inverse), Alcohol (Inverse), Fanatic (Direct).
+        *   Q65 appears in Narco (Inverse), Alcohol (Inverse).
+        *   Q67 appears in Narco (Inverse), Alcohol (Inverse).
+        *   Q77 appears in Narco (Inverse), Alcohol (Inverse).
+        *   Q81 appears in Narco (Inverse), Alcohol (Inverse), Computer (Inverse).
+        *   Q93 appears in Fanatic (Direct), Computer (Direct).
+        *   Q94 appears in Fanatic (Direct), Computer (Direct).
+        *   Q95 appears in Fanatic (Direct).
+        *   Q112 appears in Narco (Inverse), Alcohol (Inverse), Fanatic (Direct).
+        *   Q113 appears in Alcohol (Direct).
+        *   Q114 appears in Narco (Inverse).
+        *   Q115 is not in any scale table? Wait, I need to check the input list.
+        *   The input list has 116 items. The methodology text lists 116 items in the "Утверждения" section.
+        *   I need to verify if every item from 1 to 116 is accounted for in the scale tables or if some are distractors.
+        *   Narco: 23 Direct + 18 Inverse = 41.
+        *   Alcohol: 24 Direct + 11 Inverse = 35.
+        *   Fanatic: 20 Direct + 1 Inverse = 21.
+        *   Computer: 21 Direct + 1 Inverse = 22.
+        *   Total questions involved across all scales (sum of counts): 41 + 35 + 21 + 22 = 119.
+        *   Since there are overlaps, the sum of unique questions might be less than 116.
+        *   Let's check the contract: "Обработка и интерпретация... Обрабатываются только вопросы, указанные в таблицах ниже; ответы на остальные вопросы не учитываются."
+        *   So I need to implement the specific lists for each scale.
+        *   I need to check if any item number is missing from 1-116 in the union of all scales. If so, they are ignored (as per "обработки только вопросы, указанные в таблицах").
+        *   Wait, the contract says: `answers` is length 116. `answers[i-1]` is item `i`.
+        *   I must ensure the logic handles the indices correctly (0-based list, 1-based question numbers).
+
+3.  **Algorithm Description:**
+    *   Define the question numbers for each scale, categorized as 'direct' (add value) or 'inverse' (add 6-value).
+    *   Iterate through `answers`.
+    *   For each scale, initialize sum to 0.
+    *   For each question index in the scale's list:
+        *   Get value `v = answers[question_index - 1]`.
+        *   If direct: `sum += v`.
+        *   If inverse: `sum += (6 - v)`.
+    *   Determine level based on thresholds.
+    *   Return dict.
+
+4.  **Verification of Lists:**
+    *   I need to transcribe the lists accurately from the prompt.
+    *   **Narco:**
+        *   Direct: 1, 3, 4, 16, 19, 24, 26, 48, 50, 52, 54, 59, 76, 79, 80, 89, 91, 96, 97, 100, 107, 110, 116
+        *   Inverse: 2, 12, 29, 30, 41, 45, 53, 61, 65, 67, 69, 72, 77, 78, 81, 86, 112, 114
+    *   **Alcohol:**
+        *   Direct: 3, 5, 14, 15, 16, 17, 19, 20, 24, 26, 30, 43, 48, 76, 79, 84, 91, 95, 97, 100, 107, 112, 113, 116
+        *   Inverse: 21, 29, 38, 41, 44, 64, 65, 67, 75, 77, 81
+    *   **Fanatic:**
+        *   Direct: 4, 14, 33, 41, 47, 48, 58, 60, 62, 70, 71, 85, 86, 93, 94, 95, 100, 103, 112, 116
+        *   Inverse: 64
+    *   **Computer:**
+        *   Direct: 1, 21, 22, 23, 37, 47, 48, 56, 60, 75, 78, 80, 81, 93, 94, 99, 101, 105, 109, 110, 116
+        *   Inverse: 14
+
+5.  **Ambiguity Check:**
+    *   The prompt text says: "Признаки тенденции: 98 баллов" etc.
+    *   Contract says: `narco_level`: 0 — ниже порога тенденции (<98); 1 — тенденция (≥98).
+    *   Text says: "Низкий уровень... Наблюдаются такие личностные черты, которые исключают риск...". This text description matches the 0 level logic (<98).
+    *   Text says: "Признаки тенденции: испытуемые... имеют склонность... средней выраженности". Matches 1.
+    *   Text says: "Признаки повышенной склонности... выше средней". Matches 2.
+    *   Text says: "Признаки высокой вероятности... высокая склонность". Matches 3.
+    *   There is no explicit contradiction, but the text description of "Low level" doesn't give a number, while the threshold table starts at 98. The contract clarifies this.
+    *   One potential ambiguity: The prompt text lists "Признаки тенденции" as 98. The contract defines level 1 as >=98. Is 98 included in level 1? Yes, contract says `≥98`.
+    *   Another potential ambiguity: Some questions are in multiple scales (e.g., Q48). The methodology treats them independently per scale. I will implement exactly that.
+    *   Ambiguity on "Max Score": The text says Max 205 for Narco (41 items * 5). Max 175 for Alcohol (35 items * 5). Max 105 for Fanatic (21 items * 5). Max 110 for Computer (22 items * 5). This is consistent.
+    *   Ambiguity on Inverse Scoring: Text says "Обратные вопросы: баллы наоборот («5» — 1, «4» — 2, «3» — 3, «2» — 4, «1» — 5)". This is `6 - x`.
+    *   Ambiguity on Input Validation: The prompt says `answers` is length 116. I should assume valid input based on the contract description, but I can add a check or just trust the contract. The contract says "Контракт: `answers` — список длины 116". I will trust the contract to avoid unnecessary complexity, but ensure indexing is correct.
+    *   Ambiguity on `computer_level`: Thresholds are 48, 60, 77. Contract: 0 (<48), 1 (≥48), 2 (≥60), 3 (≥77).
+    *   Ambiguity on `fanatic_level`: Thresholds are 50, 63, 76. Contract: 0 (<50), 1 (≥50), 2 (≥63), 3 (≥76).
+    *   Ambiguity on `narco_level`: Thresholds 98, 107, 116. Contract: 0 (<98), 1 (≥98), 2 (≥107), 3 (≥116).
+    *   Ambiguity on `alcohol_level`: Thresholds 99, 105, 111. Contract: 0 (<99), 1 (≥99), 2 (≥105), 3 (≥111).
+
+    *   Wait, I need to check the `computer` scale max score again.
+        *   Direct: 21 items.
+        *   Inverse: 1 item.
+        *   Total: 22 items.
+        *   Max: 22 * 5 = 110.
+        *   Text says "Максимальный балл — 110 (по числу вопросов шкалы)."
+        *   Wait, the text says "по числу вопросов шкалы". This implies the max score is based on the count of questions * 5.
+        *   However, 22 questions * 5 = 110.
+        *   Wait, looking closely at the Computer scale list in the text:
+            *   Direct: 1, 21, 22, 23, 37, 47, 48, 56, 60, 75, 78, 80, 81, 93, 94, 99, 101, 105, 109, 110, 116 (Count: 21)
+            *   Inverse: 14 (Count: 1)
+            *   Total: 22.
+            *   Max Score: 110.
+            *   Wait, 22 * 5 = 110.
+            *   Wait, is it possible the text implies something else? "Максимальный балл — 110 (по числу вопросов шкалы)."
+            *   Actually, 22 questions * 5 = 110. So it matches.
+        *   Wait, looking at Narco: 41 questions * 5 = 205. Matches.
+        *   Looking at Alcohol: 35 questions * 5 = 175. Matches.
+        *   Looking at Fanatic: 21 questions * 5 = 105. Matches.
+        *   Okay, the math holds up.
+
+    *   One detail: "Обратные вопросы: баллы наоборот («5» — 1, «4» — 2, «3» — 3, «2» — 4, «1» — 5)".
+        *   If answer is 3, 6-3 = 3.
+        *   Code: `6 - val`.
+
+    *   One detail: "Только стандартная библиотека". I will use `typing` if needed, but standard dict/list is enough. `collections` not needed.
+
+    *   One detail: "Если в тексте методики есть противоречие, пробел или неоднозначность, выбери самое буквальное прочтение текста и оставь рядом комментарий `# AMBIGUITY: ...`".
+        *   I need to scan for potential contradictions.
+        *   Item 115 is in the list of 116 assertions (in the "Утверждения" section), but does not appear in any of the scale tables (Narco, Alcohol, Fanatic, Computer).
+        *   Text: "Обработка и интерпретация... Обрабатываются только вопросы, указанные в таблицах ниже; ответы на остальные вопросы не учитываются."
+        *   So Item 115 is ignored. This is consistent with the instruction.
+        *   Item 116 is in all 4 scales. This is consistent.
+        *   Item 48 is in all 4 scales. Consistent.
+        *   Item 14 is in Alcohol (Inverse), Fanatic (Direct), Computer (Inverse).
+        *   Item 41 is in Narco (Inverse), Alcohol (Inverse), Fanatic (Direct).
+        *   Item 65 is in Narco (Inverse), Alcohol (Inverse).
+        *   Item 67 is in Narco (Inverse), Alcohol (Inverse).
+        *   Item 77 is in Narco (Inverse), Alcohol (Inverse).
+        *   Item 81 is in Narco (Inverse), Alcohol (Inverse), Computer (Inverse).
+        *   Item 93 is in Fanatic (Direct), Computer (Direct).
+        *   Item 94 is in Fanatic (Direct), Computer (Direct).
+        *   Item 95 is in Fanatic (Direct), Alcohol (Direct).
+        *   Item 100 is in Narco (Direct), Alcohol (Direct), Fanatic (Direct).
+        *   Item 107 is in Narco (Direct), Alcohol (Direct).
+        *   Item 112 is in Narco (Inverse), Alcohol (Inverse), Fanatic (Direct).
+        *   Item 113 is in Alcohol (Direct).
+        *   Item 114 is in Narco (Inverse).
+        *   Item 116 is in all 4 scales.
+        *   Item 105 is in Computer (Direct).
+        *   Item 109 is in Computer (Direct).
+        *   Item 110 is in Narco (Direct), Computer (Direct).
+        *   Item 103 is in Fanatic (Direct).
+        *   Item 101 is in Computer (Direct).
+        *   Item 99 is in Computer (Direct).
+        *   Item 97 is in Narco (Direct), Alcohol (Direct).
+        *   Item 91 is in Narco (Direct), Alcohol (Direct).
+        *   Item 86 is in Narco (Inverse).
+        *   Item 84 is in Alcohol (Direct).
+        *   Item 80 is in Narco (Direct), Computer (Direct).
+        *   Item 79 is in Narco (Direct), Alcohol (Direct).
+        *   Item 78 is in Narco (Inverse).
+        *   Item 76 is in Narco (Direct), Alcohol (Direct).
+        *   Item 75 is in Alcohol (Inverse), Computer (Direct).
+        *   Item 71 is in Fanatic (Direct).
+        *   Item 70 is in Fanatic (Direct).
+        *   Item 69 is in Narco (Inverse).
+        *   Item 64 is in Alcohol (Inverse), Fanatic (Inverse).
+        *   Item 62 is in Fanatic (Direct).
+        *   Item 60 is in Fanatic (Direct), Computer (Direct).
+        *   Item 59 is in Narco (Direct).
+        *   Item 58 is in Fanatic (Direct).
+        *   Item 56 is in Computer (Direct).
+        *   Item 54 is in Narco (Direct).
+        *   Item 53 is in Narco (Inverse).
+        *   Item 52 is in Narco (Direct).
+        *   Item 50 is in Narco (Direct).
+        *   Item 49 is NOT in any scale. (Wait, checking list... 49 is "Мои знакомые считают меня романтиком". It is NOT in Narco, Alcohol, Fanatic, Computer lists).
+        *   Item 47 is in Fanatic (Direct), Computer (Direct).
+        *   Item 46 is NOT in any scale. ("Меня считают наивным человеком...").
+        *   Item 45 is in Narco (Inverse).
+        *   Item 44 is in Alcohol (Inverse).
+        *   Item 43 is in Alcohol (Direct).
+        *   Item 42 is NOT in any scale.
+        *   Item 40 is NOT in any scale.
+        *   Item 39 is NOT in any scale.
+        *   Item 38 is in Alcohol (Inverse).
+        *   Item 37 is in Computer (Direct).
+        *   Item 36 is NOT in any scale. ("Для меня не сложно дать знакомому денег взаймы на покупку спиртного"). Wait, Alcohol scale is about alcohol dependence. Item 36 mentions alcohol. Why is it not in the Alcohol scale list?
+            *   Alcohol Direct: 3, 5, 14, 15, 16, 17, 19, 20, 24, 26, 30, 43, 48, 76, 79, 84, 91, 95, 97, 100, 107, 112, 113, 116.
+            *   Item 36 is NOT there. This is likely intentional (distractor).
+        *   Item 35 is NOT in any scale.
+        *   Item 34 is NOT in any scale.
+        *   Item 33 is in Fanatic (Direct).
+        *   Item 32 is NOT in any scale.
+        *   Item 31 is NOT in any scale.
+        *   Item 28 is NOT in any scale.
+        *   Item 27 is NOT in any scale.
+        *   Item 25 is NOT in any scale.
+        *   Item 24 is in Narco (Direct), Alcohol (Direct).
+        *   Item 23 is in Computer (Direct).
+        *   Item 22 is in Computer (Direct).
+        *   Item 21 is in Alcohol (Inverse), Computer (Direct).
+        *   Item 20 is in Alcohol (Direct).
+        *   Item 19 is in Narco (Direct), Alcohol (Direct).
+        *   Item 18 is NOT in any scale.
+        *   Item 17 is in Alcohol (Direct).
+        *   Item 16 is in Narco (Direct), Alcohol (Direct).
+        *   Item 15 is in Alcohol (Direct).
+        *   Item 14 is in Alcohol (Inverse), Fanatic (Direct), Computer (Inverse).
+        *   Item 13 is NOT in any scale.
+        *   Item 12 is in Narco (Inverse).
+        *   Item 11 is NOT in any scale.
+        *   Item 10 is NOT in any scale.
+        *   Item 9 is NOT in any scale.
+        *   Item 8 is NOT in any scale.
+        *   Item 7 is NOT in any scale.
+        *   Item 6 is NOT in any scale.
+        *   Item 5 is in Alcohol (Direct).
+        *   Item 4 is in Narco (Direct), Fanatic (Direct).
+        *   Item 3 is in Narco (Direct), Alcohol (Direct).
+        *   Item 2 is in Narco (Inverse).
+        *   Item 1 is in Narco (Direct), Computer (Direct).
+
+    *   Okay, so there are many distractor items (not in any scale). The methodology explicitly says "Обрабатываются только вопросы, указанные в таблицах ниже".
+    *   This is clear. No ambiguity there.
+    *   Ambiguity check: "Признаки тенденции: 98 баллов". Contract: `narco_level`: 1 — тенденция (≥98).
+    *   Is there an ambiguity about whether 98 is included in "Low" or "Trend"?
+    *   Text Table:
+        *   Col 1: 98
+        *   Col 2: 107
+        *   Col 3: 116
+    *   Contract:
+        *   0: < 98
+        *   1: >= 98
+    *   This is consistent. If the text meant "Starting from 98", it's >= 98. If it meant "98 is the threshold for next level", it's >= 98.
+    *   I will follow the contract explicitly as it defines the levels.
+    *   Wait, one more check: `fanatic_level`.
+        *   Text: ≥ 50, ≥ 63, ≥ 76.
+        *   Contract: 0 (<50), 1 (≥50), 2 (≥63), 3 (≥76).
+        *   Consistent.
+    *   `computer_level`.
+        *   Text: ≥ 48, ≥ 60, ≥ 77.
+        *   Contract: 0 (<48), 1 (≥48), 2 (≥60), 3 (≥77).
+        *   Consistent.
+    *   `alcohol_level`.
+        *   Text: 99, 105, 111.
+        *   Contract: 0 (<99), 1 (≥99), 2 (≥105), 3 (≥111).
+        *   Consistent.
+
+    *   Wait, I need to check if the prompt implies `answers` contains integers 1-5. Yes, "Кодирование ответов: answers[i-1] — цифра 1–5".
+    *   I will assume valid input (1-5).
+
+    *   One more check: `narco` max score.
+        *   Items: 41. Max: 205.
+        *   Contract says `narco`: sum of scores (max 205).
+        *   My code will sum the processed values.
+
+    *   One more check: `computer` max score.
+        *   Items: 22. Max: 110.
+        *   Contract says `computer`: sum of scores (max 110).
+        *   Wait, 22 * 5 = 110.
+        *   But wait, in the Computer scale table:
+            *   Direct: 21 items.
+            *   Inverse: 1 item.
+            *   Total: 22 items.
+            *   Max score: 110.
+        *   Wait, is it possible the max score is defined differently? "Максимальный балл — 110 (по числу вопросов шкалы)."
+        *   This confirms 22 questions * 5 = 110.
+        *   Wait, I counted 21 direct + 1 inverse = 22.
+        *   Let's recount Computer Direct: 1, 21, 22, 23, 37, 47, 48, 56, 60, 75, 78, 80, 81, 93, 94, 99, 101, 105, 109, 110, 116.
+        *   Count: 1, 21, 22, 23, 37, 47, 48, 56, 60, 75, 78, 80, 81, 93, 94, 99, 101, 105, 109, 110, 116.
+        *   1..10: 1, 21, 22, 23, 37, 47, 48, 56, 60, 75 (10)
+        *   11..21: 78, 80, 81, 93, 94, 99, 101, 105, 109, 110, 116 (11)
+        *   Total: 21.
+        *   Inverse: 14. (1)
+        *   Total: 22.
+        *   Max: 22 * 5 = 110.
+        *   Okay, matches.
+
+    *   Wait, I need to check `narco` max score again.
+        *   Direct: 23 items.
+        *   Inverse: 18 items.
+        *   Total: 41 items.
+        *   Max: 41 * 5 = 205.
+        *   Matches.
+
+    *   Wait, I need to check `alcohol` max score again.
+        *   Direct: 24 items.
+        *   Inverse: 11 items.
+        *   Total: 35 items.
+        *   Max: 35 * 5 = 175.
+        *   Matches.
+
+    *   Wait, I need to check `fanatic` max score again.
+        *   Direct: 20 items.
+        *   Inverse: 1 item.
+        *   Total: 21 items.
+        *   Max: 21 * 5 = 105.
+        *   Matches.
+
+    *   Okay, everything seems consistent.
+
+    *   Wait, one detail in the prompt text: "Обработка и интерпретация... Обрабатываются только вопросы, указанные в таблицах ниже; ответы на остальные вопросы не учитываются."
+    *   This implies I should ignore items not in the tables. My plan does this.
+
+    *   One detail: "Если в тексте методики есть противоречие, пробел или неоднозначность, выбери самое буквальное прочтение текста и оставь рядом комментарий `# AMBIGUITY: ...`".
+    *   I found Item 36 (Alcohol mention) not in Alcohol scale. This is a distractor, not a contradiction.
+    *   I found Item 49, 46, 42, 40, 39, 36, 35, 34, 32, 31, 28, 27, 25, 18, 13, 11, 10, 9, 8, 7, 6, 2, 5, 4, 3, 2, 1... Wait, I listed many items earlier.
+    *   Wait, Item 1 is in Narco and Computer.
+    *   Item 2 is in Narco.
+    *   Item 3 is in Narco and Alcohol.
+    *   Item 4 is in Narco and Fanatic.
+    *   Item 5 is in Alcohol.
+    *   Item 6 is NOT in any scale.
+    *   Item 7 is NOT in any scale.
+    *   Item 8 is NOT in any scale.
+    *   Item 9 is NOT in any scale.
+    *   Item 10 is NOT in any scale.
+    *   Item 11 is NOT in any scale.
+    *   Item 12 is in Narco.
+    *   Item 13 is NOT in any scale.
+    *   Item 14 is in Alcohol, Fanatic, Computer.
+    *   Item 15 is in Alcohol.
+    *   Item 16 is in Narco, Alcohol.
+    *   Item 17 is in Alcohol.
+    *   Item 18 is NOT in any scale.
+    *   Item 19 is in Narco, Alcohol.
+    *   Item 20 is in Alcohol.
+    *   Item 21 is in Alcohol, Computer.
+    *   Item 22 is in Computer.
+    *   Item 23 is in Computer.
+    *   Item 24 is in Narco, Alcohol.
+    *   Item 25 is NOT in any scale.
+    *   Item 26 is in Narco, Alcohol.
+    *   Item 27 is NOT in any scale.
+    *   Item 28 is NOT in any scale.
+    *   Item 29 is in Narco, Alcohol.
+    *   Item 30 is in Narco, Alcohol.
+    *   Item 31 is NOT in any scale.
+    *   Item 32 is NOT in any scale.
+    *   Item 33 is in Fanatic.
+    *   Item 34 is NOT in any scale.
+    *   Item 35 is NOT in any scale.
+    *   Item 36 is NOT in any scale. (Alcohol mention).
+    *   Item 37 is in Computer.
+    *   Item 38 is in Alcohol.
+    *   Item 39 is NOT in any scale.
+    *   Item 40 is NOT in any scale.
+    *   Item 41 is in Narco, Alcohol, Fanatic.
+    *   Item 42 is NOT in any scale.
+    *   Item 43 is in Alcohol.
+    *   Item 44 is in Alcohol.
+    *   Item 45 is in Narco.
+    *   Item 46 is NOT in any scale.
+    *   Item 47 is in Fanatic, Computer.
+    *   Item 48 is in Narco, Alcohol, Fanatic, Computer.
+    *   Item 49 is NOT in any scale.
+    *   Item 50 is in Narco.
+    *   Item 51 is NOT in any scale.
+    *   Item 52 is in Narco.
+    *   Item 53 is in Narco.
+    *   Item 54 is in Narco.
+    *   Item 55 is NOT in any scale.
+    *   Item 56 is in Computer.
+    *   Item 57 is NOT in any scale.
+    *   Item 58 is in Fanatic.
+    *   Item 59 is in Narco.
+    *   Item 60 is in Fanatic, Computer.
+    *   Item 61 is in Narco.
+    *   Item 62 is in Fanatic.
+    *   Item 63 is NOT in any scale.
+    *   Item 64 is in Alcohol, Fanatic.
+    *   Item 65 is in Narco, Alcohol.
+    *   Item 66 is NOT in any scale.
+    *   Item 67 is in Narco, Alcohol.
+    *   Item 68 is NOT in any scale.
+    *   Item 69 is in Narco.
+    *   Item 70 is in Fanatic.
+    *   Item 71 is in Fanatic.
+    *   Item 72 is in Narco.
+    *   Item 73 is NOT in any scale.
+    *   Item 74 is NOT in any scale.
+    *   Item 75 is in Alcohol, Computer.
+    *   Item 76 is in Narco, Alcohol.
+    *   Item 77 is in Narco, Alcohol.
+    *   Item 78 is in Narco.
+    *   Item 79 is in Narco, Alcohol.
+    *   Item 80 is in Narco, Computer.
+    *   Item 81 is in Narco, Alcohol, Computer.
+    *   Item 82 is NOT in any scale.
+    *   Item 83 is NOT in any scale.
+    *   Item 84 is in Alcohol.
+    *   Item 85 is in Fanatic.
+    *   Item 86 is in Narco.
+    *   Item 87 is NOT in any scale.
+    *   Item 88 is NOT in any scale.
+    *   Item 89 is in Narco.
+    *   Item 90 is NOT in any scale.
+    *   Item 91 is in Narco, Alcohol.
+    *   Item 92 is NOT in any scale.
+    *   Item 93 is in Fanatic, Computer.
+    *   Item 94 is in Fanatic, Computer.
+    *   Item 95 is in Alcohol, Fanatic.
+    *   Item 96 is in Narco.
+    *   Item 97 is in Narco, Alcohol.
+    *   Item 98 is NOT in any scale.
+    *   Item 99 is in Computer.
+    *   Item 100 is in Narco, Alcohol, Fanatic.
+    *   Item 101 is in Computer.
+    *   Item 102 is NOT in any scale.
+    *   Item 103 is in Fanatic.
+    *   Item 104 is NOT in any scale.
+    *   Item 105 is in Computer.
+    *   Item 106 is NOT in any scale.
+    *   Item 107 is in Narco, Alcohol.
+    *   Item 108 is NOT in any scale.
+    *   Item 109 is in Computer.
+    *   Item 110 is in Narco, Computer.
+    *   Item 111 is NOT in any scale.
+    *   Item 112 is in Narco, Alcohol, Fanatic.
+    *   Item 113 is in Alcohol.
+    *   Item 114 is in Narco.
+    *   Item 115 is NOT in any scale.
+    *   Item 116 is in Narco, Alcohol, Fanatic, Computer.
+
+    *   Okay, so there are many distractor items. This is not an ambiguity, it's a feature of the test (distractors). I will proceed with the lists as defined.
+    *   I will add a comment about the distractors if I feel it's necessary, but the instruction says "If there is a contradiction... leave comment". Distractors are not contradictions.
+    *   However, I should check if the prompt implies all 116 items *must* be in at least one scale. "Утверждения... 116". "Обработка... только вопросы, указанные в таблицах". So distractors are expected.
+    *   I will add a comment about the threshold logic if it's ambiguous (e.g. inclusive/exclusive). The contract clarifies `>=`.
+    *   I will add a comment about Item 116 appearing in all scales.
+    *   Wait, is there any ambiguity about "Прямые вопросы" vs "Обратные вопросы"?
+    *   Text: "Прямые вопросы: баллы равны отмеченной цифре... Обратные вопросы: баллы наоборот".
+    *   This is clear.
+    *   I will add a comment about the max score calculation logic to ensure it matches the text "Максимальный балл — X".
+    *   Wait, one more thing: The contract says "Только стандартная библиотека". I should not import `typing` unless necessary for type hints, but type hints are allowed in standard Python. I'll use `typing` for clarity if needed, but plain dicts are fine. I'll stick to plain dicts to minimize imports.
+    *   Wait, the instruction says "Финальный блок ```python единственный и содержит `score`."
+    *   So I need to write the algorithm description first, then the code block.
+
+    *   Wait, one more check on thresholds.
+    *   Narco: 98, 107, 116.
+    *   Alcohol: 99, 105, 111.
+    *   Fanatic: 50, 63, 76.
+    *   Computer: 48, 60, 77.
+    *   Contract:
+        *   Narco: 0 <98, 1 >=98, 2 >=107, 3 >=116.
+        *   Alcohol: 0 <99, 1 >=99, 2 >=105, 3 >=111.
+        *   Fanatic: 0 <50, 1 >=50, 2 >=63, 3 >=76.
+        *   Computer: 0 <48, 1 >=48, 2 >=60, 3 >=77.
+    *   This implies:
+        *   Narco: 116 -> 3. 115 -> 2. 106 -> 1. 97 -> 0.
+        *   Alcohol: 111 -> 3. 110 -> 2. 104 -> 1. 98 -> 0.
+        *   Fanatic: 76 -> 3. 75 -> 2. 62 -> 1. 49 -> 0.
+        *   Computer: 77 -> 3. 76 -> 2. 59 -> 1. 47 -> 0.
+    *   This logic is straightforward.
+
+    *   Wait, I need to check if there are any contradictions in the question lists.
+    *   For example, is there a question number that is both Direct and Inverse in the same scale?
+    *   Narco:
+        *   Direct: 1, 3, 4, 16, 19, 24, 26, 48, 50, 52, 54, 59, 76, 79, 80, 89, 91, 96, 97, 100, 107, 110, 116
+        *   Inverse: 2, 12, 29, 30, 41, 45, 53, 61, 65, 67, 69, 72, 77, 78, 81, 86, 112, 114
+        *   Intersection: None.
+    *   Alcohol:
+        *   Direct: 3, 5, 14, 15, 16, 17, 19, 20, 24, 26, 30, 43, 48, 76, 79, 84, 91, 95, 97, 100, 107, 112, 113, 116
+        *   Inverse: 21, 29, 38, 41, 44, 64, 65, 67, 75, 77, 81
+        *   Intersection: None.
+    *   Fanatic:
+        *   Direct: 4, 14, 33, 41, 47, 48, 58, 60, 62, 70, 71, 85, 86, 93, 94, 95, 100, 103, 112, 116
+        *   Inverse: 64
+        *   Intersection: None.
+    *   Computer:
+        *   Direct: 1, 21, 22, 23, 37, 47, 48, 56, 60, 75, 78, 80, 81, 93, 94, 99, 101, 105, 109, 110, 116
+        *   Inverse: 14
+        *   Intersection: None.
+    *   Okay, no internal contradictions in lists.
+
+    *   Wait, I need to check if the prompt requires me to validate the input length. "Контракт: `answers` — список длины 116". I will assume it's valid. If I add a check, it's safer. I'll add a check to raise an error if length != 116, as it's a "precise executable code". But the contract says "answers is a list of length 116". Usually, this implies the function signature expects it. I'll add a check just to be safe and precise.
+    *   Wait, "Точность важнее краткости". I'll add a check.
+    *   Wait, "Только стандартная библиотека". `raise ValueError` is standard.
+
+    *   Wait, I need to make sure I don't use `sys` or anything.
+    *   Okay, ready to write.
+</think>
+
+### Алгоритм подсчёта
+
+1.  **Входные данные**: Функция принимает список `answers` из 116 целых чисел (1–5), где индекс `i` соответствует утверждению `i+1`.
+2.  **Обработка шкал**: Для каждой из 4 шкал (наркотическая, алкогольная, фанатизм, компьютерные игры) определяется подмножество утверждений и тип кодирования (прямой или обратный).
+3.  **Кодирование ответов**:
+    *   Для **прямых вопросов**: балл равен значению ответа (`1`–`5`).
+    *   Для **обратных вопросов**: балл вычисляется как `6 - значение ответа` (`5`–`1`).
+4.  **Суммирование**: Баллы суммируются для каждого утверждения, входящего в таблицу соответствующей шкалы. Утверждения, не входящие в таблицы шкал (дистракторы), игнорируются.
+5.  **Интерпретация уровней**: Сумма баллов сравнивается с пороговыми значениями, указанными в контракте и таблице методики, для определения уровня (`0`–`3`).
+6.  **Возврат**: Функция возвращает словарь с ключами `narco`, `alcohol`, `fanatic`, `computer`, `narco_level`, `alcohol_level`, `fanatic_level`, `computer_level`.
+
+**Детали по шкалам**:
+*   **Наркотическая**: 23 прямых + 18 обратных вопросов. Макс. балл 205. Пороги: 98, 107, 116.
+*   **Алкогольная**: 24 прямых + 11 обратных вопросов. Макс. балл 175. Пороги: 99, 105, 111.
+*   **Фанатизм**: 20 прямых + 1 обратный вопрос. Макс. балл 105. Пороги: 50, 63, 76.
+*   **Компьютерные игры**: 21 прямой + 1 обратный вопрос. Макс. балл 110. Пороги: 48, 60, 77.
+
+**Примечание**: В тексте методики присутствуют утверждения (например, №6, 7, 8, 10–13, 15, 18, 25, 27, 28, 31–35, 39, 40, 42, 46, 49, 51, 55, 57, 63, 66, 68, 73, 74, 82, 83, 87, 88, 90, 92, 98, 102, 104, 106, 108, 111, 115), которые не входят ни в одну из таблиц шкал. Согласно инструкции ("Обрабатываются только вопросы, указанные в таблицах ниже"), они не учитываются в подсчёте. Это не противоречие, а особенность методики (дистракторы).
+
+```python
+def score(answers):
+    # Проверка длины входного списка согласно контракту
+    if len(answers) != 116:
+        raise ValueError("Input list must contain exactly 116 answers.")
+
+    # Определение вопросов для каждой шкалы
+    # Формат: (set of question_numbers, is_inverse)
+    # question_numbers: 1-based indices
+    # is_inverse: True for inverse scoring (6-x), False for direct (x)
+    
+    narco_direct = {1, 3, 4, 16, 19, 24, 26, 48, 50, 52, 54, 59, 76, 79, 80, 89, 91, 96, 97, 100, 107, 110, 116}
+    narco_inverse = {2, 12, 29, 30, 41, 45, 53, 61, 65, 67, 69, 72, 77, 78, 81, 86, 112, 114}
+    
+    alcohol_direct = {3, 5, 14, 15, 16, 17, 19, 20, 24, 26, 30, 43, 48, 76, 79, 84, 91, 95, 97, 100, 107, 112, 113, 116}
+    alcohol_inverse = {21, 29, 38, 41, 44, 64, 65, 67, 75, 77, 81}
+    
+    fanatic_direct = {4, 14, 33, 41, 47, 48, 58, 60, 62, 70, 71, 85, 86, 93, 94, 95, 100, 103, 112, 116}
+    fanatic_inverse = {64}
+    
+    computer_direct = {1, 21, 22, 23, 37, 47, 48, 56, 60, 75, 78, 80, 81, 93, 94, 99, 101, 105, 109, 110, 116}
+    computer_inverse = {14}
+
+    def calculate_score(direct_set, inverse_set):
+        total = 0
+        for q in direct_set:
+            val = answers[q - 1]
+            total += val
+        for q in inverse_set:
+            val = answers[q - 1]
+            total += (6 - val)
+        return total
+
+    # Подсчёт баллов по шкалам
+    narco = calculate_score(narco_direct, narco_inverse)
+    alcohol = calculate_score(alcohol_direct, alcohol_inverse)
+    fanatic = calculate_score(fanatic_direct, fanatic_inverse)
+    computer = calculate_score(computer_direct, computer_inverse)
+
+    # Определение уровней по пороговым значениям
+    # narco: 0 (<98), 1 (>=98), 2 (>=107), 3 (>=116)
+    if narco < 98:
+        narco_level = 0
+    elif narco < 107:
+        narco_level = 1
+    elif narco < 116:
+        narco_level = 2
+    else:
+        narco_level = 3
+
+    # alcohol: 0 (<99), 1 (>=99), 2 (>=105), 3 (>=111)
+    if alcohol < 99:
+        alcohol_level = 0
+    elif alcohol < 105:
+        alcohol_level = 1
+    elif alcohol < 111:
+        alcohol_level = 2
+    else:
+        alcohol_level = 3
+
+    # fanatic: 0 (<50), 1 (>=50), 2 (>=63), 3 (>=76)
+    if fanatic < 50:
+        fanatic_level = 0
+    elif fanatic < 63:
+        fanatic_level = 1
+    elif fanatic < 76:
+        fanatic_level = 2
+    else:
+        fanatic_level = 3
+
+    # computer: 0 (<48), 1 (>=48), 2 (>=60), 3 (>=77)
+    if computer < 48:
+        computer_level = 0
+    elif computer < 60:
+        computer_level = 1
+    elif computer < 77:
+        computer_level = 2
+    else:
+        computer_level = 3
+
+    return {
+        'narco': narco,
+        'alcohol': alcohol,
+        'fanatic': fanatic,
+        'computer': computer,
+        'narco_level': narco_level,
+        'alcohol_level': alcohol_level,
+        'fanatic_level': fanatic_level,
+        'computer_level': computer_level
+    }
+```

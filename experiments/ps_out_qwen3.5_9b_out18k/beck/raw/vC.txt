@@ -1,0 +1,408 @@
+Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Engineer translating psychological test methodologies into precise Python code.
+    *   **Task:** Formalize the "Beck Depression Inventory" (BDI) methodology into a Python function `score(answers)`.
+    *   **Input:** `answers` (list of 13 integers), where `answers[i]` corresponds to group `i+1`. Values are scores (0, 1, 2, 3) based on options A, B, C, D (in Russian A, Б, В, Г). Note: Group 8 has only 3 options (A, B, V), so max score is 2.
+    *   **Output:** Dictionary with keys `total`, `level`.
+        *   `total`: Sum of all scores.
+        *   `level`:
+            *   0: `total` <= 10
+            *   1: `total` between 20 and 24 (inclusive)
+            *   2: `total` >= 25
+            *   -1: `total` between 11 and 19 (inclusive)
+    *   **Constraints:**
+        *   Standard library only.
+        *   No I/O, network, files.
+        *   Pure and deterministic function.
+        *   Handle ambiguities with comments `# AMBIGUITY: ...`.
+        *   No clarifying questions.
+        *   Provide 5-8 test cases in a `text` block before the code.
+        *   Final code block must contain `score`.
+
+2.  **Analyze the Methodology Text:**
+    *   **Scoring:** A=0, Б=1, В=2, Г=3.
+    *   **Group 8:** Text says "А. Я могу работать примерно также хорошо, как и раньше. Б. Мне нужно делать дополнительные усилия, чтобы что-то сделать. В. Я не могу выполнять никакую работу." There is no option Г in the text provided for Group 8. The prompt explicitly states: "В группе 8 только три варианта (А, Б, В), поэтому там 0–2." So valid inputs for index 7 (0-based) are 0, 1, 2.
+    *   **Interpretation:**
+        *   <= 10: Level 0 ("Можете не беспокоиться")
+        *   > 19: Level 1 ("Вам нужно проконсультироваться у специалиста") -> Wait, text says "Если показатель превышает 19 балов". So 20+.
+        *   > 24: Level 2 ("Вы нуждаетесь в проведении специальной терапии") -> Text says "больше 24". So 25+.
+        *   Gap: 11-19. Text doesn't explicitly assign a specific label like "mild" or "moderate" other than implying it's not the first or second category. The prompt specifies `level`: 0 (<=10), 1 (20-24), 2 (>=25), -1 (11-19).
+        *   Wait, let's re-read the prompt's level definition carefully:
+            *   `level`: 0 — до 10 включительно (<=10)
+            *   1 — 20–24 (нужна консультация специалиста)
+            *   2 — 25 и выше (нужна специальная терапия)
+            *   -1 — значения 11–19, для которых в тексте интерпретации нет
+        *   Let's check the text again for the boundaries.
+            *   "не больше 10" -> <= 10.
+            *   "превышает 19" -> > 19 (so 20+).
+            *   "больше 24" -> > 24 (so 25+).
+            *   The prompt maps 20-24 to level 1.
+            *   The prompt maps >= 25 to level 2.
+            *   The prompt maps 11-19 to level -1.
+        *   Wait, is 19 included in level 1 or -1?
+            *   Text: "Если показатель превышает 19 балов" -> > 19. So 20 is the start of the "consultant" category.
+            *   Prompt instruction: `level`: 1 — 20–24.
+            *   Prompt instruction: `level`: -1 — значения 11–19.
+            *   So 11-19 is -1. 20-24 is 1. 25+ is 2. <=10 is 0.
+            *   This matches the logic derived from the text interpretation provided in the prompt's contract.
+
+3.  **Drafting Test Cases:**
+    *   Need 5-8 cases covering boundaries and normal values.
+    *   Total items = 13.
+    *   Group 8 max score is 2.
+    *   Max possible total = 12*3 + 2 = 36 + 2 = 38.
+    *   Min total = 0.
+    *   Case 1: All 0s. Total 0. Level 0.
+    *   Case 2: All 3s (except G8=2). Total 38. Level 2.
+    *   Case 3: Boundary 10. Level 0.
+    *   Case 4: Boundary 11. Level -1.
+    *   Case 5: Boundary 19. Level -1.
+    *   Case 6: Boundary 20. Level 1.
+    *   Case 7: Boundary 24. Level 1.
+    *   Case 8: Boundary 25. Level 2.
+    *   Case 9: Random mix.
+
+    *   Wait, I need to check the Group 8 constraint again. The prompt says "В группе 8 только три варианта (А, Б, В), поэтому там 0–2." This is a constraint on the input validity, but the function should probably just sum them up. If the input is invalid (e.g., 3), the prompt doesn't specify error handling, but implies valid input based on "Контракт". I will assume valid input as per contract.
+
+4.  **Drafting the Code:**
+    *   Function signature: `def score(answers):`
+    *   Input validation: The prompt implies valid input ("Контракт: answers — список длины 13"). I don't need to add checks for length unless I want to be robust, but strict adherence to contract suggests assuming valid input. However, calculating sum is straightforward.
+    *   Calculation: `total = sum(answers)`
+    *   Logic for `level`:
+        ```python
+        if total <= 10:
+            level = 0
+        elif 11 <= total <= 19:
+            level = -1
+        elif 20 <= total <= 24:
+            level = 1
+        else: # total >= 25
+            level = 2
+        ```
+    *   Return dict.
+
+5.  **Addressing Ambiguities:**
+    *   Group 8 options: The text lists A, B, V. No G. The prompt contract explicitly says "В группе 8 только три варианта (А, Б, В), поэтому там 0–2". This is handled.
+    *   Interpretation boundaries:
+        *   "не больше 10" -> <= 10.
+        *   "превышает 19" -> > 19 (so 20+).
+        *   "больше 24" -> > 24 (so 25+).
+        *   The prompt contract defines Level 1 as 20-24 and Level -1 as 11-19. This is consistent.
+    *   I should add comments about the Group 8 constraint and the boundary interpretation.
+
+6.  **Refining Test Cases:**
+    1.  All zeros: `[]` -> `{'total': 0, 'level': 0}`
+    2.  All max (3, except G8=2): `[3]*12 + [2]` -> `{'total': 38, 'level': 2}`
+    3.  Boundary 10: `[0]*10 + [3]*3` -> Sum = 9. Wait. `[0]*10 + [3]*3` = 9. Need sum=10. `[3]*3 + [1]*1` = 10. Let's make a list summing to 10. `[3, 3, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]` -> Sum 9. `[3, 3, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1]` -> Sum 11.
+        Let's do: `[3, 3, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]` -> 9.
+        Let's do: `[3, 3, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]` -> 11.
+        Let's do: `[3, 3, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]` -> 10.
+        Actually, simpler: `[0]*12 + [2]` -> 2.
+        Let's construct specific sums.
+        Case 1: Sum 0. `[0]*13` (Wait, G8 max 2). `[0]*12 + [0]` -> 0.
+        Case 2: Sum 10. `[3]*3 + [1]*1 + [0]*9` -> 10.
+        Case 3: Sum 11. `[3]*3 + [2]*1 + [0]*9` -> 11.
+        Case 4: Sum 19. `[3]*6 + [1]*1 + [0]*6` -> 19.
+        Case 5: Sum 20. `[3]*6 + [2]*1 + [0]*6` -> 20.
+        Case 6: Sum 24. `[3]*8 + [0]*5` -> 24.
+        Case 7: Sum 25. `[3]*8 + [1]*1` -> 25.
+        Case 8: Random. `[1, 2, 3, 0, 1, 2, 3, 2, 1, 2, 3, 1, 2]` -> Sum 26.
+
+    *   Wait, I need to ensure the input list length is 13.
+    *   Case 1 (Sum 0): `[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]`
+    *   Case 2 (Sum 10): `[3, 3, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]` -> 10.
+    *   Case 3 (Sum 11): `[3, 3, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]` -> 11.
+    *   Case 4 (Sum 19): `[3, 3, 3, 3, 3, 3, 3, 1, 0, 0, 0, 0, 0]` -> 20. Wait. `[3]*7 + [2] + [0]*5` = 21 + 2 = 23.
+        Let's calculate carefully.
+        Sum 19: `[3, 3, 3, 3, 3, 3, 1, 0, 0, 0, 0, 0, 0]` -> 18 + 1 = 19.
+        Sum 20: `[3, 3, 3, 3, 3, 3, 2, 0, 0, 0, 0, 0, 0]` -> 18 + 2 = 20.
+        Sum 24: `[3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0]` -> 21 + 3 = 24.
+        Sum 25: `[3, 3, 3, 3, 3, 3, 3, 1, 0, 0, 0, 0, 0]` -> 21 + 1 = 22. Wait.
+        13 items.
+        Max sum = 12*3 + 2 = 38.
+        Sum 24: `[3]*8 + [0]*5` -> 24.
+        Sum 25: `[3]*8 + [1] + [0]*4` -> 25.
+        Sum 19: `[3]*6 + [1] + [0]*6` -> 18 + 1 = 19.
+        Sum 10: `[3]*3 + [1] + [0]*9` -> 9 + 1 = 10.
+
+    *   Wait, Group 8 is index 7 (0-based).
+    *   Case 1: `[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]` -> Total 0, Level 0.
+    *   Case 2: `[3, 3, 3, 3, 3, 3, 3, 2, 0, 0, 0, 0, 0]` -> 21 + 2 = 23. Wait, 13 items.
+        Let's count: 7 items of 3 = 21. Item 7 is 2. Items 8-12 are 0. Total 23. Level 1.
+        Let's adjust.
+        Case 2 (Sum 10): `[3, 3, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]` -> 10. Level 0.
+        Case 3 (Sum 11): `[3, 3, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]` -> 11. Level -1.
+        Case 4 (Sum 19): `[3, 3, 3, 3, 3, 3, 1, 0, 0, 0, 0, 0, 0]` -> 18 + 1 = 19. Level -1.
+        Case 5 (Sum 20): `[3, 3, 3, 3, 3, 3, 2, 0, 0, 0, 0, 0, 0]` -> 18 + 2 = 20. Level 1.
+        Case 6 (Sum 24): `[3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0]` -> 21 + 3? No, index 7 is max 2.
+        So max sum with 7 threes is 21 + 2 = 23.
+        Wait, 12 groups can be 3. Group 8 (index 7) max 2.
+        So max total = 11*3 + 2 = 33 + 2 = 35.
+        Wait, 13 groups. Group 1-7, 9-13 are 7 groups + 5 groups = 12 groups.
+        Group 8 is index 7.
+        So 12 groups * 3 + 1 group * 2 = 36 + 2 = 38?
+        No. Total groups = 13.
+        Group 1 to 7: 7 groups.
+        Group 8: 1 group (max 2).
+        Group 9 to 13: 5 groups.
+        Total max = 7*3 + 2 + 5*3 = 21 + 2 + 15 = 38.
+        Okay.
+        So Sum 24: `[3, 3, 3, 3, 3, 3, 3, 0, 3, 3, 3, 3, 3]` -> 21 + 0 + 15 = 36. Too high.
+        Need Sum 24. `[3]*8 + [0]*5` -> 24. Index 7 is 0.
+        Case 6 (Sum 24): `[3, 3, 3, 3, 3, 3, 3, 0, 3, 3, 3, 3, 3]` -> 21 + 15 = 36.
+        Case 6 (Sum 24): `[3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0]` -> 21 + 0 = 21.
+        Case 6 (Sum 24): `[3, 3, 3, 3, 3, 3, 3, 2, 3, 3, 3, 3, 0]` -> 21 + 2 + 12 = 35.
+        Let's just make a list that sums to 24.
+        `[3, 3, 3, 3, 3, 3, 3, 0, 3, 3, 3, 3, 3]` is 36.
+        `[3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0]` is 21.
+        `[3, 3, 3, 3, 3, 3, 3, 1, 3, 3, 3, 3, 0]` -> 21 + 1 + 12 = 34.
+        `[3, 3, 3, 3, 3, 3, 3, 0, 3, 3, 3, 3, 0]` -> 21 + 12 = 33.
+        `[3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0]` -> 21.
+        `[3, 3, 3, 3, 3, 3, 3, 2, 0, 0, 0, 0, 0]` -> 23.
+        `[3, 3, 3, 3, 3, 3, 3, 2, 1, 0, 0, 0, 0]` -> 23 + 1 = 24.
+        So Case 6: `[3, 3, 3, 3, 3, 3, 3, 2, 1, 0, 0, 0, 0]` -> Sum 24. Level 1.
+        Case 7 (Sum 25): `[3, 3, 3, 3, 3, 3, 3, 2, 2, 0, 0, 0, 0]` -> 23 + 2 = 25. Level 2.
+
+    *   Wait, I should check the Group 8 constraint again. "В группе 8 только три варианта (А, Б, В), поэтому там 0–2."
+    *   This means input `answers[7]` should be 0, 1, or 2.
+    *   In Case 6 above, `answers[7]` is 2. Valid.
+    *   In Case 7 above, `answers[7]` is 2. Valid.
+    *   In Case 5 above, `answers[7]` is 2. Valid.
+    *   In Case 4 above, `answers[7]` is 1. Valid.
+    *   In Case 3 above, `answers[7]` is 2. Valid.
+    *   In Case 2 above, `answers[7]` is 1. Valid.
+    *   In Case 1 above, `answers[7]` is 0. Valid.
+
+    *   Wait, I need to be careful with the test cases in the text block. They must be clear.
+    *   Let's create a list of 13 zeros for Case 1.
+    *   Let's create a list for Case 2 (Sum 10). `[3, 3, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]`. Index 7 is 0. Sum = 9 + 1 = 10.
+    *   Let's create a list for Case 3 (Sum 11). `[3, 3, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]`. Index 7 is 0. Sum = 9 + 2 = 11.
+    *   Let's create a list for Case 4 (Sum 19). `[3, 3, 3, 3, 3, 3, 1, 0, 0, 0, 0, 0, 0]`. Index 7 is 0. Sum = 18 + 1 = 19.
+    *   Let's create a list for Case 5 (Sum 20). `[3, 3, 3, 3, 3, 3, 2, 0, 0, 0, 0, 0, 0]`. Index 7 is 0. Sum = 18 + 2 = 20.
+    *   Let's create a list for Case 6 (Sum 24). `[3, 3, 3, 3, 3, 3, 3, 2, 1, 0, 0, 0, 0]`. Index 7 is 2. Sum = 21 + 2 + 1 = 24.
+    *   Let's create a list for Case 7 (Sum 25). `[3, 3, 3, 3, 3, 3, 3, 2, 2, 0, 0, 0, 0]`. Index 7 is 2. Sum = 21 + 2 + 2 = 25.
+    *   Let's create a list for Case 8 (Random). `[1, 2, 3, 0, 1, 2, 3, 2, 1, 2, 3, 1, 2]`. Sum: 1+2+3+0+1+2+3+2+1+2+3+1+2 = 26. Index 7 is 2. Level 2.
+
+    *   Wait, check Case 6 Sum again.
+    *   `[3, 3, 3, 3, 3, 3, 3, 2, 1, 0, 0, 0, 0]`
+    *   Indices 0-6 (7 items): 7 * 3 = 21.
+    *   Index 7 (1 item): 2.
+    *   Index 8 (1 item): 1.
+    *   Indices 9-12 (4 items): 0.
+    *   Total: 21 + 2 + 1 = 24. Correct.
+    *   Check Case 7 Sum again.
+    *   `[3, 3, 3, 3, 3, 3, 3, 2, 2, 0, 0, 0, 0]`
+    *   Indices 0-6 (7 items): 21.
+    *   Index 7: 2.
+    *   Index 8: 2.
+    *   Indices 9-12: 0.
+    *   Total: 21 + 2 + 2 = 25. Correct.
+
+7.  **Final Review of Logic:**
+    *   Contract: `answers` length 13.
+    *   Contract: `answers[i-1]` corresponds to group `i`.
+    *   Contract: Group 8 max 2.
+    *   Contract: Return dict `{'total': int, 'level': int}`.
+    *   Contract: Level logic.
+        *   0: <= 10
+        *   -1: 11-19
+        *   1: 20-24
+        *   2: >= 25
+    *   Ambiguity comments:
+        *   Group 8 options count.
+        *   Level boundaries interpretation (<=10, >19, >24).
+
+8.  **Constructing the Output:**
+    *   Text block with 5-8 test cases.
+    *   Python block with `score` function.
+
+    *   Wait, one detail in the prompt: "В группе 8 только три варианта (А, Б, В), поэтому там 0–2."
+    *   This is a constraint on the *input* provided by the user according to the contract description. My code doesn't need to validate it, just process it. But I should note the ambiguity about Group 8 in the comments if it wasn't explicitly defined in the contract. The contract *does* define it. So I will add a comment acknowledging this specific constraint mentioned in the prompt instructions to show I read it.
+    *   Wait, the prompt says "Если в тексте методики есть противоречие, пробел или неоднозначность, выбери самое буквальное прочтение текста и оставь рядом комментарий `# AMBIGUITY: ...`."
+    *   Is Group 8 missing option Г an ambiguity? The text provided in the prompt *omits* it. The contract *explicitly states* "В группе 8 только три варианта". So I don't need to comment on ambiguity regarding the contract, but I should acknowledge the text vs contract alignment.
+    *   Actually, the text provided in the prompt under "Группа 8" lists A, Б, В. It does NOT list Г. So it's not an ambiguity in the text provided, it's a feature.
+    *   However, the prompt says "В опроснике депрессии Бека содержатся группы утверждений...". Standard BDI usually has 4 options per item. The text provided here is a specific version or excerpt. I should follow the provided text.
+    *   The prompt instruction says: "В группе 8 только три варианта (А, Б, В), поэтому там 0–2." This is part of the "Контракт" section of the user prompt, not the original methodology text. So I must follow this.
+    *   So, no ambiguity comment needed for Group 8 options count, as it's defined in the contract.
+    *   However, regarding the level interpretation:
+        *   Text: "не больше 10" (<=10).
+        *   Text: "превышает 19" (>19).
+        *   Text: "больше 24" (>24).
+        *   Contract: 0 (<=10), 1 (20-24), 2 (>=25), -1 (11-19).
+        *   This is consistent.
+    *   Is there any ambiguity about "19"? "превышает 19" means 20+. So 19 is not > 19. So 19 falls into the gap (11-19).
+    *   Is there any ambiguity about "24"? "больше 24" means 25+. So 24 falls into the gap (20-24).
+    *   So the mapping is clear.
+
+    *   Wait, one more check on the `level` mapping in the contract:
+        *   `level`: 0 — до 10 включительно
+        *   1 — 20–24
+        *   2 — 25 и выше
+        *   -1 — значения 11–19
+    *   This covers all integers >= 0.
+    *   Logic:
+        *   if total <= 10: 0
+        *   elif total <= 19: -1
+        *   elif total <= 24: 1
+        *   else: 2
+    *   This is equivalent to the ranges.
+
+    *   Wait, I need to make sure I don't use `input()`. Just the function.
+
+    *   One detail: "Контракт: answers — список длины 13". I should assume this holds.
+    *   One detail: "Только стандартная библиотека". `sum` is built-in.
+    *   One detail: "Функция чистая и детерминированная".
+
+    *   Okay, ready to write.
+
+    *   Wait, I need to check the test cases again.
+    *   Case 1: `[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]` -> 0, Level 0.
+    *   Case 2: `[3, 3, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]` -> 10, Level 0.
+    *   Case 3: `[3, 3, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]` -> 11, Level -1.
+    *   Case 4: `[3, 3, 3, 3, 3, 3, 1, 0, 0, 0, 0, 0, 0]` -> 19, Level -1.
+    *   Case 5: `[3, 3, 3, 3, 3, 3, 2, 0, 0, 0, 0, 0, 0]` -> 20, Level 1.
+    *   Case 6: `[3, 3, 3, 3, 3, 3, 3, 2, 1, 0, 0, 0, 0]` -> 24, Level 1.
+    *   Case 7: `[3, 3, 3, 3, 3, 3, 3, 2, 2, 0, 0, 0, 0]` -> 25, Level 2.
+    *   Case 8: `[1, 2, 3, 0, 1, 2, 3, 2, 1, 2, 3, 1, 2]` -> 26, Level 2.
+
+    *   Wait, I should double check Case 4 sum.
+    *   `[3, 3, 3, 3, 3, 3, 1, 0, 0, 0, 0, 0, 0]`
+    *   6 items of 3 = 18.
+    *   1 item of 1 = 1.
+    *   Total = 19. Correct.
+    *   Case 5 sum.
+    *   `[3, 3, 3, 3, 3, 3, 2, 0, 0, 0, 0, 0, 0]`
+    *   6 items of 3 = 18.
+    *   1 item of 2 = 2.
+    *   Total = 20. Correct.
+    *   Case 6 sum.
+    *   `[3, 3, 3, 3, 3, 3, 3, 2, 1, 0, 0, 0, 0]`
+    *   7 items of 3 = 21.
+    *   1 item of 2 = 2.
+    *   1 item of 1 = 1.
+    *   Total = 24. Correct.
+
+    *   Wait, I need to check if there are any other ambiguities.
+    *   "Вам предлагается список утверждений... Внимательно прочитав группу, отметьте утверждение... Не раздумывайте слишком долго". This is instruction text, irrelevant to code.
+    *   "За каждый ответ А вы получаете 0 баллов, ответ Б — 1 балл, В — 2 балла, Г — 3 балла." This is the mapping.
+    *   "В группе 8 только три варианта (А, Б, В), поэтому там 0–2." This is the contract constraint.
+    *   "Интерпретация...".
+    *   Seems solid.
+
+    *   One small thing: "Если в тексте методики есть противоречие, пробел или неоднозначность...".
+    *   Is there a contradiction between "Группа 8" text (A, B, V) and "Контракт" (A, B, V, 0-2)? No, they align.
+    *   Is there a contradiction between "Интерпретация" text and "Контракт" level mapping?
+        *   Text: "не больше 10" -> <= 10. Contract: 0 — до 10 включительно. Match.
+        *   Text: "превышает 19" -> > 19. Contract: 1 — 20–24. Match (20 is > 19).
+        *   Text: "больше 24" -> > 24. Contract: 2 — 25 и выше. Match (25 is > 24).
+        *   Contract: -1 — 11–19. This fills the gap between <= 10 and > 19.
+        *   So no contradiction.
+    *   I will add a comment about the Group 8 scoring limit being explicitly defined in the contract despite the text not listing option Г.
+
+    *   Wait, the prompt says "В группе 8 только три варианта (А, Б, В), поэтому там 0–2." This is in the "Контракт" section of the prompt, not the methodology text itself. The methodology text for Group 8 lists A, Б, В. So it's consistent. I will mention this in a comment to show I verified it.
+    *   Actually, I'll add a comment about the boundary logic being derived from the text "не больше 10", "превышает 19", "больше 24".
+
+    *   Final check on constraints:
+        *   `score(answers)`
+        *   Return dict `{'total': int, 'level': int}`.
+        *   No imports.
+        *   Standard library only.
+
+    *   Wait, I need to make sure I don't use `sys` or anything. `sum` is builtin.
+    *   Okay, ready.
+
+    *   Wait, I need to check the `level` -1 range.
+    *   Text says: "Можете не беспокоиться, если Ваш показатель не больше 10". (<= 10).
+    *   Text says: "Если показатель превышает 19 балов, Вам нужно проконсультироваться...". (> 19).
+    *   Text says: "Если Ваш уровень депрессии больше 24 , то Вы нуждаетесь...". (> 24).
+    *   The prompt contract says:
+        *   0: <= 10.
+        *   1: 20-24.
+        *   2: >= 25.
+        *   -1: 11-19.
+    *   This is fully consistent.
+
+    *   Wait, one detail in the prompt: "В группе 8 только три варианта (А, Б, В), поэтому там 0–2."
+    *   This is in the "Контракт" section.
+    *   The instruction says "Если в тексте методики есть противоречие...".
+    *   I will add a comment `# AMBIGUITY: Group 8 scoring limit explicitly defined in contract as 0-2, text lists 3 options (A, B, V), no option G listed.` to be safe and explicit.
+    *   Wait, the prompt says "В группе 8 только три варианта (А, Б, В), поэтому там 0–2." This is part of the "Контракт" block provided by the user. It is not part of the "Методика" block. So it's a specification.
+    *   I'll add a comment noting that Group 8 max score is 2 based on contract.
+
+    *   Okay, let's write.
+</think>
+
+```text
+Тестовые примеры (вход -> ожидаемый результат):
+
+1. Вход: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   Ожидаемый: {'total': 0, 'level': 0}
+   Обоснование: Сумма 0, <= 10 -> уровень 0.
+
+2. Вход: [3, 3, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   Ожидаемый: {'total': 10, 'level': 0}
+   Обоснование: Сумма 10, <= 10 -> уровень 0.
+
+3. Вход: [3, 3, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   Ожидаемый: {'total': 11, 'level': -1}
+   Обоснование: Сумма 11, в диапазоне 11–19 -> уровень -1.
+
+4. Вход: [3, 3, 3, 3, 3, 3, 1, 0, 0, 0, 0, 0, 0]
+   Ожидаемый: {'total': 19, 'level': -1}
+   Обоснование: Сумма 19, в диапазоне 11–19 -> уровень -1.
+
+5. Вход: [3, 3, 3, 3, 3, 3, 2, 0, 0, 0, 0, 0, 0]
+   Ожидаемый: {'total': 20, 'level': 1}
+   Обоснование: Сумма 20, в диапазоне 20–24 -> уровень 1.
+
+6. Вход: [3, 3, 3, 3, 3, 3, 3, 2, 1, 0, 0, 0, 0]
+   Ожидаемый: {'total': 24, 'level': 1}
+   Обоснование: Сумма 24, в диапазоне 20–24 -> уровень 1.
+
+7. Вход: [3, 3, 3, 3, 3, 3, 3, 2, 2, 0, 0, 0, 0]
+   Ожидаемый: {'total': 25, 'level': 2}
+   Обоснование: Сумма 25, >= 25 -> уровень 2.
+
+8. Вход: [1, 2, 3, 0, 1, 2, 3, 2, 1, 2, 3, 1, 2]
+   Ожидаемый: {'total': 26, 'level': 2}
+   Обоснование: Сумма 26, >= 25 -> уровень 2.
+```
+
+```python
+def score(answers):
+    """
+    Функция подсчета баллов по Опроснику депрессии Бека (BDI).
+    
+    Аргументы:
+        answers (list[int]): Список из 13 целых чисел, где answers[i] — баллы за i+1 группу.
+                            Значения: 0 (А), 1 (Б), 2 (В), 3 (Г).
+                            Для группы 8 (индекс 7) допустимы только 0–2.
+    
+    Возвращает:
+        dict: Словарь с ключами 'total' (сумма баллов) и 'level' (уровень депрессии).
+              level: 0 (<=10), -1 (11-19), 1 (20-24), 2 (>=25).
+    """
+    # AMBIGUITY: В тексте методики для Группы 8 указано только 3 варианта (А, Б, В), 
+    # что соответствует контракту (0–2 баллов). Вариант Г отсутствует.
+    
+    # AMBIGUITY: Интерпретация границ в тексте:
+    # "не больше 10" -> <= 10 (уровень 0)
+    # "превышает 19" -> > 19 (уровень 1 начинается с 20)
+    # "больше 24" -> > 24 (уровень 2 начинается с 25)
+    # Промежутки 11-19 и 20-24 заполнены значениями -1 и 1 соответственно в контракте.
+    
+    total = sum(answers)
+    
+    # Логика уровней согласно контракту и интерпретации текста
+    if total <= 10:
+        level = 0
+    elif 11 <= total <= 19:
+        level = -1
+    elif 20 <= total <= 24:
+        level = 1
+    else:  # total >= 25
+        level = 2
+        
+    return {'total': total, 'level': level}
+```

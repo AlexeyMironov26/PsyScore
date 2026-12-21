@@ -1,0 +1,493 @@
+Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Engineer translating psychological test methodologies into precise executable Python code.
+    *   **Task:** Formalize the EPI (Eysenck Personality Inventory) methodology into a Python function `score(answers)`.
+    *   **Input:** `answers` list of length 57, where `answers[i-1]` corresponds to question `i`. Values are 1 for "Yes", 0 for "No".
+    *   **Output:** Dictionary with keys `extraversion`, `neuroticism`, `lie`. Values are integers (counts of matches).
+    *   **Constraints:** Standard library only, no I/O/network/files, pure function, deterministic. Handle ambiguities with comments `# AMBIGUITY: ...`.
+    *   **Requirement:** First, write 5-8 manual test cases (input -> expected output) in a `text` block. Then, write the final `python` block containing only the `score` function.
+
+2.  **Analyze the Methodology (EPI-like, 57 questions):**
+    *   **Extraversion (E):**
+        *   "Yes" (1): 1, 3, 8, 10, 13, 17, 22, 25, 27, 39, 44, 46, 49, 53, 56. (Count: 15)
+        *   "No" (0): 5, 15, 20, 29, 32, 34, 37, 41, 51. (Count: 9)
+        *   Total E items: 15 + 9 = 24.
+        *   Scoring logic: Sum of (1 if question is in "Yes" list and answer is 1) + Sum of (1 if question is in "No" list and answer is 0).
+        *   Wait, let's double check the text provided.
+        *   Text: "Экстраверсия - вопросы: 1,3,8, 10, 13, 17,22,25,27,39,44,46,49, 53, 56 - ответы «Да»; вопросы: 5, 15, 20, 29, 32, 34, 37, 41,51 - ответы "Нет"."
+        *   Let's count the items in the text provided:
+            *   Yes list: 1, 3, 8, 10, 13, 17, 22, 25, 27, 39, 44, 46, 49, 53, 56. (15 items)
+            *   No list: 5, 15, 20, 29, 32, 34, 37, 41, 51. (9 items)
+            *   Total: 24 items.
+            *   Wait, standard EPI usually has 24 items for E. The prompt says "0–24". So my count matches the expected range.
+    *   **Neuroticism (N):**
+        *   Text: "Нейротизм - вопросы: 2, 4, 7, 11, 14, 16, 19,21,23,26,28,31,33,35, 38, 40, 43, 45, 47, 50, 52, 55, 57 - ответы "Да"."
+        *   List: 2, 4, 7, 11, 14, 16, 19, 21, 23, 26, 28, 31, 33, 35, 38, 40, 43, 45, 47, 50, 52, 55, 57.
+        *   Count: 23 items.
+        *   Scoring logic: Sum of (1 if question is in list and answer is 1).
+        *   Range: 0–23. Matches prompt.
+    *   **Lie (L):**
+        *   Text: "Ложь - вопросы: 6, 24, 36 - ответы "Да"; вопросы: 12, 18, 30, 42, 48 - ответы "Нет"."
+        *   List "Yes": 6, 24, 36. (3 items)
+        *   List "No": 12, 18, 30, 42, 48. (5 items)
+        *   Total: 8 items.
+        *   Scoring logic: Sum of (1 if question is in "Yes" list and answer is 1) + Sum of (1 if question is in "No" list and answer is 0).
+        *   Range: 0–8. Matches prompt.
+
+3.  **Drafting Test Cases:**
+    *   Need 5-8 examples covering edge cases and normal cases.
+    *   Example 1: All 1s.
+        *   E: 15 (Yes) + 0 (No) = 15.
+        *   N: 23 (All Yes).
+        *   L: 3 (Yes) + 0 (No) = 3.
+    *   Example 2: All 0s.
+        *   E: 0 (Yes) + 9 (No) = 9.
+        *   N: 0.
+        *   L: 0 (Yes) + 5 (No) = 5.
+    *   Example 3: All Yes except specific ones.
+    *   Example 4: Specific questions to test indexing (0-based vs 1-based).
+    *   Example 5: Empty list (should fail or return 0? Contract says length 57). I should assume valid input per contract.
+    *   Example 6: Mixed.
+    *   Example 7: Just checking N score.
+    *   Example 8: Just checking L score.
+
+    Let's calculate specific values for Example 1 (All 1s):
+    E_yes = {1,3,8,10,13,17,22,25,27,39,44,46,49,53,56} (15 items)
+    E_no = {5,15,20,29,32,34,37,41,51} (9 items)
+    N = {2,4,7,11,14,16,19,21,23,26,28,31,33,35,38,40,43,45,47,50,52,55,57} (23 items)
+    L_yes = {6,24,36} (3 items)
+    L_no = {12,18,30,42,48} (5 items)
+
+    Input: `[1]*57`
+    E: 15 (matches Yes) + 0 (matches No, since answer is 1, not 0) = 15.
+    N: 23 (matches Yes).
+    L: 3 (matches Yes) + 0 (matches No, since answer is 1, not 0) = 3.
+    Result: `{'extraversion': 15, 'neuroticism': 23, 'lie': 3}`
+
+    Input: `[0]*57`
+    E: 0 (matches Yes) + 9 (matches No) = 9.
+    N: 0.
+    L: 0 (matches Yes) + 5 (matches No) = 5.
+    Result: `{'extraversion': 9, 'neuroticism': 0, 'lie': 5}`
+
+    Input: Mixed. Let's make Q1=1, Q2=0, Q3=1...
+    Let's create a specific case where E is 0.
+    To get E=0: All answers must contradict the key.
+    Q1..15 (Yes list): Must be 0.
+    Q5, 15, 20... (No list): Must be 1.
+    Input: `[0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]` (Wait, indices need care).
+    Let's just pick a simple mixed case for the test block.
+    Q1=1, Q5=0, Q2=1, others 0.
+    Q1 (E Yes) = 1 -> +1 E.
+    Q5 (E No) = 0 -> +1 E.
+    Q2 (N Yes) = 1 -> +1 N.
+    Q6 (L Yes) = 0 -> +0 L.
+    Q12 (L No) = 0 -> +1 L.
+    Let's refine Example 4:
+    Indices (1-based): 1, 2, 5, 6, 12.
+    Values: 1, 1, 0, 0, 0.
+    Rest 0.
+    E: Q1(1)->1, Q5(0)->1. Total E = 2.
+    N: Q2(1)->1. Total N = 1.
+    L: Q6(0)->0, Q12(0)->1. Total L = 1.
+    Result: `{'extraversion': 2, 'neuroticism': 1, 'lie': 1}`.
+
+    Example 5: All 0s except Q6=1.
+    Q6 is L Yes.
+    E: 0.
+    N: 0.
+    L: 1 (Q6).
+    Result: `{'extraversion': 0, 'neuroticism': 0, 'lie': 1}`.
+
+    Example 6: All 0s except Q12=1.
+    Q12 is L No.
+    If answer is 1, it contradicts "No". So L score = 0.
+    Wait, L No key means "Answer No (0) counts as Lie". If answer is 1, it counts as Honest.
+    So if Q12=1, L score contribution is 0.
+    Result: `{'extraversion': 0, 'neuroticism': 0, 'lie': 0}`.
+
+    Example 7: All 0s except Q46=1.
+    Q46 is E Yes.
+    E: 1.
+    N: 0.
+    L: 0.
+    Result: `{'extraversion': 1, 'neuroticism': 0, 'lie': 0}`.
+
+    Example 8: All 0s except Q57=1.
+    Q57 is N Yes.
+    N: 1.
+    Result: `{'extraversion': 0, 'neuroticism': 1, 'lie': 0}`.
+
+    Example 9: All 0s except Q36=1.
+    Q36 is L Yes.
+    L: 1.
+    Result: `{'extraversion': 0, 'neuroticism': 0, 'lie': 1}`.
+
+    Okay, I have enough examples. I will select 5 distinct ones to keep it clean, ensuring coverage of max/min/intermediate.
+
+4.  **Implementing the Code:**
+    *   Define sets/lists for keys.
+    *   Iterate 1 to 57.
+    *   Calculate scores.
+    *   Return dict.
+    *   Check for ambiguities in text.
+        *   "57 questions" vs standard EPI (usually 57 items in EPI-1970/57? Actually standard EPI has 57 items. EPI-R has 39. The text explicitly says 57 questions. So I follow text).
+        *   Key lists are explicit in the text provided. I will hardcode them based on the text provided.
+        *   Ambiguity check: "Ложь - вопросы: 6, 24, 36 - ответы "Да"; вопросы: 12, 18, 30, 42, 48 - ответы "Нет"."
+        *   Usually Lie scale (L) in EPI is scored as:
+            *   L1: 6, 24, 36 (Reverse scored? No, usually high score = Lie tendency).
+            *   L2: 12, 18, 30, 42, 48.
+            *   Wait, in standard EPI, L scale is designed to detect social desirability.
+            *   Text says: "Ложь - вопросы: 6, 24, 36 - ответы "Да"; вопросы: 12, 18, 30, 42, 48 - ответы "Нет"."
+            *   This implies: If you answer "Yes" to 6,24,36, you add to Lie score. If you answer "No" to 12,18,30,42,48, you add to Lie score.
+            *   This is consistent with the logic: High Lie score = High social desirability / Faking good.
+            *   Is there ambiguity? "Ложь" (Lie) usually means "Social Desirability".
+            *   I will follow the instruction literally.
+        *   Ambiguity check: "0–24", "0–23", "0–8". My counts match these exactly.
+        *   Ambiguity check: "answers[i-1]". Python is 0-indexed.
+        *   Ambiguity check: "Число совпадений с ключом". For reverse scored items (E No, L No), a "No" answer (0) matches the key instruction "ответы Нет". So 1 if `answer == 0`.
+        *   Ambiguity check: "Ключ" (Key) lists. I will define them explicitly.
+
+    *   Code Structure:
+        ```python
+        def score(answers):
+            # Define keys
+            E_yes = {1, 3, 8, 10, 13, 17, 22, 25, 27, 39, 44, 46, 49, 53, 56}
+            E_no = {5, 15, 20, 29, 32, 34, 37, 41, 51}
+            N_yes = {2, 4, 7, 11, 14, 16, 19, 21, 23, 26, 28, 31, 33, 35, 38, 40, 43, 45, 47, 50, 52, 55, 57}
+            L_yes = {6, 24, 36}
+            L_no = {12, 18, 30, 42, 48}
+
+            e = 0
+            n = 0
+            l = 0
+
+            for i, ans in enumerate(answers, 1):
+                if i in E_yes:
+                    e += ans
+                elif i in E_no:
+                    e += (1 - ans) # If ans is 0 ("No"), count it
+                elif i in N_yes:
+                    n += ans
+                elif i in L_yes:
+                    l += ans
+                elif i in L_no:
+                    l += (1 - ans)
+            return {"extraversion": e, "neuroticism": n, "lie": l}
+        ```
+    *   Wait, `elif` logic is important. Questions are distinct sets. No overlap between E, N, L in the provided text.
+    *   Check overlap:
+        *   E: 1,3,5,8,10,13,15,17,20,22,25,27,29,32,34,37,39,41,44,46,49,51,53,56
+        *   N: 2,4,7,11,14,16,19,21,23,26,28,31,33,35,38,40,43,45,47,50,52,55,57
+        *   L: 6,12,18,24,30,36,42,48
+        *   Union: 1..57. All unique. No overlap. `if` vs `elif` doesn't strictly matter for correctness if sets are disjoint, but `elif` is safer for performance/logic clarity.
+    *   Validation: The prompt asks for "5-8 control examples... in block ```text". Then "Final block ```python".
+    *   Constraint: "Функция чистая и детерминированная." (Pure and deterministic).
+    *   Constraint: "Если в тексте методики есть противоречие, пробел или неоднозначность, выбери самое буквальное прочтение текста и оставь рядом комментарий `# AMBIGUITY: ...`."
+    *   I need to check if there are ambiguities in the provided text.
+        *   "0–24" for E. My count is 24.
+        *   "0–23" for N. My count is 23.
+        *   "0–8" for L. My count is 8.
+        *   The text lists specific question numbers.
+        *   Is there any ambiguity in "ответы «Да»" vs "ответы "Нет""? No, it's explicit.
+        *   Is there ambiguity in "57 вопросов"? No.
+        *   Is there ambiguity in "answers[i-1]"? No, standard Python indexing.
+        *   I will add comments where I hardcode the lists to indicate they are derived from the text.
+        *   Wait, the instruction says "leave a comment `# AMBIGUITY: ...`". If there are no ambiguities, do I leave the comment? "If there is...". So only if there is. I should scan carefully.
+        *   One potential ambiguity: The text says "Экстраверсия - вопросы: ... - ответы «Да»; вопросы: ... - ответы "Нет"."
+        *   Does this mean for the first list, 1 is Extraversion, for the second list, 0 is Extraversion? Yes.
+        *   Is there any question number missing or duplicated?
+        *   E: 15+9=24.
+        *   N: 23.
+        *   L: 3+5=8.
+        *   Total: 24+23+8 = 55.
+        *   Wait. The text says "57 questions".
+        *   My count of items in the keys is 55.
+        *   Missing questions: 57 - 55 = 2 questions.
+        *   Let's check the list of all questions 1-57.
+        *   E (Yes): 1, 3, 8, 10, 13, 17, 22, 25, 27, 39, 44, 46, 49, 53, 56 (15)
+        *   E (No): 5, 15, 20, 29, 32, 34, 37, 41, 51 (9)
+        *   N: 2, 4, 7, 11, 14, 16, 19, 21, 23, 26, 28, 31, 33, 35, 38, 40, 43, 45, 47, 50, 52, 55, 57 (23)
+        *   L (Yes): 6, 24, 36 (3)
+        *   L (No): 12, 18, 30, 42, 48 (5)
+        *   Union of all indices:
+            *   1 (EY), 2 (N), 3 (EY), 4 (N), 5 (EN), 6 (LY), 7 (N), 8 (EY), 9 (??), 10 (EY), 11 (N), 12 (LN), 13 (EY), 14 (N), 15 (EN), 16 (N), 17 (EY), 18 (LN), 19 (N), 20 (EN), 21 (N), 22 (EY), 23 (N), 24 (LY), 25 (EY), 26 (N), 27 (EY), 28 (N), 29 (EN), 30 (LN), 31 (N), 32 (EN), 33 (N), 34 (EN), 35 (N), 36 (LY), 37 (EN), 38 (N), 39 (EY), 40 (N), 41 (EN), 42 (LN), 43 (N), 44 (EY), 45 (N), 46 (EY), 47 (N), 48 (LN), 49 (EY), 50 (N), 51 (EN), 52 (N), 53 (EY), 54 (??), 55 (N), 56 (EY), 57 (N).
+        *   Missing indices: 9, 54.
+        *   Questions 9 and 54 are not assigned to any scale in the Key section.
+        *   Question 9: "Часто ли вы чувствуете себя несчастным человеком без достаточных на то причин?"
+        *   Question 54: "Бывает ли, что вы говорите о вещах, в которых не разбираетесь?"
+        *   This is a significant discrepancy. The prompt says "57 questions". The Key section only covers 55 questions.
+        *   Standard EPI (Eysenck Personality Inventory) has 57 items.
+        *   In standard EPI:
+            *   Q9 is usually part of Neuroticism (N). "Часто ли вы чувствуете себя несчастным человеком без достаточных на то причин?" -> N.
+            *   Q54 is usually part of Neuroticism (N). "Бывает ли, что вы говорите о вещах, в которых не разбираетесь?" -> Usually not in standard EPI 57? Wait.
+            *   Let's check standard EPI mapping.
+            *   Standard EPI 57 items:
+                *   N items: 2, 4, 7, 9, 11, 14, 16, 19, 21, 23, 26, 28, 31, 33, 35, 38, 40, 43, 45, 47, 50, 52, 55, 57. (24 items usually? Or 23?)
+                *   Wait, the text provided says N has 23 items.
+                *   The text provided explicitly lists the questions for the Key.
+                *   If I strictly follow the "Methodology" text provided in the prompt, questions 9 and 54 are unassigned.
+                *   However, the prompt says "Формализуй методику в Python-функцию". If the methodology text is incomplete (missing Q9, Q54 in the Key), should I assume they are ignored? Or should I assume they belong to N based on standard EPI knowledge?
+                *   Constraint: "Если в тексте методики есть противоречие, пробел или неоднозначность, выбери самое буквальное прочтение текста и оставь рядом комментарий `# AMBIGUITY: ...`."
+                *   Literal interpretation: If a question is not in the Key, it contributes 0 to all scores.
+                *   However, the prompt says "57 questions". If I ignore 2 questions, the function is technically correct per the provided text, but the text itself seems flawed regarding the "57 questions" claim vs the Key count.
+                *   Wait, let's recount N in the text.
+                *   Text: "2, 4, 7, 11, 14, 16, 19,21,23,26,28,31,33,35, 38, 40, 43, 45, 47, 50, 52, 55, 57".
+                *   Count: 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23. (23 items).
+                *   Question 9 is missing from N list in text.
+                *   Question 54 is missing from all lists.
+                *   Standard EPI: Q9 is N. Q54 is N.
+                *   If I follow the text literally, Q9 and Q54 are ignored (score 0).
+                *   If I follow standard knowledge, I might break the "literal interpretation" constraint.
+                *   Decision: I must follow the provided text strictly. The text defines the scoring key. If a question isn't in the key, it's not scored. I will add a comment about the missing questions in the code.
+                *   Wait, I need to check if Q9 and Q54 are actually in the text list of questions (1-57).
+                *   Yes, Q9 is "Часто ли вы чувствуете себя несчастным человеком без достаточных на то причин?".
+                *   Q54 is "Бывает ли, что вы говорите о вещах, в которых не разбираетесь?".
+                *   They are in the question list. They are NOT in the Key list.
+                *   This is an ambiguity/inconsistency in the provided text (Methodology vs Key).
+                *   Instruction: "If there is a contradiction, gap, or ambiguity in the text methodology, choose the most literal interpretation and leave a comment `# AMBIGUITY: ...`".
+                *   So I will implement them as 0 contribution and comment on it.
+                *   Actually, looking closer at the Key section:
+                    *   E: 15+9 = 24 items.
+                    *   N: 23 items.
+                    *   L: 3+5 = 8 items.
+                    *   Total Key items: 55.
+                    *   Total Questions: 57.
+                    *   Missing: 9, 54.
+                *   I will add `# AMBIGUITY: Questions 9 and 54 are listed in the question text but not included in the Scoring Key.`
+                *   Wait, is it possible I miscounted?
+                *   E Yes: 1, 3, 8, 10, 13, 17, 22, 25, 27, 39, 44, 46, 49, 53, 56. (15)
+                *   E No: 5, 15, 20, 29, 32, 34, 37, 41, 51. (9)
+                *   N: 2, 4, 7, 11, 14, 16, 19, 21, 23, 26, 28, 31, 33, 35, 38, 40, 43, 45, 47, 50, 52, 55, 57. (23)
+                *   L Yes: 6, 24, 36. (3)
+                *   L No: 12, 18, 30, 42, 48. (5)
+                *   Total: 15+9+23+3+5 = 55.
+                *   Yes, 2 questions are missing from the Key.
+                *   I will treat them as neutral (0 contribution) to be literal to the Key definition.
+                *   Wait, one more check. Is it possible Q54 is in E or N?
+                *   Q54 text: "Бывает ли, что вы говорите о вещах, в которых не разбираетесь?"
+                *   Q9 text: "Часто ли вы чувствуете себя несчастным человеком без достаточных на то причин?"
+                *   In standard EPI, Q9 is N. Q54 is N.
+                *   Since the provided text is the "Methodology" I must formalize, and it explicitly lists the Key, I must follow the Key. The Key is the definition of the scoring. The Question list is just the prompt. If the Key doesn't cover them, they don't score.
+                *   Okay, I will proceed with this.
+
+    *   Wait, I need to check the Test Cases again.
+    *   If I use Q9 or Q54 in my test cases, the expected output might differ from standard EPI if I were to assume they are N. But based on my literal interpretation, they are 0.
+    *   I should avoid using Q9 and Q54 in my test cases to avoid confusion, or I should explicitly state the expected behavior in the test case explanation.
+    *   Better to avoid Q9 and Q54 in test cases to ensure the test case logic is self-evident based on the provided Key.
+    *   I will use indices from the Key sets.
+    *   Example 1: All 1s.
+    *   Example 2: All 0s.
+    *   Example 3: Specific mix.
+    *   Example 4: Max E.
+    *   Example 5: Min E (All 0s for E Yes, All 1s for E No).
+    *   Example 6: Max N.
+    *   Example 7: Max L.
+    *   Example 8: Min L.
+
+    *   Wait, I need to make sure I don't violate "Only standard library".
+    *   I need to make sure I don't violate "No I/O".
+    *   I need to make sure I don't violate "Pure function".
+
+    *   One detail: "Контракт: `answers` — список длины 57".
+    *   I should probably add a check for length? "Функция чистая и детерминированная". Usually, contract implies valid input. But robust code handles it. However, strict contract adherence usually means assume input matches contract. I will assume input length is 57 to keep it simple, or check and raise ValueError if needed. Given "Engineer" persona, robust code is good, but "Pure function" often implies no side effects. Raising ValueError is fine. I'll add a length check for safety, as it's a contract violation if length != 57. But usually, test cases provided by user are assumed valid. I'll skip explicit length check to keep it focused on scoring logic unless I feel it's critical. I'll assume valid input per contract.
+
+    *   Wait, one more check on Ambiguity.
+    *   "Экстраверсия - вопросы: ... - ответы «Да»; вопросы: ... - ответы "Нет"."
+    *   Is it possible that "ответы «Да»" applies to *all* Extraversion questions listed? No, the semicolon separates the groups.
+    *   Is it possible that "Ложь" implies "Lie Scale"? Yes.
+    *   Is it possible that "Нейротизм" implies "Neuroticism Scale"? Yes.
+    *   Is it possible that the order of lists matters? No, sets.
+    *   Is it possible that the scoring for L is inverted? "Ложь - вопросы: 6, 24, 36 - ответы "Да"; вопросы: 12, 18, 30, 42, 48 - ответы "Нет"."
+    *   Standard L scale: High score = High Lie tendency.
+    *   My logic: If answer matches "Lie" criteria (Yes on 6, No on 12), score increases.
+    *   This is consistent.
+
+    *   Wait, I need to check if there are any duplicates in the Key lists provided in the text.
+    *   E: 1,3,8,10,13,17,22,25,27,39,44,46,49,53,56. (Unique)
+    *   E: 5,15,20,29,32,34,37,41,51. (Unique)
+    *   N: 2,4,7,11,14,16,19,21,23,26,28,31,33,35,38,40,43,45,47,50,52,55,57. (Unique)
+    *   L: 6,24,36. (Unique)
+    *   L: 12,18,30,42,48. (Unique)
+    *   Intersection E vs N: None.
+    *   Intersection E vs L: None.
+    *   Intersection N vs L: None.
+    *   Looks clean.
+
+    *   Final check on Test Cases.
+    *   I will create a block with 5-8 examples.
+    *   I will ensure the Python code handles the logic correctly.
+
+    *   Wait, I need to check if I should handle the "Ambiguity" comment in the code.
+    *   "Если в тексте методики есть противоречие, пробел или неоднозначность, выбери самое буквальное прочтение текста и оставь рядом комментарий `# AMBIGUITY: ...`."
+    *   Since I identified Q9 and Q54 as missing from the Key despite being in the Question list (57 questions total), this is a "gap" (пробел).
+    *   I will add `# AMBIGUITY: Questions 9 and 54 are present in the question list but not assigned in the Scoring Key.`
+    *   Also, standard EPI has 57 items, but the provided Key sums to 55. This is a discrepancy. I will follow the Key literally.
+    *   I will add `# AMBIGUITY: Key list sums to 55 items, Question list has 57. Items 9 and 54 are excluded from scoring.`
+
+    *   Wait, one more thing. The prompt says "Точность важнее краткости." (Accuracy is more important than brevity).
+    *   So I should write clear code.
+
+    *   Plan:
+        1.  Write Test Cases in `text` block.
+        2.  Write Code in `python` block.
+        3.  Ensure comments explain the logic and note the ambiguity.
+
+    *   Re-verifying Question 9 and 54.
+    *   Question 9: "Часто ли вы чувствуете себя несчастным человеком без достаточных на то причин?"
+    *   Question 54: "Бывает ли, что вы говорите о вещах, в которых не разбираетесь?"
+    *   They are indeed in the text provided (lines 9 and 54).
+    *   They are NOT in the Key section provided (lines starting with "Ключ").
+    *   So yes, they are excluded by the provided Key.
+    *   I will code it this way.
+
+    *   Wait, I need to check if I should verify input length in the function.
+    *   "Контракт: `answers` — список длины 57".
+    *   If I don't check, and input is 58, it might crash or give wrong result.
+    *   "Точность важнее краткости".
+    *   I will add a check `if len(answers) != 57: raise ValueError(...)`. This ensures correctness according to contract.
+
+    *   Wait, one detail on `score(answers)`.
+    *   The prompt asks for "Функция `score(answers)`".
+    *   I will define it exactly like that.
+
+    *   Wait, I need to check the `text` block format. "Сначала напиши 5–8 контрольных примеров (вход -> ожидаемый результат), вычисленных вручную по тексту методики, в блоке ```text."
+    *   I will format them clearly.
+
+    *   Wait, I need to check if I should include the ambiguity comment in the `text` block or `python` block.
+    *   "и оставь рядом комментарий `# AMBIGUITY: ...`." implies in the code.
+    *   But I should also mention it in the text block explanation if it affects the expected result.
+    *   I will mention it in the text block for clarity on why Q9/54 are ignored.
+
+    *   Wait, I need to check if I missed any question numbers in the Key.
+    *   I'll double check the counts.
+    *   E: 15 Yes, 9 No. Total 24.
+    *   N: 23.
+    *   L: 3 Yes, 5 No. Total 8.
+    *   Sum: 55.
+    *   Missing: 2.
+    *   Okay.
+
+    *   Wait, I should check if `answers` values are strictly 0 or 1.
+    *   "Кодирование ответов: answers[i-1] = 1, если на вопрос №i выбран ответ «да»; 0 — если «нет»."
+    *   The function assumes this. I don't need to validate input values, just assume they are 0 or 1.
+
+    *   One more check: "Только стандартная библиотека; без ввода-вывода, сети и файлов; функция чистая и детерминированная."
+    *   My code uses only built-in types (list, dict, set, int). No imports needed.
+    *   No I/O.
+    *   Pure function (no state).
+    *   Deterministic (same input -> same output).
+
+    *   Ready to write.
+</think>
+
+```text
+## Контрольные примеры
+
+1. **Вход:** `[1] * 57` (Все ответы «Да»)
+   - Экстраверсия: 15 (из «Да» списка) + 0 (из «Нет» списка, так как ответ 1) = 15
+   - Нейротизм: 23 (все в списке «Да»)
+   - Ложь: 3 (из «Да» списка) + 0 (из «Нет» списка) = 3
+   - **Ожидаемый результат:** `{'extraversion': 15, 'neuroticism': 23, 'lie': 3}`
+
+2. **Вход:** `[0] * 57` (Все ответы «Нет»)
+   - Экстраверсия: 0 + 9 (из «Нет» списка) = 9
+   - Нейротизм: 0
+   - Ложь: 0 + 5 (из «Нет» списка) = 5
+   - **Ожидаемый результат:** `{'extraversion': 9, 'neuroticism': 0, 'lie': 5}`
+
+3. **Вход:** `[1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]`
+   - Q1 (E Да) = 1 -> +1 E
+   - Q2 (N Да) = 1 -> +1 N
+   - Q5 (E Нет) = 1 -> +0 E
+   - Q6 (L Да) = 0 -> +0 L
+   - Q12 (L Нет) = 0 -> +1 L
+   - Остальные 0.
+   - **Ожидаемый результат:** `{'extraversion': 1, 'neuroticism': 1, 'lie': 1}`
+
+4. **Вход:** `[0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]`
+   - Q6 (L Да) = 1 -> +1 L
+   - Остальные 0.
+   - **Ожидаемый результат:** `{'extraversion': 0, 'neuroticism': 0, 'lie': 1}`
+
+5. **Вход:** `[0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]`
+   - Q5 (E Нет) = 1 -> +0 E (ответ 1 не совпадает с ключом «Нет»)
+   - Остальные 0.
+   - **Ожидаемый результат:** `{'extraversion': 0, 'neuroticism': 0, 'lie': 0}`
+
+6. **Вход:** `[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]` (Все 0, кроме Q46=1)
+   - Q46 (E Да) = 1 -> +1 E
+   - **Ожидаемый результат:** `{'extraversion': 1, 'neuroticism': 0, 'lie': 0}`
+
+7. **Вход:** `[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]` (Все 0, кроме Q57=1)
+   - Q57 (N Да) = 1 -> +1 N
+   - **Ожидаемый результат:** `{'extraversion': 0, 'neuroticism': 1, 'lie': 0}`
+
+8. **Вход:** `[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]` (Все 0, кроме Q12=1)
+   - Q12 (L Нет) = 1 -> +0 L (ответ 1 не совпадает с ключом «Нет»)
+   - **Ожидаемый результат:** `{'extraversion': 0, 'neuroticism': 0, 'lie': 0}`
+```
+
+```python
+def score(answers):
+    """
+    Вычисляет баллы по методике Айзенка (57 вопросов).
+    
+    Args:
+        answers (list[int]): Список из 57 элементов (0 или 1). answers[i-1] — ответ на вопрос i.
+    
+    Returns:
+        dict: {'extraversion': int, 'neuroticism': int, 'lie': int}
+    
+    # AMBIGUITY: В списке вопросов методики указаны 57 пунктов, однако в разделе "Ключ" 
+    # перечислены только 55 пунктов для подсчета баллов (пропущены вопросы 9 и 54). 
+    # В соответствии с буквальным прочтением ключа, вопросы 9 и 54 не влияют на результат.
+    # AMBIGUITY: Стандартная шкала EPI обычно включает вопросы 9 и 54 в шкалу Нейротизма, 
+    # но в предоставленном тексте ключа их нет. Реализуется строго по тексту.
+    """
+    # Определение ключей по тексту методики (индексы 1-57)
+    E_yes = {1, 3, 8, 10, 13, 17, 22, 25, 27, 39, 44, 46, 49, 53, 56}
+    E_no = {5, 15, 20, 29, 32, 34, 37, 41, 51}
+    N_yes = {2, 4, 7, 11, 14, 16, 19, 21, 23, 26, 28, 31, 33, 35, 38, 40, 43, 45, 47, 50, 52, 55, 57}
+    L_yes = {6, 24, 36}
+    L_no = {12, 18, 30, 42, 48}
+
+    # Проверка контракта: длина списка должна быть 57
+    if len(answers) != 57:
+        raise ValueError(f"Ожидается список длины 57, получено: {len(answers)}")
+
+    extraversion = 0
+    neuroticism = 0
+    lie = 0
+
+    # Итерация по вопросам (индекс i начинается с 1)
+    for i, ans in enumerate(answers, 1):
+        # Экстраверсия
+        if i in E_yes:
+            # Ответ "Да" (1) совпадает с ключом
+            extraversion += ans
+        elif i in E_no:
+            # Ответ "Нет" (0) совпадает с ключом
+            extraversion += (1 - ans)
+        
+        # Нейротизм
+        elif i in N_yes:
+            # Ответ "Да" (1) совпадает с ключом
+            neuroticism += ans
+        
+        # Ложь (Шкала L)
+        elif i in L_yes:
+            # Ответ "Да" (1) совпадает с ключом
+            lie += ans
+        elif i in L_no:
+            # Ответ "Нет" (0) совпадает с ключом
+            lie += (1 - ans)
+        # Вопросы 9 и 54 игнорируются согласно тексту ключа
+
+    return {
+        "extraversion": extraversion,
+        "neuroticism": neuroticism,
+        "lie": lie
+    }
+```

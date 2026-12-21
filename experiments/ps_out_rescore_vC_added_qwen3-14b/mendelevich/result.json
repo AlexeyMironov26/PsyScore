@@ -1,0 +1,77 @@
+{
+ "test": "mendelevich",
+ "title": "Менделевич: склонность к зависимому поведению (116 пунктов 1–5, 4 шкалы)",
+ "verdict": "GREEN",
+ "verdict_before_repair": "GREEN",
+ "versions": [
+  "vD",
+  "vB",
+  "vC"
+ ],
+ "clusters": [
+  [
+   "vD",
+   "vB",
+   "vC"
+  ]
+ ],
+ "selected": "vD",
+ "n_inputs": 6065,
+ "n_adversarial": 0,
+ "repaired": false,
+ "model": "Qwen/Qwen3-14B-AWQ",
+ "date": "2026-12-18",
+ "seconds": 7,
+ "checks": [
+  [
+   "Код выполняется без ошибок на всех входах",
+   true
+  ],
+  [
+   "Результат содержит все ожидаемые ключи",
+   true
+  ],
+  [
+   "Детерминизм: повторный запуск даёт то же",
+   true
+  ],
+  [
+   "Нет обрезки ответов по лимиту токенов",
+   true
+  ],
+  [
+   "Согласие версий: vD+vB+vC",
+   true
+  ]
+ ],
+ "errors": {},
+ "truncated": [],
+ "orig_ok": 3,
+ "gold_eval": {
+  "versions_correct": {
+   "vD": true,
+   "vB": true,
+   "vC": true
+  },
+  "versions_correct_unamb": {
+   "vD": true,
+   "vB": true,
+   "vC": true
+  },
+  "selected_correct": true,
+  "selected_correct_unamb": true
+ },
+ "false_accept": false,
+ "cases": [
+  0,
+  87,
+  100,
+  301,
+  2538,
+  3674,
+  5899,
+  3772,
+  1492,
+  656
+ ]
+}

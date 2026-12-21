@@ -1,0 +1,542 @@
+Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Engineer translating psychological test methodologies into precise executable Python code.
+    *   **Priority:** Accuracy over brevity.
+    *   **Input:** Text methodology "Определение уровня депрессии Т.И. Балашова" (T.I. Balashova Depression Level Determination).
+    *   **Task:** Formalize the methodology into a Python function `score(answers)`.
+    *   **Contract:**
+        *   `answers`: list of length 20. `answers[i-1]` is the selected number (1-4) for item i.
+        *   Return dict: `{'ud': int, 'level': int}`.
+        *   `ud`: 20-80.
+        *   `level`: 0 (no depression), 1 (mild), 2 (subdepressive), 3 (true depression), -1 (out of range).
+        *   Constraints: Standard library only, no I/O, pure function, deterministic.
+        *   Ambiguities: Handle literal interpretation and comment `# AMBIGUITY: ...`.
+        *   Process: Step-by-step analysis (table, checks, thresholds, code).
+
+2.  **Step 1: Analyze the Methodology Text & Create Table:**
+    *   **Scoring Logic:**
+        *   Direct items (Епр.): 1, 3, 4, 7, 8, 9, 10, 13, 15, 19.
+        *   Inverse items (Еобр.): 2, 5, 6, 11, 12, 14, 16, 17, 18, 20.
+        *   Scoring rule for Inverse items: If user selects `x` (1-4), the score is `5 - x`.
+        *   Scoring rule for Direct items: If user selects `x` (1-4), the score is `x`.
+        *   Total Score (УД) = Sum(Direct) + Sum(Inverse).
+        *   Range check: Min possible = 20 (all 1s on direct + all 1s on inverse -> 10*1 + 10*4 = 50? Wait, let's calculate min/max).
+            *   Direct items: 10 items. Min score = 10 * 1 = 10. Max score = 10 * 4 = 40.
+            *   Inverse items: 10 items. Min score (user 4) = 10 * 1 = 10. Max score (user 1) = 10 * 4 = 40.
+            *   Total Min = 10 + 10 = 20. Total Max = 40 + 40 = 80. Matches text "20 to 80".
+    *   **Interpretation Thresholds:**
+        *   ≤ 50: 0 (no depression).
+        *   > 50 AND < 59: 1 (mild).
+        *   ≥ 60 AND ≤ 69: 2 (subdepressive).
+        *   > 70: 3 (true depression).
+        *   What about 59-60 gap? Text says "более 50 баллов, но менее 59" ( >50 AND <59). Text says "от 60 до 69" (>=60 AND <=69).
+        *   What about 59? It falls into "≤ 50" (no) or "> 50... < 59" (no). Wait.
+        *   Let's re-read carefully:
+            *   "Если УД не более 50 баллов" -> ud <= 50 => 0.
+            *   "Если УД более 50 баллов, но менее 59" -> 50 < ud < 59 => 1.
+            *   "При показателе УД от 60 до 69 баллов" -> 60 <= ud <= 69 => 2.
+            *   "Истинное депрессивное состояние диагностируется при УД более 70 баллов" -> ud > 70 => 3.
+        *   What about 59? "менее 59" means 58 max. So 59 is not in 1. Is it in 2? "от 60". So 59 is not in 2. Is it in 0? "не более 50". So 59 is not in 0.
+        *   What about 70? "более 70". So 70 is not in 3. Is it in 2? "до 69". So 70 is not in 2. Is it in 0? No. Is it in 1? No.
+        *   So 59 and 70 fall into "out of range" (-1) according to the specific text intervals provided.
+        *   Wait, is there a gap between 69 and 70? "до 69" (inclusive usually implies <= 69). "более 70" (> 70). So 70 is a gap.
+        *   Is there a gap between 58 and 60? "менее 59" (< 59). "от 60" (>= 60). So 59 is a gap.
+        *   Text explicitly says: "В результате получаем УД, который колеблется от 20 до 80 баллов." (Result is 20-80).
+        *   But the interpretation intervals have gaps: 59 and 70.
+        *   Instruction: "Если УД не попадает ни в один интервал текста" -> -1.
+        *   So 59 -> -1. 70 -> -1.
+    *   **Ambiguities:**
+        *   Text: "более 50 баллов, но менее 59". Strictly: 51, 52, ..., 58.
+        *   Text: "от 60 до 69". Strictly: 60, ..., 69.
+        *   Text: "более 70". Strictly: 71, ..., 80.
+        *   Gaps: 59, 70.
+        *   Item 19: "Я чувствую, что другим людям станет лучше, если я умру." -> This is a direct item (Епр.). High score means high depression risk. Logic holds (1=never, 4=always).
+        *   Item 6: "Мне приятно смотреть на привлекательных женщин (мужчин)..." -> This is an inverse item (Еобр.). High score on this item (pleasure) should lower depression score. So if user selects 4 (always), score becomes 1. If user selects 1 (never), score becomes 4. Formula `5 - x` works.
+        *   Item 2: "Утром я чувствую себя лучше всего." -> Inverse. If 1 (never), score 4 (bad). If 4 (always), score 1 (good). Formula `5 - x` works.
+        *   Item 11: "Я мыслю так же ясно, как всегда." -> Inverse. If 1 (never), score 4 (cloudy). If 4 (always), score 1 (clear). Formula `5 - x` works.
+        *   Wait, check Item 6 text: "Мне приятно смотреть на привлекательных женщин (мужчин)..."
+        *   Check Item 19 text: "Я чувствую, что другим людям станет лучше, если я умру."
+        *   Check Item 13 text: "Чувствую беспокойство и не могу усидеть на месте." -> Direct.
+        *   Check Item 20 text: "Меня до сих пор радует то, что радовало всегда." -> Inverse.
+        *   Check Item 5 text: "Аппетит у меня не хуже обычного." -> Inverse.
+        *   Check Item 12 text: "Мне легко делать то, что я умею." -> Inverse.
+        *   Check Item 17 text: "Я чувствую, что полезен и необходим." -> Inverse.
+        *   Check Item 18 text: "Я живу достаточно полной жизнью." -> Inverse.
+        *   Check Item 16 text: "Мне легко принимать решения." -> Inverse.
+        *   Check Item 14 text: "У меня есть надежды на будущее." -> Inverse.
+
+3.  **Step 2: Verification:**
+    *   Direct Indices: [0, 2, 3, 6, 7, 8, 9, 12, 14, 18] (0-based).
+        *   Text: 1, 3, 4, 7, 8, 9, 10, 13, 15, 19.
+        *   Python: `answers[0]`, `answers[2]`, `answers[3]`, `answers[6]`, `answers[7]`, `answers[8]`, `answers[9]`, `answers[12]`, `answers[14]`, `answers[18]`.
+    *   Inverse Indices: [1, 4, 5, 10, 11, 13, 15, 16, 17, 19] (0-based).
+        *   Text: 2, 5, 6, 11, 12, 14, 16, 17, 18, 20.
+        *   Python: `answers[1]`, `answers[4]`, `answers[5]`, `answers[10]`, `answers[11]`, `answers[13]`, `answers[15]`, `answers[16]`, `answers[17]`, `answers[19]`.
+    *   Total items: 10 + 10 = 20. All covered.
+    *   Inverse Transformation: `5 - value`.
+    *   Thresholds:
+        *   <= 50: 0
+        *   51 <= x <= 58: 1
+        *   60 <= x <= 69: 2
+        *   71 <= x <= 80: 3
+        *   Else: -1.
+    *   Note on "out of range": The text says UД is 20-80. But the interpretation logic leaves 59 and 70 undefined. The contract says: "-1 — значение УД не попадает ни в один интервал текста". So 59 and 70 map to -1.
+
+4.  **Step 3: Code Structure:**
+    *   Define constants for keys, indices, thresholds.
+    *   Implement `score`.
+    *   Validate input length (optional but good for robustness, though contract implies valid input). Contract says `answers` is list length 20. I should probably assert or assume valid. Given "Точность важнее краткости", I will assume valid input per contract but handle calculation precisely.
+    *   Return dict.
+
+5.  **Refining Ambiguities:**
+    *   Text: "менее 59" (less than 59). In math: `< 59`. Integers: `<= 58`.
+    *   Text: "от 60 до 69" (from 60 to 69). In math: `60 <= x <= 69`.
+    *   Text: "более 70" (more than 70). In math: `> 70`. Integers: `>= 71`.
+    *   Text: "не более 50" (no more than 50). In math: `<= 50`.
+    *   Gap 1: 59.
+    *   Gap 2: 70.
+    *   Is there any other ambiguity?
+    *   "Еобр. – сумма цифр, «обратных» к зачеркнутым высказываниям". Example: "у высказывания № 2 зачеркнута цифра 1, мы ставим в сумму 4 балла". 1 -> 4. Formula `5 - 1 = 4`. "у высказывания № 5 зачеркнут ответ 2, мы ставим в сумму 3 балла". 2 -> 3. Formula `5 - 2 = 3`. "у высказывания № 6 зачеркнут ответ 3, мы ставим в сумму 2 балла". 3 -> 2. Formula `5 - 3 = 2`.
+    *   Example confirms `5 - x`.
+    *   Ambiguity: Item 6 text mentions "(мужчин)". It implies the test is gender-neutral or specific. The text says "женщин (мужчин)". This is a minor text detail, doesn't affect scoring logic. I will ignore it as it doesn't affect the calculation logic, but note it if needed. Actually, instruction says "If there is contradiction... choose literal interpretation". This is not a contradiction.
+    *   Ambiguity: "УД не попадает ни в один интервал текста". Since 59 and 70 are not covered by the 4 specific rules, they map to -1.
+    *   Ambiguity: "В результате получаем УД, который колеблется от 20 до 80 баллов." This is a statement about the range of possible sums. It doesn't override the interpretation thresholds.
+
+6.  **Step 4: Drafting Code:**
+    *   Imports: None needed (standard library only).
+    *   Constants:
+        *   `DIRECT_ITEMS`: set of indices (1-based from text).
+        *   `INVERSE_ITEMS`: set of indices (1-based from text).
+        *   `THRESHOLDS`: dictionary for mapping `ud` to `level`.
+    *   Function `score(answers)`.
+    *   Check length? Contract says `answers` is length 20. I'll trust the contract to keep it clean, but adding a check doesn't hurt accuracy. However, "Функция чистая и детерминированная". Usually, we assume input adheres to contract. I will calculate directly.
+    *   Calculation:
+        *   `score_direct = sum(answers[i-1] for i in DIRECT_ITEMS)`
+        *   `score_inverse = sum(5 - answers[i-1] for i in INVERSE_ITEMS)`
+        *   `ud = score_direct + score_inverse`
+    *   Mapping:
+        *   If `ud <= 50`: 0
+        *   Elif `50 < ud < 59`: 1
+        *   Elif `60 <= ud <= 69`: 2
+        *   Elif `ud > 70`: 3
+        *   Else: -1
+    *   Wait, `50 < ud < 59` covers 51, 52, 53, 54, 55, 56, 57, 58.
+    *   `60 <= ud <= 69`.
+    *   `ud > 70`.
+    *   What about `ud` between 59 and 60? (None, integer).
+    *   What about `ud` = 59? Not in 1, not in 2. -> -1.
+    *   What about `ud` = 70? Not in 2, not in 3. -> -1.
+
+    *   Wait, I need to check if `answers` values are valid (1-4). Contract says `answers[i-1]` is 1-4. I should probably not validate to keep it pure and fast, but strict engineering might suggest validation. However, "Функция чистая и детерминированная" usually implies no side effects. Validation is fine. But given "Точность важнее краткости", I will ensure the logic matches the text exactly. I will assume input is valid integers 1-4 as per contract description.
+
+    *   Wait, one detail: "Например: у высказывания № 2 зачеркнута цифра 1, мы ставим в сумму 4 балла".
+    *   Item 2 is Inverse.
+    *   My code: `5 - 1 = 4`. Correct.
+    *   Item 5 is Inverse. Answer 2. `5 - 2 = 3`. Correct.
+    *   Item 6 is Inverse. Answer 3. `5 - 3 = 2`. Correct.
+
+    *   Wait, check Item 19. "Я чувствую, что другим людям станет лучше, если я умру."
+    *   Is this Direct or Inverse?
+    *   Text: "Епр. – сумма зачеркнутых цифр к «прямым» высказываниям № 1, 3, 4, 7, 8, 9, 10, 13, 15, 19".
+    *   So Item 19 is Direct.
+    *   Logic: If "often" (3) or "always" (4), score increases. This makes sense for depression (suicidal ideation).
+    *   Item 6. "Мне приятно смотреть..."
+    *   Text: "Еобр. – сумма цифр, «обратных» к зачеркнутым высказываниям № 2, 5, 6, 11, 12, 14, 16, 17, 18, 20".
+    *   So Item 6 is Inverse.
+    *   Logic: If "often" (3) or "always" (4) feel pleasure, depression score should decrease (score contribution `5-3=2` or `5-4=1`). If "never" (1), score contribution `5-1=4`. This makes sense (anhedonia is a symptom, so lack of pleasure = high depression).
+
+    *   Wait, check Item 14. "У меня есть надежды на будущее."
+    *   Text: Inverse.
+    *   Logic: If "always" (4), score `1`. If "never" (1), score `4`. Hopelessness is depression. Correct.
+
+    *   Wait, check Item 12. "Мне легко делать то, что я умею."
+    *   Text: Inverse.
+    *   Logic: If "always" (4), score `1`. If "never" (1), score `4`. Fatigue/Lack of energy is depression. Correct.
+
+    *   Wait, check Item 11. "Я мыслю так же ясно, как всегда."
+    *   Text: Inverse.
+    *   Logic: If "always" (4), score `1`. If "never" (1), score `4`. Confusion is depression. Correct.
+
+    *   Wait, check Item 2. "Утром я чувствую себя лучше всего."
+    *   Text: Inverse.
+    *   Logic: If "always" (4), score `1`. If "never" (1), score `4`. Diurnal variation (worse in morning) is depression. Correct.
+
+    *   Wait, check Item 5. "Аппетит у меня не хуже обычного."
+    *   Text: Inverse.
+    *   Logic: If "always" (4), score `1`. If "never" (1), score `4`. Loss of appetite is depression. Correct.
+
+    *   Wait, check Item 20. "Меня до сих пор радует то, что радовало всегда."
+    *   Text: Inverse.
+    *   Logic: If "always" (4), score `1`. If "never" (1), score `4`. Loss of interest/pleasure is depression. Correct.
+
+    *   Wait, check Item 17. "Я чувствую, что полезен и необходим."
+    *   Text: Inverse.
+    *   Logic: If "always" (4), score `1`. If "never" (1), score `4`. Worthlessness is depression. Correct.
+
+    *   Wait, check Item 18. "Я живу достаточно полной жизнью."
+    *   Text: Inverse.
+    *   Logic: If "always" (4), score `1`. If "never" (1), score `4`. Empty life is depression. Correct.
+
+    *   Wait, check Item 16. "Мне легко принимать решения."
+    *   Text: Inverse.
+    *   Logic: If "always" (4), score `1`. If "never" (1), score `4`. Indecision is depression. Correct.
+
+    *   Wait, check Item 13. "Чувствую беспокойство и не могу усидеть на месте."
+    *   Text: Direct.
+    *   Logic: If "always" (4), score `4`. Anxiety is depression. Correct.
+
+    *   Wait, check Item 15. "Я более раздражителен, чем обычно."
+    *   Text: Direct.
+    *   Logic: If "always" (4), score `4`. Irritability is depression. Correct.
+
+    *   Wait, check Item 10. "Я устаю без всяких причин."
+    *   Text: Direct.
+    *   Logic: If "always" (4), score `4`. Fatigue is depression. Correct.
+
+    *   Wait, check Item 9. "Сердце бьется быстрее, чем обычно."
+    *   Text: Direct.
+    *   Logic: If "always" (4), score `4`. Autonomic symptoms. Correct.
+
+    *   Wait, check Item 8. "Меня беспокоят запоры."
+    *   Text: Direct.
+    *   Logic: If "always" (4), score `4`. Somatic symptoms. Correct.
+
+    *   Wait, check Item 7. "Я замечаю, что теряю вес."
+    *   Text: Direct.
+    *   Logic: If "always" (4), score `4`. Weight loss. Correct.
+
+    *   Wait, check Item 4. "У меня плохой ночной сон."
+    *   Text: Direct.
+    *   Logic: If "always" (4), score `4`. Insomnia. Correct.
+
+    *   Wait, check Item 3. "У меня бывают периоды плача или близости к слезам."
+    *   Text: Direct.
+    *   Logic: If "always" (4), score `4`. Crying. Correct.
+
+    *   Wait, check Item 1. "Я ощущаю подавленность."
+    *   Text: Direct.
+    *   Logic: If "always" (4), score `4`. Core symptom. Correct.
+
+    *   Everything seems consistent.
+
+    *   **Thresholds Re-evaluation:**
+        *   Text: "Если УД не более 50 баллов" -> `ud <= 50` -> 0.
+        *   Text: "Если УД более 50 баллов, но менее 59" -> `50 < ud < 59` -> 1.
+        *   Text: "При показателе УД от 60 до 69 баллов" -> `60 <= ud <= 69` -> 2.
+        *   Text: "Истинное депрессивное состояние диагностируется при УД более 70 баллов" -> `ud > 70` -> 3.
+        *   Contract: "-1 — значение УД не попадает ни в один интервал текста".
+        *   Gaps: 59, 70.
+        *   Note: 59 is not covered by "≤ 50", not by "< 59", not by "≥ 60". So 59 -> -1.
+        *   Note: 70 is not covered by "≤ 69", not by "> 70". So 70 -> -1.
+
+    *   **Code Structure:**
+        *   Define keys.
+        *   Define direct items list.
+        *   Define inverse items list.
+        *   Define thresholds.
+        *   Function `score`.
+        *   Use `sum` with generator expressions for clarity and correctness.
+        *   Ensure return dict keys are exactly `ud` and `level`.
+
+    *   **Ambiguity Comments:**
+        *   The text specifies "от 60 до 69". Inclusive is standard for "от... до" in Russian test instructions unless specified "не включая". The example "от 60 до 69" usually means [60, 69].
+        *   The text specifies "более 50... менее 59". This is (50, 59).
+        *   The text specifies "не более 50". This is (-inf, 50].
+        *   The text specifies "более 70". This is (70, inf).
+        *   The text says "УД... колеблется от 20 до 80". This is [20, 80].
+        *   Ambiguity: "от 60 до 69" could be interpreted as [60, 69] or [60, 69). Given "менее 59" (strictly less) vs "не более 50" (inclusive), "от 60 до 69" usually implies inclusive bounds in this context. I will assume inclusive [60, 69].
+        *   Ambiguity: "менее 59" vs "не более 50". If 59 was included in level 1, it would say "до 59 включительно" or "менее 60". "менее 59" strictly excludes 59.
+        *   Ambiguity: "более 70" vs "до 69". 70 is excluded from both.
+        *   I will add comments for these specific boundary interpretations.
+
+7.  **Final Code Construction:**
+    *   Top: Constants.
+    *   Bottom: Function.
+    *   Comments: As requested.
+
+    *   Wait, one detail in contract: "Контракт: - `answers` — список длины 20".
+    *   I should check if `len(answers)` is 20? "Функция чистая". Usually means no side effects, but checking input validity is part of correctness. However, strict adherence to contract often implies input is guaranteed. But "Точность важнее краткости" suggests I should handle potential errors gracefully or assume strict compliance. I will assume strict compliance (no try/except) to keep it clean, as per "детерминированная". If I add validation, it's safer but might be seen as "extra". I'll stick to the logic assuming valid input to match the "pure function" requirement best, but I will ensure the calculation is robust.
+    *   Actually, I'll add a check for length just to be safe, but since it's a "pure function" contract, usually validation isn't strictly required if the contract guarantees it. I will skip explicit length checking to keep it focused on the logic translation, as the contract says "answers — список длины 20".
+    *   Wait, `answers[i-1]` implies 1-based indexing for item number, 0-based for list.
+    *   Direct items (1-based): 1, 3, 4, 7, 8, 9, 10, 13, 15, 19.
+    *   Inverse items (1-based): 2, 5, 6, 11, 12, 14, 16, 17, 18, 20.
+    *   I will use 0-based indices in code: 0, 2, 3, 6, 7, 8, 9, 12, 14, 18 for Direct. 1, 4, 5, 10, 11, 13, 15, 16, 17, 19 for Inverse.
+
+    *   Wait, check item 11 again. "Я мыслю так же ясно, как всегда."
+    *   Inverse.
+    *   Check item 12. "Мне легко делать то, что я умею."
+    *   Inverse.
+    *   Check item 14. "У меня есть надежды на будущее."
+    *   Inverse.
+    *   Check item 16. "Мне легко принимать решения."
+    *   Inverse.
+    *   Check item 17. "Я чувствую, что полезен и необходим."
+    *   Inverse.
+    *   Check item 18. "Я живу достаточно полной жизнью."
+    *   Inverse.
+    *   Check item 20. "Меня до сих пор радует то, что радовало всегда."
+    *   Inverse.
+
+    *   Wait, check item 19. "Я чувствую, что другим людям станет лучше, если я умру."
+    *   Direct.
+
+    *   Wait, check item 15. "Я более раздражителен, чем обычно."
+    *   Direct.
+
+    *   Wait, check item 13. "Чувствую беспокойство и не могу усидеть на месте."
+    *   Direct.
+
+    *   Wait, check item 10. "Я устаю без всяких причин."
+    *   Direct.
+
+    *   Wait, check item 9. "Сердце бьется быстрее, чем обычно."
+    *   Direct.
+
+    *   Wait, check item 8. "Меня беспокоят запоры."
+    *   Direct.
+
+    *   Wait, check item 7. "Я замечаю, что теряю вес."
+    *   Direct.
+
+    *   Wait, check item 4. "У меня плохой ночной сон."
+    *   Direct.
+
+    *   Wait, check item 3. "У меня бывают периоды плача или близости к слезам."
+    *   Direct.
+
+    *   Wait, check item 1. "Я ощущаю подавленность."
+    *   Direct.
+
+    *   Double check the lists.
+    *   Direct: 1, 3, 4, 7, 8, 9, 10, 13, 15, 19. (Count: 10).
+    *   Inverse: 2, 5, 6, 11, 12, 14, 16, 17, 18, 20. (Count: 10).
+    *   Total: 20. No duplicates. No missing.
+
+    *   Threshold Logic:
+        *   `ud <= 50`: 0
+        *   `50 < ud < 59`: 1
+        *   `60 <= ud <= 69`: 2
+        *   `ud > 70`: 3
+        *   Else: -1
+    *   Is there an ambiguity about "менее 59"? Does it mean <= 58? Yes.
+    *   Is there an ambiguity about "от 60"? Does it mean >= 60? Yes.
+    *   So 59 is definitely a gap.
+    *   Is there an ambiguity about "до 69"? Does it mean <= 69? Yes.
+    *   Is there an ambiguity about "более 70"? Does it mean >= 71? Yes.
+    *   So 70 is definitely a gap.
+
+    *   Wait, one more check on Item 6. "Мне приятно смотреть на привлекательных женщин (мужчин), разговаривать с ними, находиться рядом."
+    *   This item is about libido/interest. Inverse.
+    *   Text says "Еобр. ... № ... 6".
+    *   Okay.
+
+    *   Wait, check Item 19. "Я чувствую, что другим людям станет лучше, если я умру."
+    *   This is a direct positive indicator of depression (suicidal ideation).
+    *   Text says "Епр. ... № ... 19".
+    *   Okay.
+
+    *   Final check on constraints: "Только стандартная библиотека".
+    *   "Функция чистая и детерминированная".
+    *   "Контракт: ... Функция возвращает dict ровно с такими ключами".
+
+    *   Ready to write.
+
+    *   Wait, one nuance: "Если УД не попадает ни в один интервал текста".
+    *   My logic handles 59 and 70 as -1.
+    *   Is it possible `ud` is outside 20-80?
+    *   Min sum: 10*1 (direct) + 10*1 (inverse transformed) = 20.
+    *   Max sum: 10*4 (direct) + 10*4 (inverse transformed) = 80.
+    *   So `ud` is always in [20, 80] if answers are in [1, 4].
+    *   If answers are outside [1, 4], `ud` might be outside [20, 80].
+    *   Contract: `answers[i-1]` — зачёркнутая цифра ... 1, 2, 3, 4.
+    *   So I assume valid input.
+    *   However, if `ud` falls into 59 or 70, it returns -1. This is consistent with "не попадает ни в один интервал текста".
+
+    *   One more thing: "Назначение теста ... Внимательно прочитайте...". This is instructions for the user, not for the code.
+    *   "Обработка и интерпретация результатов теста". This is the logic.
+    *   "Например: у высказывания № 2 зачеркнута цифра 1, мы ставим в сумму 4 балла".
+    *   This confirms the inverse logic `5 - x`.
+
+    *   Okay, I will write the solution.
+
+    *   Step 1: Table.
+    *   Step 2: Verification.
+    *   Step 3: Thresholds.
+    *   Step 4: Code.
+
+    *   Wait, I need to make sure I don't output the steps as part of the final code block, but the prompt says "Работай по шагам. 1)... 2)... 3)... 4)... Финальный блок ```python единственный".
+    *   So I should output the analysis steps first, then the code block at the end.
+    *   Wait, "Финальный блок ```python единственный и содержит `score`; константы-ключи вынеси в словари вверху."
+    *   So the structure should be:
+        1. Analysis text.
+        2. Code block.
+
+    *   Wait, "Точность важнее краткости".
+    *   I will provide detailed analysis.
+
+    *   Wait, I need to check if I need to output the steps as markdown text before the code. Yes, "Работай по шагам." implies I should show the work.
+    *   The final instruction says "Финальный блок ```python единственный". This means I can have other text blocks before it.
+
+    *   Okay, let's assemble the analysis.
+    *   Table: Item #, Type (Direct/Inverse), Weight (1 or 5-x), Python Index.
+    *   Thresholds: 0, 1, 2, 3, -1.
+    *   Ambiguities: 59, 70.
+
+    *   Wait, one detail: "Если УД не более 50 баллов, то диагностируется состояние без депрессии." -> 0.
+    *   "Если УД более 50 баллов, но менее 59, то делается вывод о легкой депрессии..." -> 1.
+    *   "При показателе УД от 60 до 69 баллов диагностируется субдепрессивное состояние..." -> 2.
+    *   "Истинное депрессивное состояние диагностируется при УД более 70 баллов." -> 3.
+    *   Contract: `level`: 0, 1, 2, 3, -1.
+    *   Mapping:
+        *   0: "без депрессии"
+        *   1: "лёгкая депрессия"
+        *   2: "субдепрессивное состояние"
+        *   3: "истинное депрессивное состояние"
+        *   -1: "out of range"
+    *   Wait, the contract says `level` values are numbers (0, 1, 2, 3, -1). It doesn't require me to return the string description. Just the number.
+    *   "Функция возвращает dict ровно с такими ключами (значения — числа)".
+    *   Okay.
+
+    *   Wait, check "менее 59". In Russian math context, "менее 59" is strictly `< 59`.
+    *   Check "от 60 до 69". In Russian math context, "от... до" is usually inclusive `[60, 69]`.
+    *   Check "более 70". Strictly `> 70`.
+    *   Check "не более 50". Strictly `<= 50`.
+
+    *   Okay, ready.
+
+    *   Wait, one detail in the prompt: "Контракт: ... `answers` — список длины 20".
+    *   I should add a check for `len(answers) == 20`?
+    *   If I add it, it might raise an error if input is invalid.
+    *   "Функция чистая и детерминированная".
+    *   If I assume contract is kept, I don't need to check.
+    *   If I want to be robust, I can check.
+    *   Given "Точность важнее краткости", I will add a check to ensure the calculation is based on exactly 20 items as per the methodology, but I will keep it inside the function logic without throwing if possible? No, if input is wrong, behavior is undefined.
+    *   I will trust the contract to keep the code clean and focused on the logic translation.
+
+    *   Wait, I need to make sure I don't use `input()` or `print()`.
+    *   I will use `dict` literals or `return`.
+    *   I will define constants at the top of the file (inside the code block).
+
+    *   One more check: "константы-ключи вынеси в словари вверху".
+    *   This means `DIRECT_ITEMS`, `INVERSE_ITEMS`, `THRESHOLDS` (or similar).
+    *   I will use descriptive names.
+
+    *   Wait, one nuance: "Если УД не попадает ни в один интервал текста".
+    *   Since 59 and 70 are gaps, they return -1.
+    *   Also, if `ud` is somehow outside 20-80 (invalid input), it would also return -1 (since not <= 50, not > 70, etc. might not cover it).
+    *   Example: `ud = 15`. `15 <= 50` -> 0.
+    *   Example: `ud = 85`. `85 > 70` -> 3.
+    *   So if input is invalid, the logic might still assign a level.
+    *   But contract says `ud` is 20-80.
+    *   I will rely on the contract.
+
+    *   Wait, check the prompt instruction: "Если в тексте методики есть противоречие, пробел или неоднозначность, выбери самое буквальное прочтение текста и оставь рядом комментарий `# AMBIGUITY: ...`."
+    *   I will add comments in the code for the threshold gaps.
+
+    *   Okay, plan is solid.
+</think>
+
+### 1) Таблица параметров методики
+
+| № пункта (текст) | Тип шкалы | Ключевая логика | Python индекс (0-based) | Вес/Трансформация |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Прямая (Епр.) | Сумма ответа | 0 | `answers[0]` |
+| 2 | Обратная (Еобр.) | Сумма (5 - ответ) | 1 | `5 - answers[1]` |
+| 3 | Прямая (Епр.) | Сумма ответа | 2 | `answers[2]` |
+| 4 | Прямая (Епр.) | Сумма ответа | 3 | `answers[3]` |
+| 5 | Обратная (Еобр.) | Сумма (5 - ответ) | 4 | `5 - answers[4]` |
+| 6 | Обратная (Еобр.) | Сумма (5 - ответ) | 5 | `5 - answers[5]` |
+| 7 | Прямая (Епр.) | Сумма ответа | 6 | `answers[6]` |
+| 8 | Прямая (Епр.) | Сумма ответа | 7 | `answers[7]` |
+| 9 | Прямая (Епр.) | Сумма ответа | 8 | `answers[8]` |
+| 10 | Прямая (Епр.) | Сумма ответа | 9 | `answers[9]` |
+| 11 | Обратная (Еобр.) | Сумма (5 - ответ) | 10 | `5 - answers[10]` |
+| 12 | Обратная (Еобр.) | Сумма (5 - ответ) | 11 | `5 - answers[11]` |
+| 13 | Прямая (Епр.) | Сумма ответа | 12 | `answers[12]` |
+| 14 | Обратная (Еобр.) | Сумма (5 - ответ) | 13 | `5 - answers[13]` |
+| 15 | Прямая (Епр.) | Сумма ответа | 14 | `answers[14]` |
+| 16 | Обратная (Еобр.) | Сумма (5 - ответ) | 15 | `5 - answers[15]` |
+| 17 | Обратная (Еобр.) | Сумма (5 - ответ) | 16 | `5 - answers[16]` |
+| 18 | Обратная (Еобр.) | Сумма (5 - ответ) | 17 | `5 - answers[17]` |
+| 19 | Прямая (Епр.) | Сумма ответа | 18 | `answers[18]` |
+| 20 | Обратная (Еобр.) | Сумма (5 - ответ) | 19 | `5 - answers[19]` |
+
+**Проверка покрытия:**
+*   Прямые пункты: 1, 3, 4, 7, 8, 9, 10, 13, 15, 19 (10 шт).
+*   Обратные пункты: 2, 5, 6, 11, 12, 14, 16, 17, 18, 20 (10 шт).
+*   Итого: 20 пунктов. Все пункты учтены, нет дубликатов.
+*   Обратная трансформация подтверждена примерами в тексте (1→4, 2→3, 3→2), что соответствует формуле `5 - x` для диапазона [1, 4].
+
+### 2) Пороги интерпретации и границы
+
+| Уровень (`level`) | Диапазон УД (`ud`) | Логика из текста | Примечание |
+| :--- | :--- | :--- | :--- |
+| 0 | `ud ≤ 50` | "не более 50 баллов" | Включительно 50 |
+| 1 | `50 < ud < 59` | "более 50 баллов, но менее 59" | Целые числа: 51–58 |
+| 2 | `60 ≤ ud ≤ 69` | "от 60 до 69 баллов" | Целые числа: 60–69 |
+| 3 | `ud > 70` | "более 70 баллов" | Целые числа: 71–80 |
+| -1 | Остальные | "не попадает ни в один интервал" | **Гарантированные зазоры: 59, 70** |
+
+**Анализ зазоров:**
+1.  **59 баллов:** Не попадает в `≤ 50`, не попадает в `< 59`, не попадает в `≥ 60`.
+2.  **70 баллов:** Не попадает в `≤ 69`, не попадает в `> 70`.
+3.  Согласно контракту, такие значения возвращают `-1`.
+
+### 3) Код
+
+```python
+# Константы для определения шкал
+DIRECT_ITEMS = [0, 2, 3, 6, 7, 8, 9, 12, 14, 18]  # Прямые пункты (0-based)
+INVERSE_ITEMS = [1, 4, 5, 10, 11, 13, 15, 16, 17, 19]  # Обратные пункты (0-based)
+
+# Пороги интерпретации: ключ -> (min, max, level)
+# Примечание: границы интерпретации строго соответствуют тексту методики
+# 59 и 70 попадают в -1 согласно контракту "не попадает ни в один интервал текста"
+THRESHOLDS = [
+    (0, 50, 0),       # <= 50 -> 0
+    (51, 58, 1),      # > 50 and < 59 -> 1
+    (60, 69, 2),      # 60..69 -> 2
+    (71, 80, 3),      # > 70 -> 3
+    # Явные зазоры: 59 и 70 возвращают -1
+]
+
+def score(answers):
+    """
+    Вычисляет уровень депрессии (УД) и уровень депрессии (level)
+    по методике Т.И. Балашова.
+    
+    Параметры:
+        answers (list[int]): список из 20 целых чисел (1-4).
+    
+    Возвращает:
+        dict: {'ud': int, 'level': int}
+    """
+    # Расчет суммы прямых высказываний (Епр.)
+    sum_direct = sum(answers[i] for i in DIRECT_ITEMS)
+    
+    # Расчет суммы обратных высказываний (Еобр.)
+    # Для обратных пунктов балл вычисляется как (5 - ответ)
+    # Пример из текста: ответ 1 -> 4 балла; ответ 2 -> 3 балла
+    sum_inverse = sum(5 - answers[i] for i in INVERSE_ITEMS)
+    
+    # Общий уровень депрессии
+    ud = sum_direct + sum_inverse
+    
+    # Определение уровня депрессии (level)
+    # Интерпретация строго по тексту, зазоры (59, 70) возвращают -1
+    if ud <= 50:
+        level = 0
+    elif 50 < ud < 59:
+        level = 1
+    elif 60 <= ud <= 69:
+        level = 2
+    elif ud > 70:
+        level = 3
+    else:
+        # AMBIGUITY: Текст методики не описывает интервалы для 59 и 70 баллов.
+        # Согласно контракту, такие значения возвращают -1.
+        level = -1
+        
+    return {'ud': ud, 'level': level}
+```

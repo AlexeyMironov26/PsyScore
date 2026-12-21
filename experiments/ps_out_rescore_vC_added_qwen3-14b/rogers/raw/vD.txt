@@ -1,0 +1,491 @@
+<think>
+Okay, I need to create a Python function called `score(answers)` that processes a list of 101 answers, each being a number from 0 to 6, and returns a dictionary with various scores and indices as specified. Let me start by understanding the method's structure.
+
+First, the method has several groups of statements, each grouped under a specific psychological indicator. Each group has a list of statement numbers. For each group, I need to sum the answers corresponding to those statements. However, some groups might require reverse scoring, meaning the original answer is transformed (like 6 - x) before summing. But looking at the instructions, I need to check if any of the groups require reverse scoring. 
+
+Looking back at the problem description, the user mentioned that the answer codes are from 0 to 6, and there's no mention of reverse scoring. The instructions don't mention any reverse scoring for the groups. Wait, the user said: "Обратного кодирования нет." So, there's no reverse coding. That means all answers are taken as they are, without inversion. So, all groups are summed as-is.
+
+Wait, but looking at the table in the "Показатели и ключи к интерпретации" section, each group has a list of statement numbers. For example, "Адаптивность (а)" includes statements 4, 5, 9, etc. So, for each of these groups, the sum is the sum of the answers at those indices (adjusted for 0-based indexing in Python).
+
+So, the first step is to create a mapping of each output key (like 'adapt_a') to the list of statement numbers (1-101) that belong to that group. Then, for each key, sum the answers at the corresponding indices (remembering that in Python, the list is 0-based, so statement 1 is index 0, etc.)
+
+Next, the function needs to compute the levels (lvl_adapt_a, etc.) based on the norms for adults. For each of these, the sum is compared to the adult norms. For example, for 'adapt_a', the norm is 68-136. If the sum is below 68, it's -1; between 68-136, it's 0; above 136, it's 1. Similarly for other groups.
+
+Then, the indices (idx_A, idx_S, etc.) are calculated using the formulas provided. For example, idx_A is (a / (a + b)) * 100, where a is the sum of 'adapt_a' and b is 'adapt_b'. But I need to check if the formula uses the same group names. Let me check the formulas:
+
+- "Адаптация" A: a / (a + b) * 100% where a and b are sums from the "Адаптивность / Дезадаптивность" row.
+- "Самоприятие" S: same formula but for "Приятие себя / Неприятие себя".
+- "Приятие других" L: 1.2*a / (1.2*a + b) * 100%.
+- "Эмоциональная комфортность" E: a / (a + b) * 100%.
+- "Интернальность" I: a / (a + 1.4*b) * 100%.
+- "Стремление к доминированию" D: 2*a / (2*a + b) * 100%.
+
+So, for each index, I need to take the sum of the corresponding a and b groups and apply the formula. Also, if the denominator (a + b, etc.) is zero, return 0.
+
+Now, let's structure this step by step.
+
+First, create a dictionary that maps each output key to the list of statement numbers (adjusted for 0-based indexing). For example, 'adapt_a' would map to [3, 4, 8, ...] because the statements are numbered 4, 5, 9, etc., and in 0-based index, that's 3, 4, 8, etc.
+
+Wait, the first group "Адаптивность (а)" has statement numbers 4, 5, 9, 12, 15, 19, 22, 27, etc. So, in Python, the indices would be 3, 4, 8, 11, 14, 18, 21, 26, etc. (since index = statement number - 1).
+
+So, I need to create a dictionary where each key (like 'adapt_a') has a list of integers (statement numbers minus 1) that correspond to the statements in that group.
+
+Let me list all the groups and their statement numbers:
+
+Group 1: adapt_a (Адаптивность (а)) - statements 4, 5, 9, 12, 15, 19, 22, 27, 29, 33, 35, 37, 41, 44, 47, 51, 53, 55, 61, 63, 67, 72, 74, 75, 78, 80, 88, 91, 94, 96, 97, 98.
+
+Group 2: adapt_b (Дезадаптивность (б)) - statements 2, 6, 7, 13, 16, 18, 25, 28, 32, 36, 38, 40, 42, 43, 49, 50, 54, 56, 59, 60, 62, 64, 69, 71, 73, 76, 77, 83, 84, 86, 90, 95, 99, 100.
+
+Group 3: lie (Лживость) - statements 8, 34, 45, 48, 81, 82, 89, 92, 101.
+
+Group 4: self_a (Приятие себя (а)) - statements 33, 35, 55, 67, 72, 74, 75, 80, 88, 94, 96.
+
+Group 5: self_b (Неприятие себя (б)) - statements 7, 59, 62, 65, 90, 95, 99.
+
+Group 6: others_a (Приятие других (а)) - statements 9, 14, 22, 26, 53, 97.
+
+Group 7: others_b (Неприятие других (б)) - statements 2, 10, 21, 28, 40, 60, 76.
+
+Group 8: emotion_a (Эмоциональный комфорт (а)) - statements 23, 29, 30, 41, 44, 47, 78.
+
+Group 9: emotion_b (Эмоциональный дискомфорт (б)) - statements 6, 42, 43, 49, 50, 83, 85.
+
+Group 10: internal_a (Внутренний контроль (а)) - statements 4, 5, 11, 12, 19, 27, 37, 51, 63, 68, 79, 91, 98.
+
+Group 11: internal_b (Внешний контроль (б)) - statements 25, 36, 52, 57, 70, 71, 73, 77.
+
+Group 12: dominance_a (Доминирование (а)) - statements 58, 61, 66.
+
+Group 13: dominance_b (Ведомость (б)) - statements 16, 32, 38, 69, 84, 87.
+
+Group 14: escapism (Эскапизм (уход от проблем)) - statements 17, 18, 54, 64, 86.
+
+Now, for each of these groups, I need to create a list of indices (statement number - 1) and then sum the answers at those indices.
+
+Once all the sums are calculated, the next step is to compute the levels (lvl_...) based on the adult norms. For each group, check if the sum is below the lower bound, within the range, or above the upper bound.
+
+For example, for adapt_a, the adult norm is 68-136. So:
+
+if sum < 68 → -1
+
+elif 68 ≤ sum ≤ 136 → 0
+
+else → 1
+
+Same for other groups.
+
+Then, the indices:
+
+idx_A = (adapt_a_sum / (adapt_a_sum + adapt_b_sum)) * 100 if (adapt_a_sum + adapt_b_sum) > 0 else 0
+
+But need to check if the denominator is zero. If it is, return 0.
+
+Same for other indices:
+
+idx_S = (self_a_sum / (self_a_sum + self_b_sum)) * 100 if denominator > 0 else 0
+
+idx_L = (1.2 * self_a_sum) / (1.2 * self_a_sum + self_b_sum) * 100 if denominator > 0 else 0
+
+Wait, the formula for L is 1.2*a / (1.2*a + b) * 100. So, the a here is the self_a_sum, and b is the self_b_sum. So, the denominator is 1.2*a + b. But if a is zero, then 1.2*a is zero, so denominator is b. But if both a and b are zero, then denominator is zero.
+
+So, in code:
+
+denominator_L = 1.2 * self_a_sum + self_b_sum
+
+if denominator_L == 0:
+
+    idx_L = 0
+
+else:
+
+    idx_L = (1.2 * self_a_sum / denominator_L) * 100
+
+Similarly for other indices.
+
+Now, the problem is to structure all these in Python code.
+
+First, I'll create a dictionary called GROUPS that maps each key (like 'adapt_a') to the list of indices (statement numbers - 1).
+
+Then, for each key in GROUPS, sum the answers at those indices.
+
+Then compute the levels based on the norms.
+
+Then compute the indices.
+
+Now, let's create the GROUPS dictionary:
+
+groups = {
+    'adapt_a': [3, 4, 8, 11, 14, 18, 21, 26, 28, 32, 34, 36, 40, 43, 46, 50, 52, 54, 60, 62, 66, 71, 73, 74, 77, 79, 87, 90, 93, 95, 96, 97],
+    'adapt_b': [1, 5, 6, 12, 15, 17, 24, 27, 31, 35, 37, 39, 41, 42, 48, 49, 53, 55, 58, 59, 61, 63, 67, 69, 72, 75, 79, 82, 89, 94, 98, 99, 100],
+    'lie': [7, 33, 44, 47, 80, 81, 88, 91, 100],
+    'self_a': [32, 34, 54, 66, 71, 73, 74, 79, 87, 93, 95],
+    'self_b': [6, 58, 61, 64, 89, 94, 98],
+    'others_a': [8, 13, 21, 25, 52, 96],
+    'others_b': [1, 9, 20, 27, 39, 59, 75],
+    'emotion_a': [22, 28, 29, 40, 43, 46, 77],
+    'emotion_b': [5, 41, 42, 48, 49, 82, 84],
+    'internal_a': [3, 4, 10, 11, 18, 26, 36, 50, 62, 67, 78, 90, 97],
+    'internal_b': [24, 35, 51, 56, 69, 70, 72, 76],
+    'dominance_a': [57, 60, 65],
+    'dominance_b': [15, 31, 37, 68, 83, 86],
+    'escapism': [16, 17, 53, 63, 85],
+}
+
+Wait, I need to check each group's statement numbers and convert them to 0-based indices. Let's recheck each group.
+
+Group 1: adapt_a (statements 4,5,9,12,15,19,22,27,29,33,35,37,41,44,47,51,53,55,61,63,67,72,74,75,78,80,88,91,94,96,97,98).
+
+Converting to 0-based indices: 3,4,8,11,14,18,21,26,28,32,34,36,40,43,46,50,52,54,60,62,66,71,73,74,77,79,87,90,93,95,96,97.
+
+Group 2: adapt_b (statements 2,6,7,13,16,18,25,28,32,36,38,40,42,43,49,50,54,56,59,60,62,64,69,71,73,76,77,83,84,86,90,95,99,100).
+
+0-based: 1,5,6,12,15,17,24,27,31,35,37,39,41,42,48,49,53,55,58,59,61,63,67,69,72,75,79,82,89,94,98,99,100.
+
+Group 3: lie (statements 8,34,45,48,81,82,89,92,101) → 7,33,44,47,80,81,88,91,100.
+
+Group 4: self_a (statements 33,35,55,67,72,74,75,80,88,94,96) → 32,34,54,66,71,73,74,79,87,93,95.
+
+Group 5: self_b (statements 7,59,62,65,90,95,99) → 6,58,61,64,89,94,98.
+
+Group 6: others_a (statements 9,14,22,26,53,97) → 8,13,21,25,52,96.
+
+Group 7: others_b (statements 2,10,21,28,40,60,76) → 1,9,20,27,39,59,75.
+
+Group 8: emotion_a (statements 23,29,30,41,44,47,78) → 22,28,29,40,43,46,77.
+
+Group 9: emotion_b (statements 6,42,43,49,50,83,85) → 5,41,42,48,49,82,84.
+
+Group 10: internal_a (statements 4,5,11,12,19,27,37,51,63,68,79,91,98) → 3,4,10,11,18,26,36,50,62,67,78,90,97.
+
+Group 11: internal_b (statements 25,36,52,57,70,71,73,77) → 24,35,51,56,69,70,72,76.
+
+Group 12: dominance_a (statements 58,61,66) → 57,60,65.
+
+Group 13: dominance_b (statements 16,32,38,69,84,87) → 15,31,37,68,83,86.
+
+Group 14: escapism (statements 17,18,54,64,86) → 16,17,53,63,85.
+
+Now, I need to make sure that all the statement numbers from 1 to 101 are covered in the groups. Let me check for any possible duplicates or missing.
+
+But the problem says that the user has provided all the necessary data, and the code should not ask for clarification. So I'll proceed with the above groups.
+
+Next, the norms for adults:
+
+For each group, the adult norms are:
+
+adapt_a: 68-136
+
+adapt_b: 68-136
+
+lie: 18-36
+
+self_a: 22-42
+
+self_b: 14-28
+
+others_a: 12-24
+
+others_b: 14-28
+
+emotion_a: 14-28
+
+emotion_b: 14-28
+
+internal_a: 26-52
+
+internal_b: 18-36
+
+dominance_a: 6-12
+
+dominance_b: 12-24
+
+escapism: 10-20
+
+So, for each of these, the level is determined by comparing the sum to these ranges.
+
+Now, the code steps:
+
+1. Create the GROUPS dictionary with the correct indices.
+
+2. For each key in GROUPS, compute the sum of answers at those indices.
+
+3. Compute the levels for each group based on the adult norms.
+
+4. Compute the indices using the given formulas.
+
+Now, code:
+
+First, define the groups as a dictionary.
+
+Then, for each group, sum the answers.
+
+Then compute the levels.
+
+Then compute the indices.
+
+Now, in code:
+
+def score(answers):
+    # Define the groups
+    groups = {
+        'adapt_a': [3, 4, 8, 11, 14, 18, 21, 26, 28, 32, 34, 36, 40, 43, 46, 50, 52, 54, 60, 62, 66, 71, 73, 74, 77, 79, 87, 90, 93, 95, 96, 97],
+        'adapt_b': [1, 5, 6, 12, 15, 17, 24, 27, 31, 35, 37, 39, 41, 42, 48, 49, 53, 55, 58, 59, 61, 63, 67, 69, 72, 75, 79, 82, 89, 94, 98, 99, 100],
+        'lie': [7, 33, 44, 47, 80, 81, 88, 91, 100],
+        'self_a': [32, 34, 54, 66, 71, 73, 74, 79, 87, 93, 95],
+        'self_b': [6, 58, 61, 64, 89, 94, 98],
+        'others_a': [8, 13, 21, 25, 52, 96],
+        'others_b': [1, 9, 20, 27, 39, 59, 75],
+        'emotion_a': [22, 28, 29, 40, 43, 46, 77],
+        'emotion_b': [5, 41, 42, 48, 49, 82, 84],
+        'internal_a': [3, 4, 10, 11, 18, 26, 36, 50, 62, 67, 78, 90, 97],
+        'internal_b': [24, 35, 51, 56, 69, 70, 72, 76],
+        'dominance_a': [57, 60, 65],
+        'dominance_b': [15, 31, 37, 68, 83, 86],
+        'escapism': [16, 17, 53, 63, 85],
+    }
+    
+    # Compute the sums for each group
+    results = {}
+    for key, indices in groups.items():
+        total = sum(answers[i] for i in indices)
+        results[key] = total
+    
+    # Compute the levels for each group based on adult norms
+    norms_adult = {
+        'adapt_a': (68, 136),
+        'adapt_b': (68, 136),
+        'lie': (18, 36),
+        'self_a': (22, 42),
+        'self_b': (14, 28),
+        'others_a': (12, 24),
+        'others_b': (14, 28),
+        'emotion_a': (14, 28),
+        'emotion_b': (14, 28),
+        'internal_a': (26, 52),
+        'internal_b': (18, 36),
+        'dominance_a': (6, 12),
+        'dominance_b': (12, 24),
+        'escapism': (10, 20),
+    }
+    
+    for key in norms_adult:
+        lower, upper = norms_adult[key]
+        value = results[key]
+        if value < lower:
+            results[f'lvl_{key}'] = -1
+        elif lower <= value <= upper:
+            results[f'lvl_{key}'] = 0
+        else:
+            results[f'lvl_{key}'] = 1
+    
+    # Compute the indices
+    # idx_A: (adapt_a / (adapt_a + adapt_b)) * 100
+    a = results['adapt_a']
+    b = results['adapt_b']
+    if a + b == 0:
+        results['idx_A'] = 0
+    else:
+        results['idx_A'] = (a / (a + b)) * 100
+    
+    # idx_S: (self_a / (self_a + self_b)) * 100
+    sa = results['self_a']
+    sb = results['self_b']
+    if sa + sb == 0:
+        results['idx_S'] = 0
+    else:
+        results['idx_S'] = (sa / (sa + sb)) * 100
+    
+    # idx_L: (1.2 * self_a) / (1.2 * self_a + self_b) * 100
+    sa_L = results['self_a']
+    sb_L = results['self_b']
+    denominator_L = 1.2 * sa_L + sb_L
+    if denominator_L == 0:
+        results['idx_L'] = 0
+    else:
+        results['idx_L'] = (1.2 * sa_L / denominator_L) * 100
+    
+    # idx_E: (emotion_a / (emotion_a + emotion_b)) * 100
+    ea = results['emotion_a']
+    eb = results['emotion_b']
+    if ea + eb == 0:
+        results['idx_E'] = 0
+    else:
+        results['idx_E'] = (ea / (ea + eb)) * 100
+    
+    # idx_I: (internal_a / (internal_a + 1.4 * internal_b)) * 100
+    ia = results['internal_a']
+    ib = results['internal_b']
+    denominator_I = ia + 1.4 * ib
+    if denominator_I == 0:
+        results['idx_I'] = 0
+    else:
+        results['idx_I'] = (ia / denominator_I) * 100
+    
+    # idx_D: (2 * dominance_a) / (2 * dominance_a + dominance_b) * 100
+    da = results['dominance_a']
+    db = results['dominance_b']
+    denominator_D = 2 * da + db
+    if denominator_D == 0:
+        results['idx_D'] = 0
+    else:
+        results['idx_D'] = (2 * da / denominator_D) * 100
+    
+    # Return only the required keys
+    required_keys = [
+        'adapt_a', 'adapt_b', 'lie', 'self_a', 'self_b',
+        'others_a', 'others_b', 'emotion_a', 'emotion_b',
+        'internal_a', 'internal_b', 'dominance_a', 'dominance_b', 'escapism',
+        'lvl_adapt_a', 'lvl_adapt_b', 'lvl_lie', 'lvl_self_a', 'lvl_self_b',
+        'lvl_others_a', 'lvl_others_b', 'lvl_emotion_a', 'lvl_emotion_b',
+        'lvl_internal_a', 'lvl_internal_b', 'lvl_dominance_a', 'lvl_dominance_b', 'lvl_escapism',
+        'idx_A', 'idx_S', 'idx_L', 'idx_E', 'idx_I', 'idx_D'
+    ]
+    
+    return {key: results[key] for key in required_keys}
+
+Wait, but in the initial groups, the keys are 'adapt_a', 'adapt_b', etc., but when creating the 'results' dictionary, the keys are the same as the group names. Then, when creating the 'lvl' keys, they are 'lvl_adapt_a', etc. So the code above adds these.
+
+But in the initial code, the groups are defined with keys like 'adapt_a', and the results are stored under those keys. Then, the levels are added as 'lvl_adapt_a', etc.
+
+Now, check if all the required keys are included in the return statement.
+
+The required keys are:
+
+- adapt_a, adapt_b, lie, self_a, self_b, others_a, others_b, emotion_a, emotion_b, internal_a, internal_b, dominance_a, dominance_b, escapism (these are the sums)
+
+- Then the levels: lvl_adapt_a, etc.
+
+- Then the indices: idx_A, idx_S, idx_L, idx_E, idx_I, idx_D.
+
+Yes, the code includes all these.
+
+Now, I need to make sure that the indices are correctly calculated with the right formulas.
+
+For example, idx_L is (1.2 * self_a) / (1.2 * self_a + self_b) * 100.
+
+Yes, that's what the code does.
+
+Now, test for possible errors.
+
+What if the denominator is zero? For example, if a=0 and b=0, then idx_A would be 0.
+
+Yes, the code checks for that.
+
+Now, the code should return a dictionary with all the required keys.
+
+But in the initial code, the 'results' dictionary includes all the group sums and the levels and indices. Then, the code selects only the required keys.
+
+But the required keys list includes all the group sums (adapt_a, etc.), the levels (lvl_adapt_a, etc.), and the indices (idx_A, etc.).
+
+Yes.
+
+Now, I need to make sure that all the group keys are correctly mapped.
+
+For example, 'others_a' is the sum of statements 9,14,22,26,53,97 (0-based indices 8,13,21,25,52,96). The code's group for 'others_a' is [8, 13, 21, 25, 52, 96], which is correct.
+
+Similarly, 'escapism' is [16,17,53,63,85], which corresponds to statements 17,18,54,64,86 (original numbers), which is correct.
+
+Now, the code seems correct.
+
+But I need to make sure that all the group keys are present in the 'groups' dictionary.
+
+Yes.
+
+Now, the code should be correct.
+</think>
+
+```python
+def score(answers):
+    # Mapping of each group to the list of indices (0-based)
+    GROUPS = {
+        'adapt_a': [3, 4, 8, 11, 14, 18, 21, 26, 28, 32, 34, 36, 40, 43, 46, 50, 52, 54, 60, 62, 66, 71, 73, 74, 77, 79, 87, 90, 93, 95, 96, 97],
+        'adapt_b': [1, 5, 6, 12, 15, 17, 24, 27, 31, 35, 37, 39, 41, 42, 48, 49, 53, 55, 58, 59, 61, 63, 67, 69, 72, 75, 79, 82, 89, 94, 98, 99, 100],
+        'lie': [7, 33, 44, 47, 80, 81, 88, 91, 100],
+        'self_a': [32, 34, 54, 66, 71, 73, 74, 79, 87, 93, 95],
+        'self_b': [6, 58, 61, 64, 89, 94, 98],
+        'others_a': [8, 13, 21, 25, 52, 96],
+        'others_b': [1, 9, 20, 27, 39, 59, 75],
+        'emotion_a': [22, 28, 29, 40, 43, 46, 77],
+        'emotion_b': [5, 41, 42, 48, 49, 82, 84],
+        'internal_a': [3, 4, 10, 11, 18, 26, 36, 50, 62, 67, 78, 90, 97],
+        'internal_b': [24, 35, 51, 56, 69, 70, 72, 76],
+        'dominance_a': [57, 60, 65],
+        'dominance_b': [15, 31, 37, 68, 83, 86],
+        'escapism': [16, 17, 53, 63, 85],
+    }
+
+    # Calculate sums for each group
+    results = {}
+    for key, indices in GROUPS.items():
+        results[key] = sum(answers[i] for i in indices)
+
+    # Norms for adult interpretation
+    NORMS_ADULT = {
+        'adapt_a': (68, 136),
+        'adapt_b': (68, 136),
+        'lie': (18, 36),
+        'self_a': (22, 42),
+        'self_b': (14, 28),
+        'others_a': (12, 24),
+        'others_b': (14, 28),
+        'emotion_a': (14, 28),
+        'emotion_b': (14, 28),
+        'internal_a': (26, 52),
+        'internal_b': (18, 36),
+        'dominance_a': (6, 12),
+        'dominance_b': (12, 24),
+        'escapism': (10, 20),
+    }
+
+    # Compute levels based on norms
+    for key in NORMS_ADULT:
+        lower, upper = NORMS_ADULT[key]
+        value = results[key]
+        if value < lower:
+            results[f'lvl_{key}'] = -1
+        elif lower <= value <= upper:
+            results[f'lvl_{key}'] = 0
+        else:
+            results[f'lvl_{key}'] = 1
+
+    # Compute indices
+    # Index A: (adapt_a / (adapt_a + adapt_b)) * 100
+    a, b = results['adapt_a'], results['adapt_b']
+    results['idx_A'] = (a / (a + b)) * 100 if a + b != 0 else 0
+
+    # Index S: (self_a / (self_a + self_b)) * 100
+    sa, sb = results['self_a'], results['self_b']
+    results['idx_S'] = (sa / (sa + sb)) * 100 if sa + sb != 0 else 0
+
+    # Index L: (1.2 * self_a) / (1.2 * self_a + self_b) * 100
+    sa_L, sb_L = results['self_a'], results['self_b']
+    denom_L = 1.2 * sa_L + sb_L
+    results['idx_L'] = (1.2 * sa_L / denom_L) * 100 if denom_L != 0 else 0
+
+    # Index E: (emotion_a / (emotion_a + emotion_b)) * 100
+    ea, eb = results['emotion_a'], results['emotion_b']
+    results['idx_E'] = (ea / (ea + eb)) * 100 if ea + eb != 0 else 0
+
+    # Index I: (internal_a / (internal_a + 1.4 * internal_b)) * 100
+    ia, ib = results['internal_a'], results['internal_b']
+    denom_I = ia + 1.4 * ib
+    results['idx_I'] = (ia / denom_I) * 100 if denom_I != 0 else 0
+
+    # Index D: (2 * dominance_a) / (2 * dominance_a + dominance_b) * 100
+    da, db = results['dominance_a'], results['dominance_b']
+    denom_D = 2 * da + db
+    results['idx_D'] = (2 * da / denom_D) * 100 if denom_D != 0 else 0
+
+    # Required keys
+    required_keys = [
+        'adapt_a', 'adapt_b', 'lie', 'self_a', 'self_b',
+        'others_a', 'others_b', 'emotion_a', 'emotion_b',
+        'internal_a', 'internal_b', 'dominance_a', 'dominance_b', 'escapism',
+        'lvl_adapt_a', 'lvl_adapt_b', 'lvl_lie', 'lvl_self_a', 'lvl_self_b',
+        'lvl_others_a', 'lvl_others_b', 'lvl_emotion_a', 'lvl_emotion_b',
+        'lvl_internal_a', 'lvl_internal_b', 'lvl_dominance_a', 'lvl_dominance_b', 'lvl_escapism',
+        'idx_A', 'idx_S', 'idx_L', 'idx_E', 'idx_I', 'idx_D'
+    ]
+
+    return {key: results[key] for key in required_keys}
+```
